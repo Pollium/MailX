@@ -5,7 +5,14 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
     base: '/admin/',
-    plugins: [react(), tailwindcss()],
+    plugins: [
+        react({
+            babel: {
+                plugins: [['babel-plugin-react-compiler', {}]],
+            },
+        }),
+        tailwindcss(),
+    ],
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './src'),
