@@ -27,3 +27,4 @@ qemu-arm-static
 
 # ── Planificación / tareas locales ───────────────────────────────────────────
 .todos/
+.claude/settings.local.json
