@@ -10,7 +10,7 @@ import { AdminsPage } from '@/features/admins/AdminsPage';
 import { AliasesPage } from '@/features/aliases/AliasesPage';
 import { AlternativesPage } from '@/features/alternatives/AlternativesPage';
 import { RelaysPage } from '@/features/relays/RelaysPage';
-import { TokensPage } from '@/features/tokens/TokensPage';
+import Tokens from '@/modules/tokens/pages/admin/Tokens';
 import { FetchPage } from '@/features/fetch/FetchPage';
 import { MailPage } from '@/features/mail/MailPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
@@ -64,7 +64,7 @@ export const router = createBrowserRouter(
                                                 { path: 'aliases', element: <AliasesPage /> },
                                                 { path: 'alternatives', element: <AlternativesPage /> },
                                                 { path: 'relays', element: <RelaysPage /> },
-                                                { path: 'tokens', element: <TokensPage /> },
+                                                { path: 'tokens', element: <Tokens /> },
                                                 { path: 'fetch', element: <FetchPage /> },
                                             ],
                                         },
