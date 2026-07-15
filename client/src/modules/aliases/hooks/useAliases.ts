@@ -1,0 +1,22 @@
+import { useRequest } from 'alova/client';
+import { invalidateCache } from 'alova';
+import { aliasApi } from '@/modules/aliases/api/api';
+import type { UpdateAliasInput } from '@/modules/aliases/contracts/alias';
+
+export const useAliases = () => {
+    const list = useRequest(aliasApi.list, { initialData: [] });
+    const invalidate = () => invalidateCache(aliasApi.list());
+
+    const create = useRequest(aliasApi.create, { immediate: false });
+    const update = useRequest(
+        (id: string, input: UpdateAliasInput) => aliasApi.update(id, input),
+        { immediate: false },
+    );
+    const remove = useRequest(aliasApi.remove, { immediate: false });
+
+    create.onSuccess(invalidate);
+    update.onSuccess(invalidate);
+    remove.onSuccess(invalidate);
+
+    return { list, create, update, remove };
+};
