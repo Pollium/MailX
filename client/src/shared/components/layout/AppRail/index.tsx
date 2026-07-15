@@ -2,7 +2,7 @@ import { Separator, Tooltip } from '@heroui/react';
 import { Mail, Moon, Settings, Shield, Sun } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { useTheme } from 'next-themes';
+import { applyTheme } from '@/shared/utils/theme';
 
 import { AccountSwitcher } from '@/shared/components/layout/AccountSwitcher';
 import { ADMIN_PREFIXES } from '@/shared/config/nav';
@@ -24,7 +24,10 @@ interface AppRailProps{
 
 export function AppRail({ user, hasPanelAccess, onLogout }: AppRailProps) {
     const { pathname } = useLocation();
-    const { resolvedTheme, setTheme } = useTheme();
+    const toggleTheme = () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+    };
 
     const topItems: RailItem[] = [{ to: '/mail', label: 'Correo', icon: Mail }];
     if (hasPanelAccess) {
@@ -61,9 +64,7 @@ export function AppRail({ user, hasPanelAccess, onLogout }: AppRailProps) {
                             <button
                                 {...props}
                                 type='button'
-                                onClick={() =>
-                                    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
-                                }
+                                onClick={toggleTheme}
                                 aria-label='Cambiar tema'
                                 className='relative flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground'
                             >
