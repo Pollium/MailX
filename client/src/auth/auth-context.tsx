@@ -1,7 +1,14 @@
 import * as React from 'react';
-import type { SessionUser } from '@/shared';
+import type { SessionUser } from '@/modules/auth/contracts/auth';
 
-import { api, ApiClientError } from '@/lib/api';
+import { useAuthStore } from '@/modules/auth/store/auth';
+import { authApi } from '@/modules/auth/api/api';
+
+// Bridge de compatibilidad durante la coexistencia: la sesión vive ahora en el
+// store zustand (modules/auth/store). Este archivo conserva la API `useAuth` que
+// aún consumen las features/layout, y `AuthProvider` pasa a ser un bootstrap que
+// puebla el store al montar. Se elimina en la fase 05, cuando los consumidores
+// migren a `useSession` / al store directamente.
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -14,66 +21,64 @@ interface AuthContextValue {
     refetch: () => Promise<void>;
 }
 
-const AuthContext = React.createContext<AuthContextValue | undefined>(undefined);
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-    const [user, setUser] = React.useState<SessionUser | null>(null);
-    const [status, setStatus] = React.useState<AuthStatus>('loading');
+    const setSession = useAuthStore((state) => state.setSession);
+    const clearSession = useAuthStore((state) => state.clearSession);
+    const setStatus = useAuthStore((state) => state.setStatus);
 
-    const refetch = React.useCallback(async () => {
+    const bootstrap = React.useCallback(async () => {
+        setStatus('loading');
         try {
-            const me = await api.get<SessionUser>('/auth/me');
-            setUser(me);
-            setStatus('authenticated');
+            setSession(await authApi.me());
         } catch {
-            setUser(null);
-            setStatus('unauthenticated');
+            clearSession();
         }
-    }, []);
+    }, [setSession, clearSession, setStatus]);
 
     React.useEffect(() => {
-        void refetch();
-    }, [refetch]);
+        void bootstrap();
+    }, [bootstrap]);
+
+    return <>{children}</>;
+}
+
+export function useAuth(): AuthContextValue {
+    const user = useAuthStore((state) => state.user);
+    const status = useAuthStore((state) => state.status);
+    const setSession = useAuthStore((state) => state.setSession);
+    const clearSession = useAuthStore((state) => state.clearSession);
+    const setStatus = useAuthStore((state) => state.setStatus);
 
     const login = React.useCallback(
         async (email: string, password: string) => {
-            const me = await api.post<SessionUser>('/auth/login', { email, password });
-            setUser(me);
-            setStatus('authenticated');
+            setSession(await authApi.login({ email, password }));
         },
-        [],
+        [setSession],
     );
 
     const logout = React.useCallback(async () => {
         try {
-            await api.post<void>('/auth/logout');
-        } catch (error) {
-            if (!(error instanceof ApiClientError)) throw error;
+            await authApi.logout();
         } finally {
-            setUser(null);
-            setStatus('unauthenticated');
+            clearSession();
         }
-    }, []);
+    }, [clearSession]);
 
-    const value = React.useMemo<AuthContextValue>(
-        () => ({
-            user,
-            status,
-            mustChangePassword: user?.mustChangePassword ?? false,
-            login,
-            logout,
-            refetch,
-        }),
-        [user, status, login, logout, refetch],
-    );
+    const refetch = React.useCallback(async () => {
+        setStatus('loading');
+        try {
+            setSession(await authApi.me());
+        } catch {
+            clearSession();
+        }
+    }, [setSession, clearSession, setStatus]);
 
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth(): AuthContextValue {
-    const ctx = React.useContext(AuthContext);
-    if (!ctx) {
-        throw new Error('useAuth debe usarse dentro de <AuthProvider>');
-    }
-    return ctx;
+    return {
+        user,
+        status,
+        mustChangePassword: user?.mustChangePassword ?? false,
+        login,
+        logout,
+        refetch,
+    };
 }

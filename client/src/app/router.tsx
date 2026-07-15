@@ -1,10 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import type { ReactNode } from 'react';
 
-import { hasPanelAccess } from '@/shared';
-import { LoginPage } from '@/auth/LoginPage';
-import { ProtectedRoute } from '@/auth/ProtectedRoute';
-import { useAuth } from '@/auth/auth-context';
+import { useSession } from '@/shared/hooks/routing/useSession';
 import { AppShell } from '@/components/layout/AppShell';
 import { DashboardPage } from '@/app/DashboardPage';
 import { DomainsPage } from '@/features/domains/DomainsPage';
@@ -19,123 +15,76 @@ import { FetchPage } from '@/features/fetch/FetchPage';
 import { MailPage } from '@/features/mail/MailPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 
+import SignIn from '@/modules/auth/pages/guest/SignIn';
+import GuestGuard from '@/shared/components/routing/GuestGuard';
+import ProtectedGuard from '@/shared/components/routing/ProtectedGuard';
+import AdminGuard from '@/shared/components/routing/AdminGuard';
+import GlobalAdminGuard from '@/shared/components/routing/GlobalAdminGuard';
+import PasswordChangeGate from '@/modules/auth/components/PasswordChangeGate';
+import RouteErrorBoundary from '@/shared/components/routing/RouteErrorBoundary';
+import NotFound from '@/shared/components/routing/NotFound';
+
 function HomeRedirect() {
-    const { user } = useAuth();
-    return <Navigate to={hasPanelAccess(user) ? '/dashboard' : '/mail'} replace />;
+    const { hasPanelAccess } = useSession();
+    return <Navigate to={hasPanelAccess ? '/dashboard' : '/mail'} replace />;
 }
 
-function AdminRoute({ children }: { children: ReactNode }) {
-    const { user } = useAuth();
-    return hasPanelAccess(user) ? <>{children}</> : <Navigate to="/mail" replace />;
-}
-
-function GlobalAdminRoute({ children }: { children: ReactNode }) {
-    const { user } = useAuth();
-    return user?.role === 'global_admin' ? (
-        <>{children}</>
-    ) : (
-        <Navigate to="/dashboard" replace />
-    );
-}
-
-export const router = createBrowserRouter([
+// Mientras siga vivo el enrutado manual (el descubrimiento por carpetas llega en la
+// fase 05), los guards se anidan como rutas de layout. Se conservan exactamente los
+// tiers actuales: solo `admins` exige global_admin; el resto del panel exige
+// hasPanelAccess; mail/settings solo requieren sesión.
+export const router = createBrowserRouter(
+    [
+        {
+            element: <RouteErrorBoundary />,
+            children: [
+                {
+                    element: <GuestGuard />,
+                    children: [{ path: '/login', element: <SignIn /> }],
+                },
+                {
+                    element: <ProtectedGuard />,
+                    children: [
+                        {
+                            element: <PasswordChangeGate />,
+                            children: [
+                                {
+                                    element: <AppShell />,
+                                    children: [
+                                        { index: true, element: <HomeRedirect /> },
+                                        { path: 'mail', element: <MailPage /> },
+                                        { path: 'settings', element: <SettingsPage /> },
+                                        {
+                                            element: <AdminGuard />,
+                                            children: [
+                                                { path: 'dashboard', element: <DashboardPage /> },
+                                                { path: 'domains', element: <DomainsPage /> },
+                                                { path: 'domains/:name', element: <DomainDetailPage /> },
+                                                { path: 'users', element: <UsersPage /> },
+                                                { path: 'aliases', element: <AliasesPage /> },
+                                                { path: 'alternatives', element: <AlternativesPage /> },
+                                                { path: 'relays', element: <RelaysPage /> },
+                                                { path: 'tokens', element: <TokensPage /> },
+                                                { path: 'fetch', element: <FetchPage /> },
+                                            ],
+                                        },
+                                        {
+                                            element: <GlobalAdminGuard />,
+                                            children: [
+                                                { path: 'admins', element: <AdminsPage /> },
+                                            ],
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                    ],
+                },
+                { path: '*', element: <NotFound /> },
+            ],
+        },
+    ],
     {
-        path: '/login',
-        element: <LoginPage />,
+        basename: '/admin',
     },
-    {
-        element: <ProtectedRoute />,
-        children: [
-            {
-                element: <AppShell />,
-                children: [
-                    { index: true, element: <HomeRedirect /> },
-                    { path: 'mail', element: <MailPage /> },
-                    { path: 'settings', element: <SettingsPage /> },
-                    {
-                        path: 'dashboard',
-                        element: (
-                            <AdminRoute>
-                                <DashboardPage />
-                            </AdminRoute>
-                        ),
-                    },
-                    {
-                        path: 'domains',
-                        element: (
-                            <AdminRoute>
-                                <DomainsPage />
-                            </AdminRoute>
-                        ),
-                    },
-                    {
-                        path: 'domains/:name',
-                        element: (
-                            <AdminRoute>
-                                <DomainDetailPage />
-                            </AdminRoute>
-                        ),
-                    },
-                    {
-                        path: 'users',
-                        element: (
-                            <AdminRoute>
-                                <UsersPage />
-                            </AdminRoute>
-                        ),
-                    },
-                    {
-                        path: 'admins',
-                        element: (
-                            <GlobalAdminRoute>
-                                <AdminsPage />
-                            </GlobalAdminRoute>
-                        ),
-                    },
-                    {
-                        path: 'aliases',
-                        element: (
-                            <AdminRoute>
-                                <AliasesPage />
-                            </AdminRoute>
-                        ),
-                    },
-                    {
-                        path: 'alternatives',
-                        element: (
-                            <AdminRoute>
-                                <AlternativesPage />
-                            </AdminRoute>
-                        ),
-                    },
-                    {
-                        path: 'relays',
-                        element: (
-                            <AdminRoute>
-                                <RelaysPage />
-                            </AdminRoute>
-                        ),
-                    },
-                    {
-                        path: 'tokens',
-                        element: (
-                            <AdminRoute>
-                                <TokensPage />
-                            </AdminRoute>
-                        ),
-                    },
-                    {
-                        path: 'fetch',
-                        element: (
-                            <AdminRoute>
-                                <FetchPage />
-                            </AdminRoute>
-                        ),
-                    },
-                ],
-            },
-        ],
-    },
-], {
-    basename: '/admin',
-});
+);
