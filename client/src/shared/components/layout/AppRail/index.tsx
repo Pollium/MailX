@@ -7,7 +7,7 @@ import { useTheme } from 'next-themes';
 import { AccountSwitcher } from '@/shared/components/layout/AccountSwitcher';
 import { ADMIN_PREFIXES } from '@/shared/config/nav';
 import type { SessionUser } from '@/modules/auth/contracts/auth';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 
 interface RailItem{
     to: string;

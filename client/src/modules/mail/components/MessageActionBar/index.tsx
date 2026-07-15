@@ -14,7 +14,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import type { Key } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import { notify } from '@/shared/services/toast';
 import { errorMessage } from '@/modules/mail/utils';
 import { useSetMessageTags } from '@/modules/mail/hooks/useMail';

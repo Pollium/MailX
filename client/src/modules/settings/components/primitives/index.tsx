@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 
 // Primitivas de presentación de los ajustes (port de features/settings/components.tsx).
 

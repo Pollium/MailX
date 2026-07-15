@@ -9,9 +9,14 @@ export const LoginSchema = object({
 
 export type LoginInput = InferOutput<typeof LoginSchema>;
 
-// Durante la coexistencia los tipos de sesión y el helper de rol siguen viviendo
-// en shared/auth.ts (zod). Se re-exportan aquí para que el resto del módulo use
-// SOLO @/modules/auth/contracts/auth como fuente. En la fase 05 se redefinen con
-// valibot y se elimina la dependencia de @/shared.
-export type { SessionUser, Role } from '@/shared';
-export { hasPanelAccess } from '@/shared';
+export type Role = 'global_admin' | 'domain_manager' | 'user';
+
+export interface SessionUser {
+    email: string;
+    role: Role;
+    managedDomains: string[];
+    mustChangePassword?: boolean;
+}
+
+export const hasPanelAccess = (u?: Pick<SessionUser, 'role'> | null): boolean =>
+    u?.role === 'global_admin' || u?.role === 'domain_manager';

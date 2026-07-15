@@ -4,7 +4,7 @@ import { useForm } from '@/shared/hooks/forms/useForm';
 import { Form } from '@/shared/components/forms/Form';
 import { Field } from '@/shared/components/forms/Field';
 import { Modal } from '@/shared/components/overlay/Modal';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import { notify } from '@/shared/services/toast';
 import { errorMessage, TAG_COLORS } from '@/modules/mail/utils';
 import { useCreateTag } from '@/modules/mail/hooks/useMail';

@@ -1,5 +1,5 @@
 import { Avatar } from '@heroui/react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import { avatarColor, initials } from '@/modules/mail/utils';
 import type { MailAddress } from '@/modules/mail/contracts/mail';
 

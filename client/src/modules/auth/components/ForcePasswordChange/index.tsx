@@ -2,7 +2,7 @@ import { ShieldAlert } from 'lucide-react';
 import { useAuthActions } from '@/modules/auth/hooks/useAuthActions';
 // PasswordChangeForm sigue siendo el componente shadcn durante la coexistencia;
 // se migrará junto con el módulo settings (fase 04).
-import { PasswordChangeForm } from '@/components/ui/password-change-form';
+import { PasswordChangeForm } from '@/shared/components/ui/PasswordChangeForm';
 
 export const ForcePasswordChange = () => {
     const { refetch, logout } = useAuthActions();

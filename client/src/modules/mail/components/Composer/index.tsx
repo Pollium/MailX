@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Button, Spinner } from '@heroui/react';
 import { Minus, Send, X } from 'lucide-react';
 import { safeParse } from 'valibot';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import { notify } from '@/shared/services/toast';
 import { errorMessage } from '@/modules/mail/utils';
 import { useSendMessage } from '@/modules/mail/hooks/useMail';

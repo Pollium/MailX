@@ -1,7 +1,7 @@
 import { object, string, pipe, minLength, nonEmpty, forward, check } from 'valibot';
 import type { InferOutput } from 'valibot';
 import { Button, Spinner, toast } from '@heroui/react';
-import { MIN_PASSWORD_LEN } from '@/shared';
+import { MIN_PASSWORD_LEN } from '@/shared/config/constants';
 import { alova } from '@/app/alova';
 import { ApiError } from '@/shared/services/ApiError';
 import { useForm } from '@/shared/hooks/forms/useForm';

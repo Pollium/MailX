@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Button, Tooltip } from '@heroui/react';
 import { ListFilter, RefreshCw, Search, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import { MessageListPagination } from '@/modules/mail/components/MessageListPagination';
 
 interface MessageListHeaderProps {

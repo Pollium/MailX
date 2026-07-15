@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 
 import { ADMIN_NAV_ITEMS } from '@/shared/config/nav';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 
 interface AdminSidebarProps{
     isGlobalAdmin: boolean;

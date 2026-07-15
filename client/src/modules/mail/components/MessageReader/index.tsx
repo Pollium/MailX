@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Separator, Skeleton } from '@heroui/react';
 import { ChevronDown, Star } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import { errorMessage } from '@/modules/mail/utils';
 import { attachmentUrl } from '@/modules/mail/api/api';
 import { AttachmentCard } from '@/modules/mail/components/AttachmentCard';

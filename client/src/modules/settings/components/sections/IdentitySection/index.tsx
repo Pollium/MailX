@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, Spinner } from '@heroui/react';
 import { useSession } from '@/shared/hooks/routing/useSession';
 import { AccountAvatar } from '@/shared/components/layout/AccountSwitcher';
-import { ROLE_LABEL } from '@/auth/account-utils';
+import { ROLE_LABEL } from '@/shared/utils/account';
 import { ApiError } from '@/shared/services/ApiError';
 import { notify } from '@/shared/services/toast';
 import { UsageBar } from '@/shared/components/ui/UsageBar';

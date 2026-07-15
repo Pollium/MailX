@@ -17,7 +17,7 @@ import {
     check,
 } from 'valibot';
 import type { InferOutput } from 'valibot';
-import { MIN_PASSWORD_LEN } from '@/shared';
+import { MIN_PASSWORD_LEN } from '@/shared/config/constants';
 
 // Port valibot de shared/settings.ts (zod). Mantiene los mismos campos y mensajes.
 

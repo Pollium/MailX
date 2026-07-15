@@ -2,9 +2,9 @@ import { Avatar, Dropdown, Separator } from '@heroui/react';
 import { ChevronsUpDown, LogOut } from 'lucide-react';
 import type { Key } from 'react';
 
-import { accountColor, accountInitials, ROLE_LABEL } from '@/auth/account-utils';
+import { accountColor, accountInitials, ROLE_LABEL } from '@/shared/utils/account';
 import type { SessionUser } from '@/modules/auth/contracts/auth';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 
 interface AccountSwitcherProps{
     user: SessionUser | null;

@@ -13,12 +13,12 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import { ApiError } from '@/shared/services/ApiError';
 import { formatBytes } from '@/shared/utils/format';
 import { UsageBar } from '@/shared/components/ui/UsageBar';
 import { useSession } from '@/shared/hooks/routing/useSession';
-import { ROLE_LABEL } from '@/auth/account-utils';
+import { ROLE_LABEL } from '@/shared/utils/account';
 import { useDomains } from '@/modules/domains/hooks/useDomains';
 import { useUsers } from '@/modules/users/hooks/useUsers';
 import { useAliases } from '@/modules/aliases/hooks/useAliases';

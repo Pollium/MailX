@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Skeleton } from '@heroui/react';
 import { Trash2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import { folderIcon } from '@/modules/mail/utils';
 import type { MailFolder } from '@/modules/mail/contracts/mail';
 

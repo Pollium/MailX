@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import type { MailTag } from '@/modules/mail/contracts/mail';
 
 export function tagMap(tags: MailTag[] | undefined): Map<string, MailTag> {

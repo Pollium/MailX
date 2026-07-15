@@ -10,7 +10,7 @@ import {
     User as UserIcon,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import { AppearanceSection } from '@/modules/settings/components/sections/AppearanceSection';
 import { IdentitySection } from '@/modules/settings/components/sections/IdentitySection';
 import { VacationSection } from '@/modules/settings/components/sections/VacationSection';

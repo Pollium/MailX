@@ -7,7 +7,7 @@ import {
     Star,
     Trash2,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import { MailAvatar } from '@/modules/mail/components/MailAvatar';
 import { MessageTags } from '@/modules/mail/components/TagChip';
 import { addressLabel, formatListDate } from '@/modules/mail/utils';

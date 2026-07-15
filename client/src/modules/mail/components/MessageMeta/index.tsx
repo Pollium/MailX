@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/utils/cn';
 import { MailAvatar } from '@/modules/mail/components/MailAvatar';
 import { addressLabel, addressList, formatFullDate } from '@/modules/mail/utils';
 import type { MailTag, MessageFull } from '@/modules/mail/contracts/mail';
