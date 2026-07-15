@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 
-export type RouteTier = 'guest' | 'protected' | 'admin';
+export type RouteTier = 'guest' | 'protected' | 'admin' | 'globaladmin';
 
 export interface PageModule{
     default: ComponentType;

@@ -2,8 +2,8 @@ import { parseRouteFile } from '@/shared/utils/routing/parseRouteFile';
 import type { DiscoveredRoute, PageLoader } from '@/shared/contracts/routing/route';
 
 const modules = import.meta.glob([
-    '/src/modules/*/pages/{guest,protected,admin}/index.tsx',
-    '/src/modules/*/pages/{guest,protected,admin}/**/index.tsx',
+    '/src/modules/*/pages/{guest,protected,admin,globaladmin}/index.tsx',
+    '/src/modules/*/pages/{guest,protected,admin,globaladmin}/**/index.tsx',
 ]);
 
 export const discoverRoutes = (): DiscoveredRoute[] => {

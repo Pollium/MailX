@@ -1,6 +1,6 @@
 import type { ParsedRoute, RouteTier } from '@/shared/contracts/routing/route';
 
-const ROUTE_FILE = /\/modules\/([^/]+)\/pages\/(guest|protected|admin)\/(.*)index\.tsx$/;
+const ROUTE_FILE = /\/modules\/([^/]+)\/pages\/(guest|protected|admin|globaladmin)\/(.*)index\.tsx$/;
 
 const toKebab = (segment: string): string =>
     segment
