@@ -1,0 +1,236 @@
+import * as React from 'react';
+import { Inbox } from 'lucide-react';
+import { useSession } from '@/shared/hooks/routing/useSession';
+import {
+    useFolders,
+    useMailRefresh,
+    useTags,
+    useThreadMessages,
+    useThreads,
+} from '@/modules/mail/hooks/useMail';
+import { useMailActions } from '@/modules/mail/hooks/useMailActions';
+import { Composer } from '@/modules/mail/components/Composer';
+import type { ComposeContext, ComposeMode } from '@/modules/mail/components/Composer';
+import { FolderSidebar } from '@/modules/mail/components/FolderSidebar';
+import { MessageList } from '@/modules/mail/components/MessageList';
+import { MessageReader } from '@/modules/mail/components/MessageReader';
+import { tagMap } from '@/modules/mail/components/TagChip';
+
+const PAGE_SIZE = 50;
+
+function MailPage() {
+    const { user } = useSession();
+    const [activeFolder, setActiveFolder] = React.useState('');
+    const [activeTag, setActiveTag] = React.useState<string | null>(null);
+    const [page, setPage] = React.useState(0);
+    const [search, setSearch] = React.useState('');
+    const [selectedUid, setSelectedUid] = React.useState<number | null>(null);
+    const [composeOpen, setComposeOpen] = React.useState(false);
+    const [composeContext, setComposeContext] =
+        React.useState<ComposeContext | null>(null);
+
+    React.useEffect(() => {
+        setActiveFolder('');
+        setActiveTag(null);
+        setPage(0);
+        setSearch('');
+        setSelectedUid(null);
+    }, [user?.email]);
+
+    const folders = useFolders();
+    const tags = useTags();
+    const threads = useThreads(activeFolder, page, PAGE_SIZE, search);
+    const refresh = useMailRefresh();
+
+    const activeThread = React.useMemo(() => {
+        if (selectedUid == null) return null;
+        return (
+            threads.data?.threads.find((t) => t.uids.includes(selectedUid)) ?? null
+        );
+    }, [threads.data?.threads, selectedUid]);
+
+    const threadUids = activeThread?.uids ?? [];
+    const threadMessages = useThreadMessages(activeFolder, threadUids);
+    const latestMessage = threadMessages.messages.length
+        ? threadMessages.messages[threadMessages.messages.length - 1]
+        : undefined;
+
+    const tagsByKeyword = React.useMemo(() => tagMap(tags.data), [tags.data]);
+    const activeTagName = activeTag
+        ? (tagsByKeyword.get(activeTag)?.name ?? activeTag)
+        : null;
+
+    const archiveFolder = folders.data?.find((f) => f.specialUse === 'archive');
+    const junkFolder = folders.data?.find((f) => f.specialUse === 'junk');
+    const activeMeta = folders.data?.find((f) => f.path === activeFolder);
+    const canArchive =
+        Boolean(archiveFolder) &&
+        activeMeta?.specialUse !== 'archive' &&
+        activeMeta?.specialUse !== 'trash';
+    const canSpam =
+        Boolean(junkFolder) &&
+        activeMeta?.specialUse !== 'junk' &&
+        activeMeta?.specialUse !== 'trash';
+
+    const outgoing =
+        activeMeta?.specialUse === 'sent' || activeMeta?.specialUse === 'drafts';
+
+    React.useEffect(() => {
+        if (activeFolder || !folders.data || folders.data.length === 0) return;
+        const inbox = folders.data.find((f) => f.specialUse === 'inbox');
+        const fallback = inbox?.path ?? folders.data[0]?.path;
+        if (fallback) setActiveFolder(fallback);
+    }, [folders.data, activeFolder]);
+
+    const selectFolder = (path: string) => {
+        setActiveFolder(path);
+        setActiveTag(null);
+        setPage(0);
+        setSearch('');
+        setSelectedUid(null);
+    };
+
+    const selectTag = (keyword: string | null) => {
+        setActiveTag(keyword);
+        setSelectedUid(null);
+    };
+
+    const runSearch = (value: string) => {
+        setSearch(value);
+        setPage(0);
+        setSelectedUid(null);
+    };
+
+    const visibleThreads = React.useMemo(() => {
+        const list = threads.data?.threads;
+        if (!list) return list;
+        if (!activeTag) return list;
+        return list.filter((t) =>
+            t.messages.some((m) => m.keywords.includes(activeTag)),
+        );
+    }, [threads.data?.threads, activeTag]);
+
+    const openCompose = (
+        mode: ComposeMode | 'new' = 'new',
+        msg = latestMessage,
+    ) => {
+        if (mode === 'new' || !msg) {
+            setComposeContext(null);
+        } else {
+            setComposeContext({ mode, message: msg });
+        }
+        setComposeOpen(true);
+    };
+
+    const { toggleFlag, toggleSeen, moveTo, archive, spam, remove, actionPending } =
+        useMailActions({
+            activeFolder,
+            archiveFolder,
+            junkFolder,
+            selectedUid,
+            setSelectedUid,
+        });
+
+    return (
+        <div className='flex h-full min-h-0 w-full overflow-hidden'>
+            <FolderSidebar
+                folders={folders.data}
+                tags={tags.data}
+                isLoading={folders.loading}
+                isError={Boolean(folders.error)}
+                activeFolder={activeFolder}
+                activeTag={activeTag}
+                onSelect={selectFolder}
+                onSelectTag={selectTag}
+                onCompose={() => openCompose('new')}
+            />
+
+            <MessageList
+                folderName={activeMeta?.name ?? 'Correo'}
+                isLoading={threads.loading && !threads.data}
+                isFetching={threads.loading}
+                isError={Boolean(threads.error)}
+                error={threads.error}
+                threads={visibleThreads}
+                tagsByKeyword={tagsByKeyword}
+                outgoing={outgoing}
+                activeTagName={activeTagName}
+                onClearTag={() => selectTag(null)}
+                selectedUid={selectedUid}
+                onSelect={setSelectedUid}
+                onRefresh={refresh}
+                onToggleFlag={(m) => void toggleFlag(m)}
+                onArchive={(m) => void archive(m)}
+                onDelete={(m) => void remove(m)}
+                onToggleSeen={(m) => void toggleSeen(m)}
+                onSpam={(m) => void spam(m)}
+                canArchive={canArchive}
+                canSpam={canSpam}
+                search={search}
+                onSearch={runSearch}
+                total={threads.data?.total ?? 0}
+                page={page}
+                pageSize={PAGE_SIZE}
+                onPrev={() => setPage((p) => Math.max(0, p - 1))}
+                onNext={() => setPage((p) => p + 1)}
+            />
+
+            {selectedUid == null ? (
+                <EmptyReader />
+            ) : (
+                <MessageReader
+                    folder={activeFolder}
+                    isLoading={threadMessages.loading}
+                    isError={Boolean(threadMessages.error)}
+                    error={threadMessages.error}
+                    messages={threadMessages.messages}
+                    tags={tags.data ?? []}
+                    folders={folders.data ?? []}
+                    canArchive={canArchive}
+                    canSpam={canSpam}
+                    actionPending={actionPending}
+                    onReply={() => openCompose('reply')}
+                    onReplyAll={() => openCompose('replyAll')}
+                    onForward={() => openCompose('forward')}
+                    onArchive={() => latestMessage && void archive(latestMessage)}
+                    onSpam={() => latestMessage && void spam(latestMessage)}
+                    onDelete={() => latestMessage && void remove(latestMessage)}
+                    onMove={(toFolder) =>
+                        latestMessage &&
+                        void moveTo(latestMessage, toFolder, 'Mensaje movido.')
+                    }
+                    onToggleFlag={() =>
+                        latestMessage && void toggleFlag(latestMessage)
+                    }
+                    onMarkUnread={() =>
+                        latestMessage && void toggleSeen(latestMessage)
+                    }
+                />
+            )}
+
+            <Composer
+                open={composeOpen}
+                context={composeContext}
+                onClose={() => setComposeOpen(false)}
+            />
+        </div>
+    );
+}
+
+function EmptyReader() {
+    return (
+        <div className='hidden min-w-0 flex-1 flex-col items-center justify-center bg-muted/20 p-6 text-center md:flex'>
+            <div className='flex h-16 w-16 items-center justify-center rounded-2xl bg-muted'>
+                <Inbox className='h-7 w-7 text-muted-foreground' />
+            </div>
+            <p className='mt-4 text-base font-medium text-foreground'>
+                Selecciona una conversación
+            </p>
+            <p className='mt-1 max-w-xs text-sm text-muted-foreground'>
+                Elige un mensaje de la lista para leerlo aquí.
+            </p>
+        </div>
+    );
+}
+
+export default MailPage;
