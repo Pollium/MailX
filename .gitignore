@@ -24,3 +24,6 @@ client/.vite/
 .vscode/
 .DS_Store
 qemu-arm-static
+
+# ── Planificación / tareas locales ───────────────────────────────────────────
+.todos/
