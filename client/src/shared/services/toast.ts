@@ -1,9 +1,7 @@
-import { toast } from 'sonner';
+import { toast } from '@heroui/react';
 
-// Costura de notificaciones. Durante la coexistencia usa sonner (ya montado en
-// providers). En la fase 05 se cambia la implementación por el toast de HeroUI
-// sin tocar a los consumidores.
+// Notificaciones sobre el sistema de toasts de HeroUI (requiere <Toast.Provider/> montado).
 export const notify = {
     success: (message: string) => toast.success(message),
-    error: (message: string) => toast.error(message),
+    error: (message: string) => toast.danger(message),
 };

@@ -20,7 +20,6 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@/shared": ["./src/shared/index.ts"]
     },
     "types": ["node", "vitest/globals", "@testing-library/jest-dom"]
   },

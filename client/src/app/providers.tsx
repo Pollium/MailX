@@ -1,23 +1,19 @@
 import * as React from 'react';
-import { ThemeProvider } from 'next-themes';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { Toast } from '@heroui/react';
 
-import { AuthProvider } from '@/auth/auth-context';
+import { AuthBootstrap } from '@/modules/auth/components/AuthBootstrap';
 import { PreferencesProvider } from '@/app/preferences';
-import { queryClient } from '@/lib/query';
-import { Toaster } from '@/components/ui/sonner';
 
+// Composición final: el tema se aplica en main.tsx (initTheme) y desde Ajustes
+// (applyTheme); la sesión la puebla AuthBootstrap en el store; los toasts usan HeroUI.
+// Ya no hay react-query, next-themes ni sonner.
 export function Providers({ children }: { children: React.ReactNode }) {
     return (
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <PreferencesProvider>
-                <QueryClientProvider client={queryClient}>
-                    <AuthProvider>
-                        {children}
-                        <Toaster richColors position="top-right" />
-                    </AuthProvider>
-                </QueryClientProvider>
-            </PreferencesProvider>
-        </ThemeProvider>
+        <PreferencesProvider>
+            <AuthBootstrap>
+                {children}
+                <Toast.Provider placement='top end' />
+            </AuthBootstrap>
+        </PreferencesProvider>
     );
 }
