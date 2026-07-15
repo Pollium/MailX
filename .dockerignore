@@ -1,0 +1,25 @@
+# El contexto de build es la raíz del repo. Excluir todo lo que no necesita la
+# imagen para que el build sea rápido y reproducible.
+.git
+.gitignore
+.dockerignore
+Makefile
+README.md
+LICENSE.md
+
+# Cliente: node_modules y artefactos de build (el SPA se compila dentro del stage).
+client/node_modules
+client/dist
+client/.vite
+
+# Servidor: artefactos de Python.
+**/__pycache__
+**/*.pyc
+**/*.pyo
+server/.venv
+server/venv
+
+# Editor / sistema.
+**/.DS_Store
+**/.idea
+**/.vscode
