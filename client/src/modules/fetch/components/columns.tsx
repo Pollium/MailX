@@ -7,6 +7,7 @@ interface FetchColumnsOptions {
     onEdit: (fetch: Fetch) => void;
     onDelete: (fetch: Fetch) => void;
     busyId?: number | null;
+    canManage: boolean;
 }
 
 function shortDate(iso: string | null): string {
@@ -16,7 +17,7 @@ function shortDate(iso: string | null): string {
     return d.toLocaleString();
 }
 
-export function getFetchColumns({ onEdit, onDelete, busyId }: FetchColumnsOptions): ColumnDef<Fetch>[] {
+export function getFetchColumns({ onEdit, onDelete, busyId, canManage }: FetchColumnsOptions): ColumnDef<Fetch>[] {
     return [
         {
             key: 'account',
@@ -70,6 +71,8 @@ export function getFetchColumns({ onEdit, onDelete, busyId }: FetchColumnsOption
                     <span className='text-muted-foreground'>OK</span>
                 ),
         },
-        rowActionsColumn<Fetch>({ onEdit, onDelete, rowId: (f) => f.id, busyId }),
+        ...(canManage
+            ? [rowActionsColumn<Fetch>({ onEdit, onDelete, rowId: (f) => f.id, busyId })]
+            : []),
     ];
 }

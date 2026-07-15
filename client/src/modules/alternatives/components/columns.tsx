@@ -3,12 +3,13 @@ import type { ColumnDef } from '@/shared/contracts/table';
 import type { Alternative } from '@/modules/alternatives/contracts/alternative';
 
 interface AlternativeColumnsOptions {
-    onEdit: (alternative: Alternative) => void;
     onDelete: (alternative: Alternative) => void;
     busyId?: string | number | null;
+    canManage: boolean;
 }
 
-export function getAlternativeColumns({ onEdit, onDelete, busyId }: AlternativeColumnsOptions): ColumnDef<Alternative>[] {
+// Los alternativos son create+delete (el backend no expone update).
+export function getAlternativeColumns({ onDelete, busyId, canManage }: AlternativeColumnsOptions): ColumnDef<Alternative>[] {
     return [
         {
             key: 'name',
@@ -22,6 +23,8 @@ export function getAlternativeColumns({ onEdit, onDelete, busyId }: AlternativeC
             header: 'Dominio primario',
             cell: (a) => <span className='text-muted-foreground'>{a.domain}</span>,
         },
-        rowActionsColumn<Alternative>({ onEdit, onDelete, rowId: (a) => a.name, busyId }),
+        ...(canManage
+            ? [rowActionsColumn<Alternative>({ onDelete, rowId: (a) => a.name, busyId })]
+            : []),
     ];
 }

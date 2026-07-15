@@ -5,6 +5,7 @@ import { PageHeader, PageHeaderAction } from '@/shared/components/crud/PageHeade
 import { ResourceListState } from '@/shared/components/crud/ResourceListState';
 import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
 import { useCrudListState } from '@/shared/hooks/crud/useCrudListState';
+import { useSession } from '@/shared/hooks/routing/useSession';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { useRelays } from '@/modules/relays/hooks/useRelays';
 import { getRelayColumns } from '@/modules/relays/components/columns';
@@ -13,6 +14,7 @@ import type { Relay } from '@/modules/relays/contracts/relay';
 
 const Relays = () => {
     const { list, create, update, remove } = useRelays();
+    const { isGlobalAdmin } = useSession();
 
     const state = useCrudListState<Relay>({
         remove: (id) => remove.send(id),
@@ -23,8 +25,8 @@ const Relays = () => {
     });
 
     const columns = useMemo(
-        () => getRelayColumns({ onEdit: state.openEdit, onDelete: state.setToDelete, busyId: state.busyId }),
-        [state.openEdit, state.setToDelete, state.busyId],
+        () => getRelayColumns({ onEdit: state.openEdit, onDelete: state.setToDelete, busyId: state.busyId, canManage: isGlobalAdmin }),
+        [state.openEdit, state.setToDelete, state.busyId, isGlobalAdmin],
     );
 
     return (
@@ -32,7 +34,7 @@ const Relays = () => {
             <PageHeader
                 title='Relays'
                 description='Gestiona los relays de correo de Mailu.'
-                action={<PageHeaderAction icon={Plus} label='Nuevo relay' onClick={state.openCreate} />}
+                action={isGlobalAdmin ? <PageHeaderAction icon={Plus} label='Nuevo relay' onClick={state.openCreate} /> : undefined}
             />
 
             <ResourceListState
@@ -49,10 +51,12 @@ const Relays = () => {
                         title='No hay relays todavía'
                         description='Configura un relay para enrutar el correo saliente de un dominio.'
                         action={
-                            <Button onPress={state.openCreate}>
-                                <Plus className='size-4' />
-                                Nuevo relay
-                            </Button>
+                            isGlobalAdmin ? (
+                                <Button onPress={state.openCreate}>
+                                    <Plus className='size-4' />
+                                    Nuevo relay
+                                </Button>
+                            ) : undefined
                         }
                     />
                 }

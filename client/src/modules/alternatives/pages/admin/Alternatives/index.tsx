@@ -5,6 +5,7 @@ import { PageHeader, PageHeaderAction } from '@/shared/components/crud/PageHeade
 import { ResourceListState } from '@/shared/components/crud/ResourceListState';
 import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
 import { useCrudListState } from '@/shared/hooks/crud/useCrudListState';
+import { useSession } from '@/shared/hooks/routing/useSession';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { useAlternatives } from '@/modules/alternatives/hooks/useAlternatives';
 import { getAlternativeColumns } from '@/modules/alternatives/components/columns';
@@ -12,7 +13,9 @@ import { AlternativeFormDialog } from '@/modules/alternatives/components/Alterna
 import type { Alternative } from '@/modules/alternatives/contracts/alternative';
 
 const Alternatives = () => {
-    const { list, create, update, remove } = useAlternatives();
+    const { list, create, remove } = useAlternatives();
+    const { isGlobalAdmin } = useSession();
+    // Alternativos: create + delete (sin edit; el backend no expone update).
 
     const state = useCrudListState<Alternative>({
         remove: (id) => remove.send(id),
@@ -23,8 +26,8 @@ const Alternatives = () => {
     });
 
     const columns = useMemo(
-        () => getAlternativeColumns({ onEdit: state.openEdit, onDelete: state.setToDelete, busyId: state.busyId }),
-        [state.openEdit, state.setToDelete, state.busyId],
+        () => getAlternativeColumns({ onDelete: state.setToDelete, busyId: state.busyId, canManage: isGlobalAdmin }),
+        [state.setToDelete, state.busyId, isGlobalAdmin],
     );
 
     return (
@@ -32,7 +35,7 @@ const Alternatives = () => {
             <PageHeader
                 title='Alternativos'
                 description='Dominios alternativos que apuntan a un dominio primario.'
-                action={<PageHeaderAction icon={Plus} label='Nueva alternativa' onClick={state.openCreate} />}
+                action={isGlobalAdmin ? <PageHeaderAction icon={Plus} label='Nueva alternativa' onClick={state.openCreate} /> : undefined}
             />
 
             <ResourceListState
@@ -49,10 +52,12 @@ const Alternatives = () => {
                         title='No hay alternativos todavía'
                         description='Añade un dominio alternativo que apunte a un dominio primario.'
                         action={
-                            <Button onPress={state.openCreate}>
-                                <Plus className='size-4' />
-                                Nueva alternativa
-                            </Button>
+                            isGlobalAdmin ? (
+                                <Button onPress={state.openCreate}>
+                                    <Plus className='size-4' />
+                                    Nueva alternativa
+                                </Button>
+                            ) : undefined
                         }
                     />
                 }
@@ -61,9 +66,7 @@ const Alternatives = () => {
             <AlternativeFormDialog
                 open={state.formOpen}
                 onOpenChange={state.setFormOpen}
-                alternative={state.editing}
                 onCreate={(input) => create.send(input)}
-                onUpdate={(id, input) => update.send(id, input)}
             />
 
             <ConfirmDeleteDialog

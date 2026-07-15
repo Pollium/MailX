@@ -5,6 +5,7 @@ import { PageHeader, PageHeaderAction } from '@/shared/components/crud/PageHeade
 import { ResourceListState } from '@/shared/components/crud/ResourceListState';
 import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
 import { useCrudListState } from '@/shared/hooks/crud/useCrudListState';
+import { useSession } from '@/shared/hooks/routing/useSession';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { useFetches } from '@/modules/fetch/hooks/useFetches';
 import { getFetchColumns } from '@/modules/fetch/components/columns';
@@ -13,6 +14,7 @@ import type { Fetch } from '@/modules/fetch/contracts/fetch';
 
 const FetchPage = () => {
     const { list, create, update, remove } = useFetches();
+    const { isGlobalAdmin } = useSession();
 
     const state = useCrudListState<Fetch, number>({
         remove: (id) => remove.send(id),
@@ -23,8 +25,8 @@ const FetchPage = () => {
     });
 
     const columns = useMemo(
-        () => getFetchColumns({ onEdit: state.openEdit, onDelete: state.setToDelete, busyId: state.busyId }),
-        [state.openEdit, state.setToDelete, state.busyId],
+        () => getFetchColumns({ onEdit: state.openEdit, onDelete: state.setToDelete, busyId: state.busyId, canManage: isGlobalAdmin }),
+        [state.openEdit, state.setToDelete, state.busyId, isGlobalAdmin],
     );
 
     return (
@@ -32,7 +34,7 @@ const FetchPage = () => {
             <PageHeader
                 title='Cuentas externas'
                 description='Descarga correo de cuentas POP3/IMAP remotas a buzones de Mailu.'
-                action={<PageHeaderAction icon={Plus} label='Nueva cuenta' onClick={state.openCreate} />}
+                action={isGlobalAdmin ? <PageHeaderAction icon={Plus} label='Nueva cuenta' onClick={state.openCreate} /> : undefined}
             />
 
             <ResourceListState
@@ -49,10 +51,12 @@ const FetchPage = () => {
                         title='Sin cuentas externas'
                         description='Configura una cuenta remota para traer su correo a tu buzón de Mailu automáticamente.'
                         action={
-                            <Button onPress={state.openCreate}>
-                                <Plus className='size-4' />
-                                Nueva cuenta
-                            </Button>
+                            isGlobalAdmin ? (
+                                <Button onPress={state.openCreate}>
+                                    <Plus className='size-4' />
+                                    Nueva cuenta
+                                </Button>
+                            ) : undefined
                         }
                     />
                 }

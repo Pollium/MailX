@@ -6,9 +6,10 @@ interface RelayColumnsOptions {
     onEdit: (relay: Relay) => void;
     onDelete: (relay: Relay) => void;
     busyId?: string | number | null;
+    canManage: boolean;
 }
 
-export function getRelayColumns({ onEdit, onDelete, busyId }: RelayColumnsOptions): ColumnDef<Relay>[] {
+export function getRelayColumns({ onEdit, onDelete, busyId, canManage }: RelayColumnsOptions): ColumnDef<Relay>[] {
     return [
         {
             key: 'name',
@@ -27,6 +28,8 @@ export function getRelayColumns({ onEdit, onDelete, busyId }: RelayColumnsOption
             header: 'Comentario',
             cell: (r) => <span className='text-muted-foreground'>{r.comment ?? '—'}</span>,
         },
-        rowActionsColumn<Relay>({ onEdit, onDelete, rowId: (r) => r.name, busyId }),
+        ...(canManage
+            ? [rowActionsColumn<Relay>({ onEdit, onDelete, rowId: (r) => r.name, busyId })]
+            : []),
     ];
 }
