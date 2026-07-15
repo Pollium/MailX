@@ -3,6 +3,12 @@
   "plugins": ["react", "typescript", "oxc"],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "no-restricted-imports": ["error", {
+      "patterns": [{
+        "regex": "^\\.\\.?/",
+        "message": "Usa el alias '@/' en vez de imports relativos (p.ej. '@/modules/...')."
+      }]
+    }]
   }
 }
