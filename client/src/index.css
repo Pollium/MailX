@@ -1,5 +1,11 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+/*
+ * HeroUI v3 trae internamente `@import "tailwindcss"` + `tw-animate-css` y su tema por
+ * defecto. Se importa PRIMERO; los tokens shadcn de más abajo (@theme inline) se declaran
+ * DESPUÉS para ganar en los 6 tokens que colisionan (background/foreground/accent/
+ * accent-foreground/border/muted) y mantener el UI shadcn estable durante la coexistencia.
+ * Al retirar shadcn (fase 05) se elimina el bloque @theme y manda la paleta de HeroUI.
+ */
+@import "@heroui/styles";
 
 /* Tailwind v4: activar la variante `dark:` por clase `.dark` (antes darkMode: ['class']). */
 @custom-variant dark (&:where(.dark, .dark *));
