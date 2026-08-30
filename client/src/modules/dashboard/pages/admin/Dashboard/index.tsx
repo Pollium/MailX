@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
+import PageBody from '@/shared/components/layout/PageBody';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Skeleton } from '@heroui/react';
+import { Card, Skeleton } from '@heroui/react';
 import {
     Activity,
     AtSign,
@@ -30,15 +31,6 @@ import type { RspamdStats, ServiceStatus } from '@/modules/health/contracts/heal
 
 function domainOf(email: string): string {
     return email.split('@')[1] ?? '';
-}
-
-// Tarjeta con tokens del tema (reemplaza el <Card> de shadcn durante la coexistencia).
-function Card({ className, children }: { className?: string; children: ReactNode }) {
-    return (
-        <div className={cn('rounded-xl border border-border bg-card text-card-foreground', className)}>
-            {children}
-        </div>
-    );
 }
 
 const Dashboard = () => {
@@ -93,14 +85,16 @@ const Dashboard = () => {
 
     if (isError) {
         return (
-            <div className='space-y-6'>
-                <Header name={greetingName} role={user?.role} />
-                <div className='rounded-xl border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive'>
-                    {error instanceof ApiError
-                        ? error.message
-                        : 'No se pudieron cargar las estadísticas.'}
+            <PageBody width='wide'>
+                <div className='space-y-6'>
+                    <Header name={greetingName} role={user?.role} />
+                    <div className='rounded-xl border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive'>
+                        {error instanceof ApiError
+                            ? error.message
+                            : 'No se pudieron cargar las estadísticas.'}
+                    </div>
                 </div>
-            </div>
+            </PageBody>
         );
     }
 
@@ -109,108 +103,110 @@ const Dashboard = () => {
         quotaTotal > 0 ? Math.min(100, Math.round((usedTotal / quotaTotal) * 100)) : null;
 
     return (
-        <div className='space-y-6'>
-            <Header name={greetingName} role={user?.role} />
+        <PageBody width='wide'>
+            <div className='space-y-6'>
+                <Header name={greetingName} role={user?.role} />
 
-            <div className='grid grid-cols-2 gap-4 lg:grid-cols-4'>
-                <Kpi icon={Globe} label='Dominios' value={counts.domains} />
-                <Kpi
-                    icon={Users}
-                    label='Buzones'
-                    value={counts.users}
-                    hint={counts.disabled > 0 ? `${counts.disabled} desactivado${counts.disabled === 1 ? '' : 's'}` : undefined}
-                />
-                <Kpi icon={AtSign} label='Alias' value={counts.aliases} />
-                <Kpi icon={HardDrive} label='Almacenamiento' value={formatBytes(usedTotal)} />
-            </div>
+                <div className='grid grid-cols-2 gap-4 lg:grid-cols-4'>
+                    <Kpi icon={Globe} label='Dominios' value={counts.domains} />
+                    <Kpi
+                        icon={Users}
+                        label='Buzones'
+                        value={counts.users}
+                        hint={counts.disabled > 0 ? `${counts.disabled} desactivado${counts.disabled === 1 ? '' : 's'}` : undefined}
+                    />
+                    <Kpi icon={AtSign} label='Alias' value={counts.aliases} />
+                    <Kpi icon={HardDrive} label='Almacenamiento' value={formatBytes(usedTotal)} />
+                </div>
 
-            <div className='grid gap-6 lg:grid-cols-2'>
-                <Card className='p-5'>
-                    <div className='flex items-baseline justify-between'>
-                        <h2 className='text-sm font-semibold tracking-tight'>Almacenamiento</h2>
-                        <span className='text-xs tabular-nums text-muted-foreground'>
-                            {formatBytes(usedTotal)}
-                            {quotaTotal > 0 && ` de ${formatBytes(quotaTotal)}`}
-                        </span>
-                    </div>
-                    {globalPct !== null && (
-                        <div className='mt-3'>
-                            <UsageBar pct={globalPct} />
-                            <p className='mt-1 text-xs tabular-nums text-muted-foreground'>
-                                {globalPct}% utilizado
-                            </p>
+                <div className='grid gap-6 lg:grid-cols-2'>
+                    <Card className='p-5'>
+                        <div className='flex items-baseline justify-between'>
+                            <h2 className='text-sm font-semibold tracking-tight'>Almacenamiento</h2>
+                            <span className='text-xs tabular-nums text-muted-foreground'>
+                                {formatBytes(usedTotal)}
+                                {quotaTotal > 0 && ` de ${formatBytes(quotaTotal)}`}
+                            </span>
                         </div>
-                    )}
-
-                    <div className='mt-5 space-y-3'>
-                        <p className='text-[11px] font-semibold uppercase tracking-wide text-muted-foreground'>
-                            Mayor consumo
-                        </p>
-                        {topMailboxes.length === 0 ? (
-                            <p className='text-sm text-muted-foreground'>Sin buzones todavía.</p>
-                        ) : (
-                            topMailboxes.map((m) => {
-                                const pct =
-                                    m.quotaBytes > 0
-                                        ? Math.min(100, Math.round((m.quotaBytesUsed / m.quotaBytes) * 100))
-                                        : null;
-                                return (
-                                    <div key={m.email} className='flex items-center gap-3'>
-                                        <MailAvatar
-                                            address={{ name: null, address: m.email }}
-                                            className='h-7 w-7'
-                                        />
-                                        <div className='min-w-0 flex-1'>
-                                            <div className='flex items-baseline justify-between gap-2'>
-                                                <span className='min-w-0 truncate text-sm text-foreground/80'>
-                                                    {m.email}
-                                                </span>
-                                                <span className='shrink-0 text-xs tabular-nums text-muted-foreground'>
-                                                    {pct !== null ? `${pct}%` : formatBytes(m.quotaBytesUsed)}
-                                                </span>
-                                            </div>
-                                            <UsageBar
-                                                pct={pct ?? 0}
-                                                className='mt-1'
-                                                indeterminate={pct === null}
-                                            />
-                                        </div>
-                                    </div>
-                                );
-                            })
+                        {globalPct !== null && (
+                            <div className='mt-3'>
+                                <UsageBar pct={globalPct} />
+                                <p className='mt-1 text-xs tabular-nums text-muted-foreground'>
+                                    {globalPct}% utilizado
+                                </p>
+                            </div>
                         )}
-                    </div>
-                </Card>
 
-                <Card className='p-5'>
-                    <h2 className='text-sm font-semibold tracking-tight'>Dominios</h2>
-                    <div className='mt-3 divide-y divide-border/60'>
-                        {domainRows.length === 0 ? (
-                            <p className='py-2 text-sm text-muted-foreground'>
-                                No hay dominios todavía.
+                        <div className='mt-5 space-y-3'>
+                            <p className='text-[11px] font-semibold uppercase tracking-wide text-muted-foreground'>
+                                Mayor consumo
                             </p>
-                        ) : (
-                            domainRows.map((d) => (
-                                <Link
-                                    key={d.name}
-                                    to={`/domains/${encodeURIComponent(d.name)}`}
-                                    className='-mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-2.5 transition-colors hover:bg-accent/60'
-                                >
-                                    <span className='min-w-0 truncate text-sm font-medium text-foreground'>
-                                        {d.name}
-                                    </span>
-                                    <span className='shrink-0 text-xs tabular-nums text-muted-foreground'>
-                                        {d.users} buzón{d.users === 1 ? '' : 'es'} · {d.aliases} alias
-                                    </span>
-                                </Link>
-                            ))
-                        )}
-                    </div>
-                </Card>
-            </div>
+                            {topMailboxes.length === 0 ? (
+                                <p className='text-sm text-muted-foreground'>Sin buzones todavía.</p>
+                            ) : (
+                                topMailboxes.map((m) => {
+                                    const pct =
+                                        m.quotaBytes > 0
+                                            ? Math.min(100, Math.round((m.quotaBytesUsed / m.quotaBytes) * 100))
+                                            : null;
+                                    return (
+                                        <div key={m.email} className='flex items-center gap-3'>
+                                            <MailAvatar
+                                                address={{ name: null, address: m.email }}
+                                                className='h-7 w-7'
+                                            />
+                                            <div className='min-w-0 flex-1'>
+                                                <div className='flex items-baseline justify-between gap-2'>
+                                                    <span className='min-w-0 truncate text-sm text-foreground/80'>
+                                                        {m.email}
+                                                    </span>
+                                                    <span className='shrink-0 text-xs tabular-nums text-muted-foreground'>
+                                                        {pct !== null ? `${pct}%` : formatBytes(m.quotaBytesUsed)}
+                                                    </span>
+                                                </div>
+                                                <UsageBar
+                                                    pct={pct ?? 0}
+                                                    className='mt-1'
+                                                    indeterminate={pct === null}
+                                                />
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            )}
+                        </div>
+                    </Card>
 
-            <HealthSection services={services} rspamd={rspamd} />
-        </div>
+                    <Card className='p-5'>
+                        <h2 className='text-sm font-semibold tracking-tight'>Dominios</h2>
+                        <div className='mt-3 divide-y divide-border/60'>
+                            {domainRows.length === 0 ? (
+                                <p className='py-2 text-sm text-muted-foreground'>
+                                    No hay dominios todavía.
+                                </p>
+                            ) : (
+                                domainRows.map((d) => (
+                                    <Link
+                                        key={d.name}
+                                        to={`/domains/${encodeURIComponent(d.name)}`}
+                                        className='-mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-2.5 transition-colors hover:bg-accent/60'
+                                    >
+                                        <span className='min-w-0 truncate text-sm font-medium text-foreground'>
+                                            {d.name}
+                                        </span>
+                                        <span className='shrink-0 text-xs tabular-nums text-muted-foreground'>
+                                            {d.users} buzón{d.users === 1 ? '' : 'es'} · {d.aliases} alias
+                                        </span>
+                                    </Link>
+                                ))
+                            )}
+                        </div>
+                    </Card>
+                </div>
+
+                <HealthSection services={services} rspamd={rspamd} />
+            </div>
+        </PageBody>
     );
 };
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
-import { Button, Skeleton, Spinner, Switch } from '@heroui/react';
+import PageBody from '@/shared/components/layout/PageBody';
+import { Button, Card, ScrollShadow, Skeleton, Spinner, Switch } from '@heroui/react';
 import { ShieldCheck } from 'lucide-react';
 import { Modal } from '@/shared/components/overlay/Modal';
 import { MailAvatar } from '@/modules/mail/components/MailAvatar';
@@ -20,13 +20,6 @@ const Header = () => (
         <p className='mt-1 text-sm text-muted-foreground'>
             Quién tiene administración global y puede gestionarlo todo.
         </p>
-    </div>
-);
-
-// Contenedor con los tokens de tarjeta del tema (equivalente al Card previo).
-const Card = ({ className, children }: { className?: string; children: ReactNode }) => (
-    <div className={`rounded-xl border border-border bg-card text-card-foreground ${className ?? ''}`}>
-        {children}
     </div>
 );
 
@@ -110,113 +103,119 @@ const Admins = () => {
 
     if (list.loading) {
         return (
-            <div className='space-y-6'>
-                <Header />
-                <Card className='space-y-3 p-5'>
-                    {Array.from({ length: 4 }).map((_, i) => (
-                        <Skeleton key={i} className='h-10 w-full rounded-md' />
-                    ))}
-                </Card>
-            </div>
+            <PageBody width='wide'>
+                <div className='space-y-6'>
+                    <Header />
+                    <Card className='space-y-3 p-5'>
+                        {Array.from({ length: 4 }).map((_, i) => (
+                            <Skeleton key={i} className='h-10 w-full rounded-md' />
+                        ))}
+                    </Card>
+                </div>
+            </PageBody>
         );
     }
 
     if (list.error) {
         return (
-            <div className='space-y-6'>
-                <Header />
-                <div className='rounded-xl border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive'>
-                    {list.error instanceof ApiError
-                        ? list.error.message
-                        : 'No se pudieron cargar los usuarios.'}
+            <PageBody width='wide'>
+                <div className='space-y-6'>
+                    <Header />
+                    <div className='rounded-xl border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive'>
+                        {list.error instanceof ApiError
+                            ? list.error.message
+                            : 'No se pudieron cargar los usuarios.'}
+                    </div>
                 </div>
-            </div>
+            </PageBody>
         );
     }
 
     return (
-        <div className='space-y-6'>
-            <Header />
+        <PageBody width='wide'>
+            <div className='space-y-6'>
+                <Header />
 
-            <Card className='p-5'>
-                <h2 className='text-sm font-semibold tracking-tight'>
-                    Administradores ({admins.length})
-                </h2>
-                <div className='mt-3 divide-y divide-border/60'>
-                    {admins.length === 0 ? (
-                        <p className='py-2 text-sm text-muted-foreground'>
-                            No hay administradores globales.
-                        </p>
-                    ) : (
-                        admins.map((u) => (
-                            <AdminRow
-                                key={u.email}
-                                user={u}
-                                isSelf={me?.email === u.email}
-                                checked
-                                pending={update.loading}
-                                busy={busyEmail === u.email}
-                                onToggle={onToggle}
-                            />
-                        ))
-                    )}
-                </div>
-            </Card>
-
-            <Card className='p-5'>
-                <h2 className='text-sm font-semibold tracking-tight'>Otros usuarios</h2>
-                <p className='mt-0.5 text-xs text-muted-foreground'>
-                    Activa el interruptor para concederles administración global.
-                </p>
-                <div className='mt-3 max-h-[28rem] divide-y divide-border/60 overflow-y-auto scrollbar-thin'>
-                    {others.length === 0 ? (
-                        <p className='py-2 text-sm text-muted-foreground'>
-                            Todos los usuarios son administradores.
-                        </p>
-                    ) : (
-                        others.map((u) => (
-                            <AdminRow
-                                key={u.email}
-                                user={u}
-                                isSelf={me?.email === u.email}
-                                checked={false}
-                                pending={update.loading}
-                                busy={busyEmail === u.email}
-                                onToggle={onToggle}
-                            />
-                        ))
-                    )}
-                </div>
-            </Card>
-
-            <Modal isOpen={confirmSelf !== null} onClose={() => setConfirmSelf(null)} size='sm'>
-                <div className='space-y-4'>
-                    <div className='space-y-1'>
-                        <h2 className='text-lg font-semibold'>¿Quitarte la administración?</h2>
-                        <p className='text-sm text-muted-foreground'>
-                            Dejarás de ser administrador global y perderás el acceso al panel
-                            de administración inmediatamente. Otro administrador tendría que
-                            volver a concedértelo.
-                        </p>
+                <Card className='p-5'>
+                    <h2 className='text-sm font-semibold tracking-tight'>
+                        Administradores ({admins.length})
+                    </h2>
+                    <div className='mt-3 divide-y divide-border/60'>
+                        {admins.length === 0 ? (
+                            <p className='py-2 text-sm text-muted-foreground'>
+                                No hay administradores globales.
+                            </p>
+                        ) : (
+                            admins.map((u) => (
+                                <AdminRow
+                                    key={u.email}
+                                    user={u}
+                                    isSelf={me?.email === u.email}
+                                    checked
+                                    pending={update.loading}
+                                    busy={busyEmail === u.email}
+                                    onToggle={onToggle}
+                                />
+                            ))
+                        )}
                     </div>
-                    <div className='flex justify-end gap-2'>
-                        <Button variant='ghost' onPress={() => setConfirmSelf(null)}>
-                            Cancelar
-                        </Button>
-                        <Button
-                            variant='danger'
-                            onPress={() => {
-                                const target = confirmSelf;
-                                setConfirmSelf(null);
-                                if (target) void setAdmin(target, false);
-                            }}
-                        >
-                            Quitarme admin
-                        </Button>
+                </Card>
+
+                <Card className='p-5'>
+                    <h2 className='text-sm font-semibold tracking-tight'>Otros usuarios</h2>
+                    <p className='mt-0.5 text-xs text-muted-foreground'>
+                        Activa el interruptor para concederles administración global.
+                    </p>
+                    <ScrollShadow hideScrollBar className='mt-3 max-h-[28rem] divide-y divide-border/60'>
+                        {others.length === 0 ? (
+                            <p className='py-2 text-sm text-muted-foreground'>
+                                Todos los usuarios son administradores.
+                            </p>
+                        ) : (
+                            others.map((u) => (
+                                <AdminRow
+                                    key={u.email}
+                                    user={u}
+                                    isSelf={me?.email === u.email}
+                                    checked={false}
+                                    pending={update.loading}
+                                    busy={busyEmail === u.email}
+                                    onToggle={onToggle}
+                                />
+                            ))
+                        )}
+                    </ScrollShadow>
+                </Card>
+
+                <Modal isOpen={confirmSelf !== null} onClose={() => setConfirmSelf(null)} size='sm'>
+                    <div className='space-y-4'>
+                        <div className='space-y-1'>
+                            <h2 className='text-lg font-semibold'>¿Quitarte la administración?</h2>
+                            <p className='text-sm text-muted-foreground'>
+                                Dejarás de ser administrador global y perderás el acceso al panel
+                                de administración inmediatamente. Otro administrador tendría que
+                                volver a concedértelo.
+                            </p>
+                        </div>
+                        <div className='flex justify-end gap-2'>
+                            <Button variant='ghost' onPress={() => setConfirmSelf(null)}>
+                                Cancelar
+                            </Button>
+                            <Button
+                                variant='danger'
+                                onPress={() => {
+                                    const target = confirmSelf;
+                                    setConfirmSelf(null);
+                                    if (target) void setAdmin(target, false);
+                                }}
+                            >
+                                Quitarme admin
+                            </Button>
+                        </div>
                     </div>
-                </div>
-            </Modal>
-        </div>
+                </Modal>
+            </div>
+        </PageBody>
     );
 };
 
