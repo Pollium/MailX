@@ -52,7 +52,7 @@ export function AccountSwitcher({
             </Dropdown.Trigger>
 
             <Dropdown.Popover
-                placement={variant === 'compact' ? 'right bottom' : 'bottom end'}
+                placement='bottom end'
                 className='w-72 p-1.5'
             >
                 <div className='flex items-center gap-2.5 px-2 py-2'>

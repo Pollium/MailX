@@ -5,7 +5,7 @@ import { discoverRoutes } from '@/app/routes';
 import { lazyElement } from '@/app/lazyElement';
 import type { DiscoveredRoute, RouteTier } from '@/shared/contracts/routing/route';
 import { useSession } from '@/shared/hooks/routing/useSession';
-import { DashboardLayout } from '@/shared/components/layout/DashboardLayout';
+import DashboardLayout from '@/shared/components/layout/DashboardLayout';
 import GuestGuard from '@/shared/components/routing/GuestGuard';
 import ProtectedGuard from '@/shared/components/routing/ProtectedGuard';
 import AdminGuard from '@/shared/components/routing/AdminGuard';
