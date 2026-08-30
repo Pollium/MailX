@@ -118,7 +118,7 @@ export const DomainFormDialog = ({
             title={{ create: 'Nuevo dominio', edit: 'Editar dominio' }}
         >
             {isEdit ? (
-                <div className='rounded-md border border-border bg-muted/40 px-3 py-2 text-sm'>
+                <div className='rounded-md border border-border bg-muted-surface/40 px-3 py-2 text-sm'>
                     FQDN: <span className='font-medium'>{domain?.name}</span>
                 </div>
             ) : (

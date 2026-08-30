@@ -110,7 +110,7 @@ export const FetchFormDialog = ({ open, onOpenChange, fetch, onCreate, onUpdate 
             title={{ create: 'Nueva cuenta externa', edit: 'Editar cuenta externa' }}
         >
             {isEdit ? (
-                <div className='rounded-md border border-border bg-muted/40 px-3 py-2 text-sm'>
+                <div className='rounded-md border border-border bg-muted-surface/40 px-3 py-2 text-sm'>
                     Buzón local: <span className='font-medium'>{fetch?.userEmail}</span>
                 </div>
             ) : (

@@ -17,7 +17,7 @@ export function AttachmentList({ attachments, onRemove }: AttachmentListProps) {
             {attachments.map((att, i) => (
                 <span
                     key={`${att.filename}-${i}`}
-                    className='inline-flex items-center gap-2 rounded-md border bg-muted/50 py-1 pl-2.5 pr-1 text-xs'
+                    className='inline-flex items-center gap-2 rounded-md border bg-muted-surface/50 py-1 pl-2.5 pr-1 text-xs'
                 >
                     <Paperclip className='h-3 w-3 text-muted-foreground' />
                     <span className='max-w-[160px] truncate font-medium'>

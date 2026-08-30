@@ -90,7 +90,7 @@ export const PasswordStrength = ({ password, className }: PasswordStrengthProps)
                         key={i}
                         className={cn(
                             'h-1.5 flex-1 rounded-full transition-colors',
-                            i < filled ? barColor : 'bg-muted'
+                            i < filled ? barColor : 'bg-muted-surface'
                         )}
                     />
                 ))}

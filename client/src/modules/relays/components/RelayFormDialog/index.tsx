@@ -61,7 +61,7 @@ export const RelayFormDialog = ({ open, onOpenChange, relay, onCreate, onUpdate 
             title={{ create: 'Nuevo relay', edit: 'Editar relay' }}
         >
             {isEdit ? (
-                <div className='rounded-md border border-border bg-muted/40 px-3 py-2 text-sm'>
+                <div className='rounded-md border border-border bg-muted-surface/40 px-3 py-2 text-sm'>
                     Dominio: <span className='font-medium'>{relay?.name}</span>
                 </div>
             ) : (

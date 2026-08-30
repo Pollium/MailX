@@ -72,7 +72,7 @@ export const TokenFormDialog = ({ open, onOpenChange, token, onCreate, onUpdate 
                         <h2 className='text-lg font-semibold'>Token creado</h2>
                         <p className='text-sm text-muted-foreground'>Cópialo ahora: no se volverá a mostrar.</p>
                     </div>
-                    <div className='flex items-center gap-2 rounded-md border border-border bg-muted p-3'>
+                    <div className='flex items-center gap-2 rounded-md border border-border bg-muted-surface p-3'>
                         <code className='flex-1 break-all font-mono text-sm'>{created.token}</code>
                         <CopyButton value={created.token} label='Copiar token' />
                     </div>
@@ -90,7 +90,7 @@ export const TokenFormDialog = ({ open, onOpenChange, token, onCreate, onUpdate 
                 <h2 className='text-lg font-semibold'>{isEdit ? 'Editar token' : 'Nuevo token'}</h2>
                 <Form form={form} className='space-y-4'>
                     {isEdit ? (
-                        <div className='rounded-md border border-border bg-muted/40 px-3 py-2 text-sm'>
+                        <div className='rounded-md border border-border bg-muted-surface/40 px-3 py-2 text-sm'>
                             Usuario: <span className='font-medium'>{token?.email}</span>
                         </div>
                     ) : (
