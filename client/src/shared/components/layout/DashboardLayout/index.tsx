@@ -17,7 +17,7 @@ export function DashboardLayout() {
 
     const onLogout = async () => {
         await logout();
-        navigate('/login', { replace: true });
+        navigate('/sign-in', { replace: true });
     };
 
     return (

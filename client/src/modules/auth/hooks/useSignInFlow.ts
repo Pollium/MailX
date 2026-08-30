@@ -3,15 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from '@/shared/hooks/forms/useForm';
 import { useAuthStore } from '@/modules/auth/store/auth';
 import { authApi } from '@/modules/auth/api/api';
-import { LoginSchema } from '@/modules/auth/contracts/auth';
+import { SignInSchema } from '@/modules/auth/contracts/auth';
 
-export const useLoginFlow = () => {
+export const useSignInFlow = () => {
     const navigate = useNavigate();
     const setSession = useAuthStore((state) => state.setSession);
     const login = useRequest(authApi.login, { immediate: false });
 
     const form = useForm({
-        schema: LoginSchema,
+        schema: SignInSchema,
         initialValues: { email: '', password: '' },
         onSubmit: async (values) => {
             const user = await login.send(values);
