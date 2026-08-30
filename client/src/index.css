@@ -101,6 +101,134 @@
     --radius-sm: calc(var(--radius) - 4px);
 }
 
+:root {
+    --dashboard-surface: rgba(244, 244, 245, 0.64);
+    --glass-backdrop: blur(28px) saturate(1.8);
+    --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+    --layout-transition-duration: 420ms;
+    --app-header-height: 3.5rem;
+}
+
+.dark {
+    --dashboard-surface: rgba(16, 16, 17, 0.6);
+}
+
+.glass-surface {
+    -webkit-backdrop-filter: var(--glass-backdrop);
+    backdrop-filter: var(--glass-backdrop);
+}
+
+.chrome-frame {
+    padding: 0.5rem;
+}
+
+.chrome-surface {
+    border-radius: 1rem;
+}
+
+@media (width < 64rem) {
+    .chrome-frame {
+        padding: 0;
+    }
+
+    .chrome-surface {
+        border-radius: 0;
+    }
+}
+
+.app-sidebar {
+    width: 14rem;
+    transition: width var(--layout-transition-duration) var(--ease-emphasized);
+}
+
+.app-sidebar[data-state='idle'] {
+    width: 0;
+}
+
+.app-sidebar > * {
+    transition: opacity 240ms var(--ease-emphasized);
+}
+
+.app-sidebar[data-state='idle'] > * {
+    opacity: 0;
+}
+
+.sidebar-panel {
+    grid-area: 1 / 1;
+    transition:
+        opacity var(--layout-transition-duration) var(--ease-emphasized),
+        transform var(--layout-transition-duration) var(--ease-emphasized),
+        filter var(--layout-transition-duration) var(--ease-emphasized);
+}
+
+.sidebar-items > * {
+    transition: opacity var(--layout-transition-duration) var(--ease-emphasized)
+        var(--sidebar-item-delay, 0ms);
+}
+
+.sidebar-items > *:nth-child(2) { --sidebar-item-delay: 40ms; }
+.sidebar-items > *:nth-child(3) { --sidebar-item-delay: 80ms; }
+.sidebar-items > *:nth-child(4) { --sidebar-item-delay: 120ms; }
+.sidebar-items > *:nth-child(5) { --sidebar-item-delay: 160ms; }
+.sidebar-items > *:nth-child(6) { --sidebar-item-delay: 200ms; }
+.sidebar-items > *:nth-child(7) { --sidebar-item-delay: 240ms; }
+.sidebar-items > *:nth-child(8) { --sidebar-item-delay: 280ms; }
+.sidebar-items > *:nth-child(9) { --sidebar-item-delay: 320ms; }
+.sidebar-items > *:nth-child(10) { --sidebar-item-delay: 360ms; }
+
+.sidebar-panel[data-state='idle'] {
+    opacity: 0;
+    transform: translateX(8px);
+    filter: blur(4px);
+}
+
+.sidebar-panel--admin[data-state='idle'] {
+    transform: translateX(-8px);
+}
+
+.sidebar-panel[data-state='idle'] .sidebar-items > * {
+    opacity: 0;
+    transition-delay: 0ms;
+}
+
+.nav-indicator {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+@keyframes enter-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+        filter: blur(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+.animate-enter {
+    animation: enter-rise 0.6s var(--ease-emphasized) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-enter {
+        animation: none;
+    }
+
+    .app-sidebar,
+    .app-sidebar > *,
+    .sidebar-panel,
+    .sidebar-items > * {
+        transition: none;
+    }
+}
+
 @layer base {
     * {
         @apply border-border;
