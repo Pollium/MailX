@@ -1,14 +1,6 @@
 import { AlertCircle, Lock } from 'lucide-react';
-import { rowActionsColumn } from '@/shared/components/crud/RowActions';
-import type { ColumnDef } from '@/shared/contracts/table';
+import type { DataGridColumn } from '@/shared/utils/dataGrid';
 import type { Fetch } from '@/modules/fetch/contracts/fetch';
-
-interface FetchColumnsOptions {
-    onEdit: (fetch: Fetch) => void;
-    onDelete: (fetch: Fetch) => void;
-    busyId?: number | null;
-    canManage: boolean;
-}
 
 function shortDate(iso: string | null): string {
     if (!iso) return '—';
@@ -17,12 +9,12 @@ function shortDate(iso: string | null): string {
     return d.toLocaleString();
 }
 
-export function getFetchColumns({ onEdit, onDelete, busyId, canManage }: FetchColumnsOptions): ColumnDef<Fetch>[] {
+export function getFetchColumns(): DataGridColumn<Fetch>[] {
     return [
         {
-            key: 'account',
+            id: 'account',
             header: 'Cuenta',
-            sortable: true,
+            allowsSorting: true,
             sortValue: (f) => `${f.username}@${f.host}`,
             cell: (f) => (
                 <span className='font-medium'>
@@ -31,18 +23,18 @@ export function getFetchColumns({ onEdit, onDelete, busyId, canManage }: FetchCo
             ),
         },
         {
-            key: 'userEmail',
+            id: 'userEmail',
             header: 'Buzón local',
-            sortable: true,
+            allowsSorting: true,
             sortValue: (f) => f.userEmail,
             cell: (f) => <span className='text-muted-foreground'>{f.userEmail}</span>,
         },
         {
-            key: 'protocol',
+            id: 'protocol',
             header: 'Protocolo',
             cell: (f) => (
                 <div className='flex items-center gap-1.5'>
-                    <span className='rounded-md bg-muted px-2 py-0.5 text-xs font-medium uppercase'>
+                    <span className='rounded-md bg-muted-surface px-2 py-0.5 text-xs font-medium uppercase'>
                         {f.protocol}
                     </span>
                     {f.tls && (
@@ -54,12 +46,12 @@ export function getFetchColumns({ onEdit, onDelete, busyId, canManage }: FetchCo
             ),
         },
         {
-            key: 'lastCheck',
+            id: 'lastCheck',
             header: 'Último chequeo',
             cell: (f) => <span className='text-muted-foreground'>{shortDate(f.lastCheck)}</span>,
         },
         {
-            key: 'error',
+            id: 'error',
             header: 'Estado',
             cell: (f) =>
                 f.error ? (
@@ -71,8 +63,5 @@ export function getFetchColumns({ onEdit, onDelete, busyId, canManage }: FetchCo
                     <span className='text-muted-foreground'>OK</span>
                 ),
         },
-        ...(canManage
-            ? [rowActionsColumn<Fetch>({ onEdit, onDelete, rowId: (f) => f.id, busyId })]
-            : []),
     ];
 }

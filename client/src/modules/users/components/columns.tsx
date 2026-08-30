@@ -1,31 +1,24 @@
 import { Chip } from '@heroui/react';
-import { rowActionsColumn } from '@/shared/components/crud/RowActions';
 import { formatBytes } from '@/shared/utils/format';
-import type { ColumnDef } from '@/shared/contracts/table';
+import type { DataGridColumn } from '@/shared/utils/dataGrid';
 import type { User } from '@/modules/users/contracts/user';
 
-interface UserColumnsOptions {
-    onEdit: (user: User) => void;
-    onDelete: (user: User) => void;
-    busyId?: string | number | null;
-}
-
-export function getUserColumns({ onEdit, onDelete, busyId }: UserColumnsOptions): ColumnDef<User>[] {
+export function getUserColumns(): DataGridColumn<User>[] {
     return [
         {
-            key: 'email',
+            id: 'email',
             header: 'Email',
-            sortable: true,
+            allowsSorting: true,
             sortValue: (u) => u.email,
             cell: (u) => <span className='font-medium'>{u.email}</span>,
         },
         {
-            key: 'displayedName',
+            id: 'displayedName',
             header: 'Nombre',
             cell: (u) => <span className='text-muted-foreground'>{u.displayedName ?? '—'}</span>,
         },
         {
-            key: 'quota',
+            id: 'quota',
             header: 'Cuota',
             cell: (u) => (
                 <span className='text-muted-foreground'>
@@ -34,7 +27,7 @@ export function getUserColumns({ onEdit, onDelete, busyId }: UserColumnsOptions)
             ),
         },
         {
-            key: 'enabled',
+            id: 'enabled',
             header: 'Estado',
             cell: (u) => (
                 <Chip color={u.enabled ? 'success' : 'default'} size='sm' variant='soft'>
@@ -42,6 +35,5 @@ export function getUserColumns({ onEdit, onDelete, busyId }: UserColumnsOptions)
                 </Chip>
             ),
         },
-        rowActionsColumn<User>({ onEdit, onDelete, rowId: (u) => u.email, busyId }),
     ];
 }

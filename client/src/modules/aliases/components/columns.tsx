@@ -1,37 +1,29 @@
-import { rowActionsColumn } from '@/shared/components/crud/RowActions';
-import type { ColumnDef } from '@/shared/contracts/table';
+import type { DataGridColumn } from '@/shared/utils/dataGrid';
 import type { Alias } from '@/modules/aliases/contracts/alias';
 
-interface AliasColumnsOptions {
-    onEdit: (alias: Alias) => void;
-    onDelete: (alias: Alias) => void;
-    busyId?: string | number | null;
-}
-
-export function getAliasColumns({ onEdit, onDelete, busyId }: AliasColumnsOptions): ColumnDef<Alias>[] {
+export function getAliasColumns(): DataGridColumn<Alias>[] {
     return [
         {
-            key: 'email',
+            id: 'email',
             header: 'Alias',
-            sortable: true,
+            allowsSorting: true,
             sortValue: (a) => a.email,
             cell: (a) => <span className='font-medium'>{a.email}</span>,
         },
         {
-            key: 'destination',
+            id: 'destination',
             header: 'Destinos',
             cell: (a) => <span className='text-muted-foreground'>{a.destination.join(', ')}</span>,
         },
         {
-            key: 'comment',
+            id: 'comment',
             header: 'Comentario',
             cell: (a) => <span className='text-muted-foreground'>{a.comment ?? '—'}</span>,
         },
         {
-            key: 'wildcard',
+            id: 'wildcard',
             header: 'Comodín',
             cell: (a) => (a.wildcard ? 'Sí' : 'No'),
         },
-        rowActionsColumn<Alias>({ onEdit, onDelete, rowId: (a) => a.email, busyId }),
     ];
 }

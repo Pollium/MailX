@@ -1,57 +1,102 @@
-import { Spinner } from '@heroui/react';
+import { useState } from 'react';
+import { SearchField } from '@heroui/react';
 import { ApiError } from '@/shared/services/ApiError';
-import { DataTable } from '@/shared/components/data/DataTable';
+import DataGrid from '@/shared/components/data/DataGrid';
+import DataGridPagination from '@/shared/components/data/DataGridPagination';
+import DataGridSkeleton from '@/shared/components/data/DataGridSkeleton';
 import type { ReactNode } from 'react';
-import type { ColumnDef } from '@/shared/contracts/table';
+import type { DataGridColumn } from '@/shared/utils/dataGrid';
 
-interface ResourceListStateProps<T> {
+const PAGE_SIZE = 25;
+
+interface ResourceListStateProps<T>{
+    label: string;
     loading: boolean;
     error: unknown;
     data: T[] | undefined;
-    columns: ColumnDef<T>[];
-    getRowKey: (row: T) => string | number;
+    columns: DataGridColumn<T>[];
+    getRowId: (row: T) => string;
     emptyState: ReactNode;
     errorFallback: string;
+    renderActions?: (row: T) => ReactNode;
     searchPlaceholder?: string;
     searchAccessor?: (row: T) => string;
 }
 
 export function ResourceListState<T>({
+    label,
     loading,
     error,
     data,
     columns,
-    getRowKey,
+    getRowId,
     emptyState,
     errorFallback,
+    renderActions,
     searchPlaceholder,
     searchAccessor,
 }: ResourceListStateProps<T>) {
-    if (loading) {
+    const [query, setQuery] = useState('');
+    const [page, setPage] = useState(0);
+
+    const rows = data ?? [];
+    const needle = query.trim().toLowerCase();
+    const toText = searchAccessor ?? ((row: T) => JSON.stringify(row));
+    const filtered = needle === ''
+        ? rows
+        : rows.filter((row) => toText(row).toLowerCase().includes(needle));
+
+    if(loading) return <DataGridSkeleton />;
+
+    if(error){
         return (
-            <div className='flex h-40 items-center justify-center'>
-                <Spinner />
+            <div role='alert' className='rounded-2xl border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive'>
+                {error instanceof ApiError ? error.message : errorFallback}
             </div>
         );
     }
 
-    if (error) {
-        const message = error instanceof ApiError ? error.message : errorFallback;
-        return (
-            <div className='rounded-md border border-destructive/50 p-4 text-sm text-destructive'>
-                {message}
-            </div>
-        );
-    }
+    const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const safePage = Math.min(page, pageCount - 1);
+    const visible = filtered.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
 
     return (
-        <DataTable
-            columns={columns}
-            data={data ?? []}
-            getRowKey={getRowKey}
-            emptyState={emptyState}
-            searchPlaceholder={searchPlaceholder}
-            searchAccessor={searchAccessor}
-        />
+        <div className='flex flex-col gap-3'>
+            {searchPlaceholder === undefined ? null : (
+                <SearchField
+                    aria-label={searchPlaceholder}
+                    value={query}
+                    onChange={(value) => {
+                        setQuery(value);
+                        setPage(0);
+                    }}
+                    className='max-w-sm'
+                >
+                    <SearchField.Group>
+                        <SearchField.SearchIcon />
+                        <SearchField.Input placeholder={searchPlaceholder} />
+                        <SearchField.ClearButton />
+                    </SearchField.Group>
+                </SearchField>
+            )}
+
+            <DataGrid
+                label={label}
+                columns={columns}
+                rows={visible}
+                getRowId={getRowId}
+                renderActions={renderActions}
+                emptyState={emptyState}
+            />
+
+            {filtered.length > PAGE_SIZE ? (
+                <DataGridPagination
+                    page={safePage}
+                    pageCount={pageCount}
+                    total={filtered.length}
+                    onPageChange={setPage}
+                />
+            ) : null}
+        </div>
     );
 }
