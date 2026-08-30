@@ -8,4 +8,21 @@ describe('discoverRoutes', () => {
             expect.objectContaining({ tier: 'guest', path: '/sign-in' }),
         );
     });
+
+    it('publishes every settings section the sidebar links to', () => {
+        const paths = discoverRoutes()
+            .filter((route) => route.tier === 'protected')
+            .map((route) => route.path);
+
+        expect(paths).toEqual(
+            expect.arrayContaining([
+                '/settings',
+                '/settings/password',
+                '/settings/appearance',
+                '/settings/vacation',
+                '/settings/forwarding',
+                '/settings/spam',
+            ]),
+        );
+    });
 });
