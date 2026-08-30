@@ -7,14 +7,9 @@ const SignIn = () => {
     const { form } = useSignInFlow();
 
     return (
-        <main className='accent-solid flex min-h-dvh items-center justify-center bg-canvas p-4'>
+        <main className='flex min-h-dvh items-center justify-center bg-canvas p-4'>
             <section className='w-full max-w-sm'>
-                <header className='mb-8 flex flex-col items-center gap-3 text-center'>
-                    <span className='flex size-9 items-center justify-center rounded-xl border border-border bg-background text-sm font-semibold'>
-                        M
-                    </span>
-                    <h1 className='text-xl font-semibold tracking-tight'>Sign in to Mailu</h1>
-                </header>
+                <h1 className='mb-8 text-center text-xl font-semibold tracking-tight'>Sign in to Mailu</h1>
 
                 <Form form={form} className='flex flex-col gap-4'>
                     <Field
