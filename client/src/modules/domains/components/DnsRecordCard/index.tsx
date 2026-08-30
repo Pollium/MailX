@@ -1,3 +1,4 @@
+import { ScrollShadow } from '@heroui/react';
 import { CopyButton } from '@/shared/components/ui/CopyButton';
 import { parseZoneRecord } from '@/modules/domains/utils/dnsRecord';
 import type { DnsCheckStatus } from '@/modules/domains/contracts/domain';
@@ -25,11 +26,13 @@ function RecordField({
                 {label}
             </p>
             <div className='flex items-center gap-1'>
-                <code
-                    className={`block min-w-0 flex-1 overflow-x-auto rounded bg-muted px-2 py-1 text-xs ${mono ? 'font-mono' : ''}`}
-                >
-                    {value}
-                </code>
+                <ScrollShadow orientation='horizontal' hideScrollBar className='min-w-0 flex-1'>
+                    <code
+                        className={`block min-w-0 flex-1 rounded bg-muted-surface px-2 py-1 text-xs ${mono ? 'font-mono' : ''}`}
+                    >
+                        {value}
+                    </code>
+                </ScrollShadow>
                 {copyable && <CopyButton value={value} label={`Copiar ${label}`} />}
             </div>
         </div>
@@ -50,9 +53,11 @@ export function DnsRecordCard({ record, domain, status }: DnsRecordCardProps) {
     if (!parsed) {
         return (
             <div className={`rounded-md border p-3 ${border}`}>
-                <code className='block overflow-x-auto rounded bg-muted px-2 py-1 text-xs'>
-                    {record}
-                </code>
+                <ScrollShadow orientation='horizontal' hideScrollBar className='min-w-0 flex-1'>
+                    <code className='block rounded bg-muted-surface px-2 py-1 text-xs'>
+                        {record}
+                    </code>
+                </ScrollShadow>
             </div>
         );
     }
