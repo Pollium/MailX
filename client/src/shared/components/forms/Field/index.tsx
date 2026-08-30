@@ -9,6 +9,7 @@ export interface FieldProps<S extends AnySchema>{
     label?: string;
     type?: string;
     placeholder?: string;
+    autoComplete?: string;
     children?: (binding: FieldBinding<unknown>) => ReactNode;
 }
 
@@ -18,6 +19,7 @@ export const Field = <S extends AnySchema>({
     label,
     type = 'text',
     placeholder,
+    autoComplete,
     children
 }: FieldProps<S>) => {
     const binding = form.field(name);
@@ -39,7 +41,7 @@ export const Field = <S extends AnySchema>({
             fullWidth
         >
             {label ? <Label>{label}</Label> : null}
-            <Input placeholder={placeholder} />
+            <Input placeholder={placeholder} autoComplete={autoComplete} />
             <FieldError>{text.errorMessage}</FieldError>
         </TextField>
     );

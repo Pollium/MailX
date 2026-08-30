@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/utils/cn';
 
-// Primitivas de presentación de los ajustes (port de features/settings/components.tsx).
-
 export const SettingsHeader = ({
     title,
     description,
@@ -11,7 +9,7 @@ export const SettingsHeader = ({
     description?: string;
 }) => (
     <div className='mb-6'>
-        <h2 className='text-lg font-semibold tracking-tight text-foreground'>{title}</h2>
+        <h1 className='text-2xl font-semibold tracking-tight text-foreground'>{title}</h1>
         {description && <p className='mt-1 text-sm text-muted-foreground'>{description}</p>}
     </div>
 );
@@ -59,7 +57,7 @@ export const SettingList = ({
     children: ReactNode;
     className?: string;
 }) => (
-    <div className={cn('divide-y divide-border rounded-xl border bg-card px-5', className)}>
+    <div className={cn('divide-y divide-border rounded-2xl border border-border px-5', className)}>
         {children}
     </div>
 );

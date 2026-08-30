@@ -1,51 +1,51 @@
-import { Button } from '@heroui/react';
-import { Pencil, Trash2 } from 'lucide-react';
-import type { ColumnDef } from '@/shared/contracts/table';
+import { Dropdown } from '@heroui/react';
+import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import type { Key } from 'react';
 
-interface RowActionsOptions<T> {
-    onEdit?: (row: T) => void;
-    onDelete: (row: T) => void;
-    rowId: (row: T) => string | number;
-    busyId?: string | number | null;
+interface RowActionsProps{
+    onEdit?: () => void;
+    onDelete: () => void;
+    isBusy: boolean;
 }
 
-// Columna de acciones por fila (editar / borrar) con botones-icono de HeroUI.
-export function rowActionsColumn<T>({
-    onEdit,
-    onDelete,
-    rowId,
-    busyId,
-}: RowActionsOptions<T>): ColumnDef<T> {
-    return {
-        key: 'actions',
-        header: '',
-        align: 'end',
-        cell: (row) => {
-            const busy = busyId === rowId(row);
-            return (
-                <div className='flex justify-end gap-1'>
-                    {onEdit && (
-                        <Button
-                            variant='ghost'
-                            size='sm'
-                            aria-label='Editar'
-                            onPress={() => onEdit(row)}
+const RowActions = ({ onEdit, onDelete, isBusy }: RowActionsProps) => {
+    const onAction = (key: Key) => {
+        if(key === 'edit') onEdit?.();
+        if(key === 'delete') onDelete();
+    };
+
+    return (
+        <Dropdown>
+            <Dropdown.Trigger
+                aria-label='Acciones de la fila'
+                isDisabled={isBusy}
+                className='mx-auto flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50'
+            >
+                <MoreHorizontal className='size-4' />
+            </Dropdown.Trigger>
+
+            <Dropdown.Popover placement='bottom end' className='w-44 p-1.5'>
+                <Dropdown.Menu aria-label='Acciones de la fila' onAction={onAction}>
+                    {onEdit === undefined ? null : (
+                        <Dropdown.Item
+                            id='edit'
+                            className='flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-foreground'
                         >
                             <Pencil className='size-4' />
-                        </Button>
+                            Editar
+                        </Dropdown.Item>
                     )}
-                    <Button
-                        variant='ghost'
-                        size='sm'
-                        aria-label='Borrar'
-                        isDisabled={busy}
-                        isPending={busy}
-                        onPress={() => onDelete(row)}
+                    <Dropdown.Item
+                        id='delete'
+                        className='flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-danger'
                     >
                         <Trash2 className='size-4' />
-                    </Button>
-                </div>
-            );
-        },
-    };
-}
+                        Borrar
+                    </Dropdown.Item>
+                </Dropdown.Menu>
+            </Dropdown.Popover>
+        </Dropdown>
+    );
+};
+
+export default RowActions;

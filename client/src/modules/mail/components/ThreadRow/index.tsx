@@ -66,7 +66,7 @@ export function ThreadRow({
                     ? 'bg-accent'
                     : unread
                         ? 'bg-background hover:bg-accent/50'
-                        : 'bg-muted/30 hover:bg-accent/50',
+                        : 'bg-muted-surface/30 hover:bg-accent/50',
             )}
             onClick={onSelect}
         >

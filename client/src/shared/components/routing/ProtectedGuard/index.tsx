@@ -6,7 +6,7 @@ const ProtectedGuard = () => {
     const { isLoading, isAuthenticated } = useSession();
 
     if (isLoading) return <RouteLoader />;
-    if (!isAuthenticated) return <Navigate to='/login' replace />;
+    if (!isAuthenticated) return <Navigate to='/sign-in' replace />;
     return <Outlet />;
 };
 

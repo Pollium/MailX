@@ -71,7 +71,7 @@ export const AliasFormDialog = ({ open, onOpenChange, alias, onCreate, onUpdate 
             title={{ create: 'Nuevo alias', edit: 'Editar alias' }}
         >
             {isEdit ? (
-                <div className='rounded-md border border-border bg-muted/40 px-3 py-2 text-sm'>
+                <div className='rounded-md border border-border bg-muted-surface/40 px-3 py-2 text-sm'>
                     Alias: <span className='font-medium'>{alias?.email}</span>
                 </div>
             ) : (

@@ -1,37 +1,29 @@
-import { rowActionsColumn } from '@/shared/components/crud/RowActions';
-import type { ColumnDef } from '@/shared/contracts/table';
+import type { DataGridColumn } from '@/shared/utils/dataGrid';
 import type { Token } from '@/modules/tokens/contracts/token';
 
-interface TokenColumnsOptions {
-    onEdit: (token: Token) => void;
-    onDelete: (token: Token) => void;
-    busyId?: string | number | null;
-}
-
-export function getTokenColumns({ onEdit, onDelete, busyId }: TokenColumnsOptions): ColumnDef<Token>[] {
+export function getTokenColumns(): DataGridColumn<Token>[] {
     return [
         {
-            key: 'email',
+            id: 'email',
             header: 'Usuario',
-            sortable: true,
+            allowsSorting: true,
             sortValue: (t) => t.email,
             cell: (t) => <span className='font-medium'>{t.email}</span>,
         },
         {
-            key: 'comment',
+            id: 'comment',
             header: 'Comentario',
             cell: (t) => <span className='text-muted-foreground'>{t.comment ?? '—'}</span>,
         },
         {
-            key: 'authorizedIps',
+            id: 'authorizedIps',
             header: 'IPs autorizadas',
             cell: (t) => (t.authorizedIps.length > 0 ? t.authorizedIps.join(', ') : 'Cualquiera'),
         },
         {
-            key: 'createdAt',
+            id: 'createdAt',
             header: 'Creado',
             cell: (t) => <span className='text-muted-foreground'>{t.createdAt ?? '—'}</span>,
         },
-        rowActionsColumn<Token>({ onEdit, onDelete, rowId: (t) => t.id, busyId }),
     ];
 }

@@ -12,6 +12,9 @@ const resolveInitial = (): Theme => {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 };
 
+export const readTheme = (): Theme =>
+    document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+
 export const applyTheme = (theme: Theme) => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');

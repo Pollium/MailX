@@ -116,7 +116,7 @@ export function MessageListHeader({
                         }
                     }}
                     placeholder='Buscar correo… (pulsa /)'
-                    className='h-9 w-full rounded-lg border border-border bg-muted/50 pl-9 pr-9 text-sm outline-none transition-colors focus:border-foreground'
+                    className='h-9 w-full rounded-lg border border-border bg-muted-surface/50 pl-9 pr-9 text-sm outline-none transition-colors focus:border-foreground'
                 />
                 {draft && (
                     <button

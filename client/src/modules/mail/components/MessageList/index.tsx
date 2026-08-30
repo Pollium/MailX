@@ -161,7 +161,7 @@ function ListEmptyState({
     const Icon = filtered ? Inbox : Search;
     return (
         <div className='flex h-full flex-col items-center justify-center px-6 py-16 text-center'>
-            <div className='flex h-12 w-12 items-center justify-center rounded-full bg-muted'>
+            <div className='flex h-12 w-12 items-center justify-center rounded-full bg-muted-surface'>
                 <Icon className='h-5 w-5 text-muted-foreground' />
             </div>
             <p className='mt-4 text-sm font-medium text-foreground'>{title}</p>

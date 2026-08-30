@@ -219,8 +219,8 @@ function MailPage() {
 
 function EmptyReader() {
     return (
-        <div className='hidden min-w-0 flex-1 flex-col items-center justify-center bg-muted/20 p-6 text-center md:flex'>
-            <div className='flex h-16 w-16 items-center justify-center rounded-2xl bg-muted'>
+        <div className='hidden min-w-0 flex-1 flex-col items-center justify-center bg-muted-surface/20 p-6 text-center md:flex'>
+            <div className='flex h-16 w-16 items-center justify-center rounded-2xl bg-muted-surface'>
                 <Inbox className='h-7 w-7 text-muted-foreground' />
             </div>
             <p className='mt-4 text-base font-medium text-foreground'>

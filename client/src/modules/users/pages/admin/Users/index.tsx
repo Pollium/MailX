@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
 import { Button } from '@heroui/react';
 import { Plus, Users as UsersIcon } from 'lucide-react';
 import { PageHeader, PageHeaderAction } from '@/shared/components/crud/PageHeader';
 import { ResourceListState } from '@/shared/components/crud/ResourceListState';
+import RowActions from '@/shared/components/crud/RowActions';
+import PageBody from '@/shared/components/layout/PageBody';
 import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
 import { useCrudListState } from '@/shared/hooks/crud/useCrudListState';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
@@ -22,64 +23,65 @@ const Users = () => {
         deleteErrorFallback: 'No se pudo borrar el usuario.',
     });
 
-    const columns = useMemo(
-        () => getUserColumns({ onEdit: state.openEdit, onDelete: state.setToDelete, busyId: state.busyId }),
-        [state.openEdit, state.setToDelete, state.busyId],
-    );
+    const columns = getUserColumns();
 
     return (
-        <div className='space-y-6'>
-            <PageHeader
-                title='Usuarios'
-                description='Gestiona las cuentas de correo de Mailu.'
-                action={<PageHeaderAction icon={Plus} label='Nuevo usuario' onClick={state.openCreate} />}
-            />
+        <PageBody width='wide'>
+            <div className='space-y-6'>
+                <PageHeader
+                    title='Usuarios'
+                    description='Gestiona las cuentas de correo de Mailu.'
+                    action={<PageHeaderAction icon={Plus} label='Nuevo usuario' onClick={state.openCreate} />}
+                />
 
-            <ResourceListState
-                loading={list.loading}
-                error={list.error}
-                data={list.data}
-                columns={columns}
-                getRowKey={(u) => u.email}
-                searchPlaceholder='Buscar usuarios…'
-                errorFallback='No se pudieron cargar los usuarios.'
-                emptyState={
-                    <EmptyState
-                        icon={UsersIcon}
-                        title='No hay usuarios todavía'
-                        description='Crea la primera cuenta de correo para este servidor.'
-                        action={
-                            <Button onPress={state.openCreate}>
-                                <Plus className='size-4' />
-                                Nuevo usuario
-                            </Button>
-                        }
-                    />
-                }
-            />
+                <ResourceListState
+                    label='Usuarios'
+                    loading={list.loading}
+                    error={list.error}
+                    data={list.data}
+                    columns={columns}
+                    getRowId={(u) => u.email}
+                    renderActions={(u) => <RowActions onEdit={() => state.openEdit(u)} onDelete={() => state.setToDelete(u)} isBusy={state.busyId === u.email} />}
+                    searchPlaceholder='Buscar usuarios…'
+                    errorFallback='No se pudieron cargar los usuarios.'
+                    emptyState={
+                        <EmptyState
+                            icon={UsersIcon}
+                            title='No hay usuarios todavía'
+                            description='Crea la primera cuenta de correo para este servidor.'
+                            action={
+                                <Button onPress={state.openCreate}>
+                                    <Plus className='size-4' />
+                                    Nuevo usuario
+                                </Button>
+                            }
+                        />
+                    }
+                />
 
-            <UserFormDialog
-                open={state.formOpen}
-                onOpenChange={state.setFormOpen}
-                user={state.editing}
-                onCreate={(input) => create.send(input)}
-                onUpdate={(email, input) => update.send(email, input)}
-            />
+                <UserFormDialog
+                    open={state.formOpen}
+                    onOpenChange={state.setFormOpen}
+                    user={state.editing}
+                    onCreate={(input) => create.send(input)}
+                    onUpdate={(email, input) => update.send(email, input)}
+                />
 
-            <ConfirmDeleteDialog
-                item={state.toDelete}
-                onOpenChange={(open) => !open && state.setToDelete(null)}
-                onConfirm={state.confirmDelete}
-                pending={state.deletePending}
-                title='¿Borrar usuario?'
-                describe={(u) => (
-                    <>
-                        Se eliminará la cuenta de <strong>{u.email}</strong> de forma permanente.
-                        Esta acción no se puede deshacer.
-                    </>
-                )}
-            />
-        </div>
+                <ConfirmDeleteDialog
+                    item={state.toDelete}
+                    onOpenChange={(open) => !open && state.setToDelete(null)}
+                    onConfirm={state.confirmDelete}
+                    pending={state.deletePending}
+                    title='¿Borrar usuario?'
+                    describe={(u) => (
+                        <>
+                            Se eliminará la cuenta de <strong>{u.email}</strong> de forma permanente.
+                            Esta acción no se puede deshacer.
+                        </>
+                    )}
+                />
+            </div>
+        </PageBody>
     );
 };
 

@@ -41,7 +41,7 @@ export const UsageBar = ({
         <div
             className={cn(
                 trackHeight,
-                'w-full overflow-hidden rounded-full bg-muted',
+                'w-full overflow-hidden rounded-full bg-muted-surface',
                 className
             )}
             {...a11y}
