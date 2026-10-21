@@ -52,6 +52,16 @@ export function FolderSidebar({
         try {
             await deleteFolder.send(toDelete.path);
             notify.success('Carpeta eliminada.');
+            // Si era la carpeta abierta (o una subcarpeta suya), volver a la bandeja
+            // de entrada en vez de seguir pidiendo una ruta que ya no existe.
+            const path = toDelete.path;
+            const affected =
+                activeFolder === path ||
+                activeFolder.startsWith(`${path}/`) ||
+                activeFolder.startsWith(`${path}.`);
+            if (affected) {
+                onSelect(folders?.find((f) => f.specialUse === 'inbox')?.path ?? 'INBOX');
+            }
         } catch (err) {
             notify.error(errorMessage(err, 'No se pudo eliminar.'));
         } finally {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Dropdown, Popover, Tooltip } from '@heroui/react';
 import {
     Archive,
@@ -277,15 +277,21 @@ function TagPopover({
 }) {
     const setTags = useSetMessageTags();
     const [open, setOpen] = useState(false);
+    // Copia local optimista: `message` no se actualiza hasta que llega la recarga, y
+    // marcar una segunda etiqueta antes enviaba la lista sin la primera (que el
+    // servidor borraba, porque reemplaza las keywords).
+    const [keywords, setKeywords] = useState(message.keywords);
+    useEffect(() => setKeywords(message.keywords), [message.keywords]);
 
     const toggle = async (keyword: string) => {
-        const has = message.keywords.includes(keyword);
-        const next = has
-            ? message.keywords.filter((k) => k !== keyword)
-            : [...message.keywords, keyword];
+        const next = keywords.includes(keyword)
+            ? keywords.filter((k) => k !== keyword)
+            : [...keywords, keyword];
+        setKeywords(next);
         try {
             await setTags.send({ uid: message.uid, folder, keywords: next });
         } catch (err) {
+            setKeywords(message.keywords);
             notify.error(errorMessage(err, 'No se pudo etiquetar.'));
         }
     };
@@ -312,7 +318,7 @@ function TagPopover({
                 ) : (
                     <ul className='max-h-64 space-y-0.5 overflow-y-auto'>
                         {tags.map((tag) => {
-                            const checked = message.keywords.includes(tag.keyword);
+                            const checked = keywords.includes(tag.keyword);
                             return (
                                 <li key={tag.keyword}>
                                     <button

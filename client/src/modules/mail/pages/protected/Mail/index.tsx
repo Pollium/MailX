@@ -79,6 +79,11 @@ function MailPage() {
         : undefined;
 
     const tagsByKeyword = React.useMemo(() => tagMap(tags.data), [tags.data]);
+
+    // Se borró la etiqueta por la que se estaba filtrando: quitar el filtro.
+    React.useEffect(() => {
+        if (activeTag && !tags.loading && !tagsByKeyword.has(activeTag)) setActiveTag(null);
+    }, [activeTag, tags.loading, tagsByKeyword]);
     const activeTagName = activeTag
         ? (tagsByKeyword.get(activeTag)?.name ?? activeTag)
         : null;
