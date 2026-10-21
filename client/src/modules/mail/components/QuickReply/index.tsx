@@ -22,7 +22,8 @@ export function QuickReply({
     ).map((a) => a.address);
 
     const onSend = async () => {
-        if (!body.trim()) return;
+        // Ctrl+Enter no pasa por el isDisabled del botón: evita el doble envío.
+        if (send.loading || !body.trim()) return;
         if (replyTargets.length === 0) {
             notify.error('No hay destinatario al que responder.');
             return;

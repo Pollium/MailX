@@ -128,7 +128,13 @@ export const useDeleteMessage = () => {
     return req;
 };
 
-export const useSendMessage = () => useRequest(mailApi.send, { immediate: false });
+// Tras enviar se refresca: la carpeta Enviados y el flag «respondido» cambian.
+export const useSendMessage = () => {
+    const invalidate = useMailSync((s) => s.invalidate);
+    const req = useRequest(mailApi.send, { immediate: false });
+    req.onSuccess(() => refreshAll(invalidate));
+    return req;
+};
 
 export const useSetMessageTags = () => {
     const invalidate = useMailSync((s) => s.invalidate);

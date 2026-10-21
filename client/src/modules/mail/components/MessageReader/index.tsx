@@ -191,7 +191,9 @@ export function MessageReader({
                 )}
             </div>
 
-            <QuickReply message={latest} onExpand={onReply} />
+            {/* key: el borrador es de este mensaje; sin él, lo escrito seguía ahí al
+                cambiar de conversación y se enviaba como respuesta a la nueva. */}
+            <QuickReply key={latest.uid} message={latest} onExpand={onReply} />
         </div>
     );
 }

@@ -4,6 +4,7 @@ import { Minus, Send, X } from 'lucide-react';
 import { safeParse } from 'valibot';
 import { cn } from '@/shared/utils/cn';
 import { notify } from '@/shared/services/toast';
+import { useSession } from '@/shared/hooks/routing/useSession';
 import { errorMessage } from '@/modules/mail/utils';
 import { useSendMessage } from '@/modules/mail/hooks/useMail';
 import {
@@ -35,6 +36,7 @@ interface ComposerProps {
 
 export function Composer({ open, context, onClose }: ComposerProps) {
     const sendMutation = useSendMessage();
+    const { user } = useSession();
 
     const [toChips, setToChips] = React.useState<string[]>([]);
     const [ccChips, setCcChips] = React.useState<string[]>([]);
@@ -51,7 +53,7 @@ export function Composer({ open, context, onClose }: ComposerProps) {
 
     React.useEffect(() => {
         if (!open) return;
-        const init = buildInitial(context);
+        const init = buildInitial(context, user?.email);
         setToChips(init.to);
         setCcChips(init.cc);
         setBccChips([]);
@@ -64,7 +66,7 @@ export function Composer({ open, context, onClose }: ComposerProps) {
         setShowCc(init.cc.length > 0);
         setMinimized(false);
         inReplyToRef.current = init.inReplyTo;
-    }, [open, context]);
+    }, [open, context, user?.email]);
 
     if (!open) return null;
 
