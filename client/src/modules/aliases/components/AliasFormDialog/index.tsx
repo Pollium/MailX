@@ -48,6 +48,8 @@ export const AliasFormDialog = ({ open, onOpenChange, alias, onCreate, onUpdate 
     useEffect(() => {
         if (!open) return;
         if (alias) {
+            // Limpia errores y touched de la apertura anterior.
+            form.reset();
             form.setValues({
                 email: alias.email,
                 destination: alias.destination,

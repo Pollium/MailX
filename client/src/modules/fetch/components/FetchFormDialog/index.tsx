@@ -81,6 +81,8 @@ export const FetchFormDialog = ({ open, onOpenChange, fetch, onCreate, onUpdate 
     useEffect(() => {
         if (!open) return;
         if (fetch) {
+            // Limpia errores y touched de la apertura anterior.
+            form.reset();
             form.setValues({
                 userEmail: fetch.userEmail,
                 protocol: fetch.protocol,

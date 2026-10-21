@@ -172,6 +172,8 @@ export const UserFormDialog = ({ open, onOpenChange, user, onCreate, onUpdate }:
     useEffect(() => {
         if (!open) return;
         if (user) {
+            // Limpia errores y touched de la apertura anterior.
+            form.reset();
             form.setValues({
                 email: user.email,
                 rawPassword: '',
