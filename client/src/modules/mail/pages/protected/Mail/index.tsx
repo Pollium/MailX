@@ -15,6 +15,7 @@ import { FolderSidebar } from '@/modules/mail/components/FolderSidebar';
 import { MessageList } from '@/modules/mail/components/MessageList';
 import { MessageReader } from '@/modules/mail/components/MessageReader';
 import { tagMap } from '@/modules/mail/components/TagChip';
+import { parseMailto } from '@/modules/mail/utils/composerUtils';
 
 const PAGE_SIZE = 50;
 
@@ -122,6 +123,12 @@ function MailPage() {
         setComposeOpen(true);
     };
 
+    // Enlaces mailto: dentro de un correo -> redactor propio con los campos precargados.
+    const composeMailto = (href: string) => {
+        setComposeContext({ mode: 'new', draft: parseMailto(href) });
+        setComposeOpen(true);
+    };
+
     const selectedIndex = visibleThreads
         ? visibleThreads.findIndex((t) => t.uids.includes(selectedUid ?? -1))
         : -1;
@@ -219,6 +226,7 @@ function MailPage() {
                     onMarkUnread={() =>
                         latestMessage && void toggleSeen(latestMessage)
                     }
+                    onMailto={composeMailto}
                     onClose={() => setSelectedUid(null)}
                     onPrev={() => step(-1)}
                     onNext={() => step(1)}

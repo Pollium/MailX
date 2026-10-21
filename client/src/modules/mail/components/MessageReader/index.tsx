@@ -44,6 +44,7 @@ interface MessageReaderProps {
     hasPrev: boolean;
     hasNext: boolean;
     onMarkUnread: () => void;
+    onMailto: (href: string) => void;
     actionPending: boolean;
 }
 
@@ -64,6 +65,7 @@ export function MessageReader({
     onMove,
     onToggleFlag,
     onMarkUnread,
+    onMailto,
     onClose,
     onPrev,
     onNext,
@@ -138,6 +140,7 @@ export function MessageReader({
                         folder={folder}
                         message={m}
                         tags={tags}
+                        onMailto={onMailto}
                     />
                 ))}
 
@@ -160,7 +163,14 @@ export function MessageReader({
                         }
                     />
                 </div>
-                <MessageBody html={latest.html} text={latest.text} />
+                {/* key: iframe nuevo por mensaje. Reutilizarlo heredaba la altura del
+                    anterior, y con plantillas body{height:100%} nunca encogía. */}
+                <MessageBody
+                    key={latest.uid}
+                    html={latest.html}
+                    text={latest.text}
+                    onMailto={onMailto}
+                />
 
                 {latest.attachments.length > 0 && (
                     <div className='border-t px-6 py-4'>
@@ -190,10 +200,12 @@ function CollapsedMessage({
     folder,
     message,
     tags,
+    onMailto,
 }: {
     folder: string;
     message: MessageFull;
     tags: MailTag[];
+    onMailto: (href: string) => void;
 }) {
     const [open, setOpen] = React.useState(false);
     const sender = message.from[0];
@@ -239,7 +251,11 @@ function CollapsedMessage({
                         <MessageMeta message={message} />
                         <MessageTagChips keywords={message.keywords} tags={tags} />
                     </div>
-                    <MessageBody html={message.html} text={message.text} />
+                    <MessageBody
+                        html={message.html}
+                        text={message.text}
+                        onMailto={onMailto}
+                    />
                     {message.attachments.length > 0 && (
                         <div className='px-6 py-3'>
                             <p className='mb-2 text-xs font-medium text-muted-foreground'>

@@ -3,10 +3,12 @@ import { formatAddress } from '@/modules/mail/utils';
 
 export type ComposeMode = 'new' | 'reply' | 'replyAll' | 'forward';
 
-export interface ComposeContext {
-    mode: ComposeMode;
-    message: MessageFull;
-}
+// Valores precargados de un mensaje nuevo (p. ej. un enlace mailto: del correo).
+export type ComposeDraft = Partial<Pick<InitialValues, 'to' | 'cc' | 'subject' | 'text'>>;
+
+export type ComposeContext =
+    | { mode: Exclude<ComposeMode, 'new'>; message: MessageFull }
+    | { mode: 'new'; draft: ComposeDraft };
 
 export interface DraftAttachment {
     filename: string;
@@ -47,6 +49,16 @@ export function buildInitial(context: ComposeContext | null): InitialValues {
     if (!context) {
         return { to: [], cc: [], subject: '', text: '', inReplyTo: null };
     }
+    if (context.mode === 'new') {
+        const { draft } = context;
+        return {
+            to: draft.to ?? [],
+            cc: draft.cc ?? [],
+            subject: draft.subject ?? '',
+            text: draft.text ?? '',
+            inReplyTo: null,
+        };
+    }
     const { mode, message } = context;
     const replyTargets = (
         message.replyTo.length > 0 ? message.replyTo : message.from
@@ -82,6 +94,38 @@ export function parseEmails(raw: string): string[] {
         .split(/[,;\s]+/)
         .map((s) => s.trim())
         .filter(Boolean);
+}
+
+const decode = (value: string): string => {
+    try {
+        return decodeURIComponent(value);
+    } catch {
+        return value;
+    }
+};
+
+/**
+ * mailto:a@x.com,b@y.com?cc=c@z.com&subject=Hola&body=… (RFC 6068). Se parsea a
+ * mano: URLSearchParams convierte «+» en espacio y en mailto es un «+» literal.
+ */
+export function parseMailto(href: string): ComposeDraft {
+    const rest = href.replace(/^mailto:/i, '');
+    const qs = rest.indexOf('?');
+    const target = qs < 0 ? rest : rest.slice(0, qs);
+    const query = qs < 0 ? '' : rest.slice(qs + 1);
+    const params = new Map<string, string>();
+    for (const pair of query.split('&')) {
+        if (!pair) continue;
+        const eq = pair.indexOf('=');
+        const key = decode(eq < 0 ? pair : pair.slice(0, eq)).toLowerCase();
+        params.set(key, decode(eq < 0 ? '' : pair.slice(eq + 1)));
+    }
+    return {
+        to: mergeEmails(parseEmails(decode(target)), params.get('to') ?? ''),
+        cc: parseEmails(params.get('cc') ?? ''),
+        subject: params.get('subject') ?? '',
+        text: params.get('body') ?? '',
+    };
 }
 
 /** Append the addresses parsed from `raw` to `existing`, removing duplicates. */
