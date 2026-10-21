@@ -1,5 +1,5 @@
 import { Avatar, Dropdown, Separator } from '@heroui/react';
-import { ChevronsUpDown, LogOut, Shield } from 'lucide-react';
+import { ChevronsUpDown, LogOut, Settings, Shield } from 'lucide-react';
 import type { Key } from 'react';
 
 import { useNavigate } from 'react-router-dom';
@@ -28,6 +28,7 @@ export function AccountSwitcher({
     const onAction = (key: Key) => {
         if (key === 'logout') void onLogout();
         if (key === 'admin') void navigate('/dashboard');
+        if (key === 'settings') void navigate('/settings');
     };
 
     return (
@@ -86,6 +87,15 @@ export function AccountSwitcher({
                             Panel de administración
                         </Dropdown.Item>
                     ) : null}
+                    {/* /mail oculta la barra lateral: sin esto un usuario normal no
+                        tenía forma de llegar a Ajustes. */}
+                    <Dropdown.Item
+                        id='settings'
+                        className='flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-medium text-foreground'
+                    >
+                        <Settings className='h-4 w-4' />
+                        Ajustes
+                    </Dropdown.Item>
                     <Dropdown.Item
                         id='logout'
                         className='flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-medium text-foreground'
