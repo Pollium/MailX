@@ -101,7 +101,7 @@ const Admins = () => {
         void setAdmin(user, value);
     };
 
-    if (list.loading) {
+    if (list.loading && sorted.length === 0) {
         return (
             <PageBody width='wide'>
                 <div className='space-y-6'>

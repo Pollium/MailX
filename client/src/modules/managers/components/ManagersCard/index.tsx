@@ -49,7 +49,7 @@ export function ManagersCard({ domain }: { domain: string }) {
             </Form>
 
             <div className='mt-4'>
-                {list.loading ? (
+                {list.loading && list.data.length === 0 ? (
                     <p className='py-2 text-sm text-muted-foreground'>Cargando…</p>
                 ) : list.data.length > 0 ? (
                     <ul className='divide-y divide-border rounded-md border border-border'>

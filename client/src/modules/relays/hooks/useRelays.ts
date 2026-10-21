@@ -1,11 +1,11 @@
 import { useRequest } from 'alova/client';
-import { invalidateCache } from 'alova';
+import { refreshList } from '@/shared/services/crud';
 import { relayApi } from '@/modules/relays/api/api';
 import type { UpdateRelayInput } from '@/modules/relays/contracts/relay';
 
 export const useRelays = () => {
     const list = useRequest(relayApi.list, { initialData: [] });
-    const invalidate = () => invalidateCache(relayApi.list());
+    const invalidate = () => refreshList(relayApi.list(), list);
 
     const create = useRequest(relayApi.create, { immediate: false });
     const update = useRequest(

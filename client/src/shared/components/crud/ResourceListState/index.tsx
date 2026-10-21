@@ -46,7 +46,9 @@ export function ResourceListState<T>({
         ? rows
         : rows.filter((row) => toText(row).toLowerCase().includes(needle));
 
-    if(loading) return <DataGridSkeleton />;
+    // Esqueleto solo en la primera carga: al recargar tras una mutación se mantiene
+    // la tabla (y su página/búsqueda) en vez de parpadear.
+    if(loading && rows.length === 0) return <DataGridSkeleton />;
 
     if(error){
         return (

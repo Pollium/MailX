@@ -1,5 +1,17 @@
 import { alova } from '@/app/alova';
-import type { RequestBody } from 'alova';
+import { invalidateCache } from 'alova';
+import type { Method, RequestBody } from 'alova';
+
+// Tras una mutación: invalidateCache solo borra la caché, la lista montada sigue
+// mostrando los datos viejos. Se vuelve a pedir; si falla, el error queda en el
+// estado `error` del propio hook.
+export const refreshList = async (
+    method: Method,
+    list: { send: () => Promise<unknown> },
+) => {
+    await invalidateCache(method);
+    await list.send().catch(() => undefined);
+};
 
 // Fábrica de Methods CRUD tipados (reemplaza al createCrudHooks basado en react-query).
 // Cada módulo compone estos Methods en sus hooks con useRequest/useWatcher (estilo pollium).

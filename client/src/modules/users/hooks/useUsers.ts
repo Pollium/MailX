@@ -1,11 +1,11 @@
 import { useRequest } from 'alova/client';
-import { invalidateCache } from 'alova';
+import { refreshList } from '@/shared/services/crud';
 import { userApi } from '@/modules/users/api/api';
 import type { UpdateUserInput } from '@/modules/users/contracts/user';
 
 export const useUsers = () => {
     const list = useRequest(userApi.list, { initialData: [] });
-    const invalidate = () => invalidateCache(userApi.list());
+    const invalidate = () => refreshList(userApi.list(), list);
 
     const create = useRequest(userApi.create, { immediate: false });
     const update = useRequest(
