@@ -17,7 +17,12 @@ export const useDomains = () => {
     const remove = useRequest(domainApi.remove, { immediate: false });
 
     create.onSuccess(invalidate);
-    update.onSuccess(invalidate);
+    // El detalle (/domains/:name) también queda cacheado: sin esto, abrirlo justo
+    // después de editar desde la lista mostraría los valores anteriores.
+    update.onSuccess((event) => {
+        void invalidateCache(domainApi.one(event.args[0]));
+        void invalidate();
+    });
     remove.onSuccess(invalidate);
 
     return { list, create, update, remove };
