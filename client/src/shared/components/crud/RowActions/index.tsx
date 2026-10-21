@@ -19,7 +19,7 @@ const RowActions = ({ onEdit, onDelete, isBusy }: RowActionsProps) => {
             <Dropdown.Trigger
                 aria-label='Acciones de la fila'
                 isDisabled={isBusy}
-                className='mx-auto flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50'
+                className='mx-auto flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50'
             >
                 <MoreHorizontal className='size-4' />
             </Dropdown.Trigger>

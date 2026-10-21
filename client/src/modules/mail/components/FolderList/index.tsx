@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Skeleton } from '@heroui/react';
-import { Trash2 } from 'lucide-react';
+import { FolderPlus, Trash2 } from 'lucide-react';
 import { cn } from '@/shared/utils/cn';
 import { folderIcon } from '@/modules/mail/utils';
 import type { MailFolder } from '@/modules/mail/contracts/mail';
@@ -38,7 +38,7 @@ function FolderRow({ folder, isActive, onSelect, onDelete }: FolderRowProps) {
         <div
             className={cn(
                 'group/folder relative flex items-center rounded-lg transition-colors',
-                isActive ? 'bg-accent' : 'hover:bg-accent/60',
+                isActive ? 'bg-muted-surface' : 'hover:bg-muted-surface/60',
             )}
             style={{ paddingLeft: folder.level > 0 ? folder.level * 12 : 0 }}
         >
@@ -46,18 +46,18 @@ function FolderRow({ folder, isActive, onSelect, onDelete }: FolderRowProps) {
                 type='button'
                 onClick={onSelect}
                 className={cn(
-                    'flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+                    'flex h-9 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors',
                     isActive
-                        ? 'font-semibold text-foreground'
-                        : 'font-medium text-muted-foreground group-hover/folder:text-foreground',
+                        ? 'font-medium text-foreground'
+                        : 'text-muted-foreground group-hover/folder:text-foreground',
                 )}
             >
-                <Icon className='h-4 w-4 shrink-0' />
+                <Icon className='size-[18px] shrink-0' />
                 <span className='min-w-0 flex-1 truncate'>{folder.name}</span>
                 {unread > 0 && (
                     <span
                         className={cn(
-                            'ml-auto shrink-0 rounded-full px-1.5 text-xs font-semibold tabular-nums',
+                            'ml-auto shrink-0 text-xs font-medium tabular-nums',
                             isActive
                                 ? 'text-foreground'
                                 : 'text-muted-foreground group-hover/folder:text-foreground',
@@ -92,6 +92,7 @@ interface FolderListProps {
     activeTag: string | null;
     onSelect: (path: string) => void;
     onDelete: (folder: MailFolder) => void;
+    onCreate: () => void;
 }
 
 export function FolderList({
@@ -102,10 +103,10 @@ export function FolderList({
     activeTag,
     onSelect,
     onDelete,
+    onCreate,
 }: FolderListProps) {
     return (
         <div>
-            <SectionHeader>Carpetas</SectionHeader>
             <div className='space-y-0.5'>
                 {isLoading ? (
                     <div className='space-y-1 px-1 py-1'>
@@ -132,6 +133,15 @@ export function FolderList({
                         />
                     ))
                 )}
+
+                <button
+                    type='button'
+                    onClick={onCreate}
+                    className='flex h-9 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-muted-foreground transition-colors hover:bg-muted-surface/60 hover:text-foreground'
+                >
+                    <FolderPlus className='size-[18px] shrink-0' />
+                    Nueva carpeta
+                </button>
             </div>
         </div>
     );

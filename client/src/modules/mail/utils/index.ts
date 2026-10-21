@@ -57,14 +57,14 @@ export function initials(addr: MailAddress | undefined): string {
     return source.slice(0, 2).toUpperCase();
 }
 
-export function avatarColor(seed: string): string {
+export function avatarGradient(seed: string): string {
     let hash = 0;
     for (let i = 0; i < seed.length; i += 1) {
         hash = seed.charCodeAt(i) + ((hash << 5) - hash);
         hash |= 0;
     }
     const hue = Math.abs(hash) % 360;
-    return `hsl(${hue} 65% 45%)`;
+    return `linear-gradient(135deg, hsl(${hue} 78% 62%), hsl(${(hue + 42) % 360} 72% 48%))`;
 }
 
 export function formatListDate(iso: string | null): string {

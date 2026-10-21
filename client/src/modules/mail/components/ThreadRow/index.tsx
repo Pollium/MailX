@@ -63,38 +63,13 @@ export function ThreadRow({
             className={cn(
                 'group/msg relative cursor-pointer transition-colors',
                 isSelected
-                    ? 'bg-accent'
-                    : unread
-                        ? 'bg-background hover:bg-accent/50'
-                        : 'bg-muted-surface/30 hover:bg-accent/50',
+                    ? 'bg-muted-surface/70 ring-1 ring-inset ring-border'
+                    : 'hover:bg-muted-surface/40',
             )}
             onClick={onSelect}
         >
-            {isSelected && (
-                <span className='absolute inset-y-0 left-0 w-0.5 bg-primary' />
-            )}
-            {unread && !isSelected && (
-                <span className='absolute left-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-primary' />
-            )}
-            <div className='mail-row flex items-start gap-3 px-4'>
-                <button
-                    type='button'
-                    aria-label={msg.flagged ? 'Quitar destacado' : 'Destacar'}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleFlag();
-                    }}
-                    className='mt-0.5 shrink-0 text-muted-foreground/60 transition-colors hover:text-yellow-500'
-                >
-                    <Star
-                        className={cn(
-                            'h-4 w-4',
-                            msg.flagged && 'fill-yellow-400 text-yellow-500',
-                        )}
-                    />
-                </button>
-
-                <MailAvatar address={primary} className='mt-0.5 h-8 w-8' />
+            <div className='mail-row flex items-start gap-3 px-4 pr-10'>
+                <MailAvatar address={primary} className='mt-0.5 size-8' />
 
                 <div className='min-w-0 flex-1'>
                     <div className='flex items-baseline gap-2'>
@@ -126,6 +101,12 @@ export function ThreadRow({
                         >
                             {formatListDate(msg.date)}
                         </span>
+                        {unread && (
+                            <span
+                                aria-label='No leído'
+                                className='size-2 shrink-0 rounded-full bg-accent'
+                            />
+                        )}
                     </div>
                     <p
                         className={cn(
@@ -162,7 +143,24 @@ export function ThreadRow({
                 </div>
             </div>
 
-            <div className='absolute bottom-2 right-3 hidden items-center gap-1 rounded-md border bg-background/95 p-0.5 shadow-sm backdrop-blur group-hover/msg:flex'>
+            <button
+                type='button'
+                aria-label={msg.flagged ? 'Quitar destacado' : 'Destacar'}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleFlag();
+                }}
+                className={cn(
+                    'absolute bottom-2 right-3 flex size-6 items-center justify-center rounded-md transition-colors',
+                    msg.flagged
+                        ? 'text-yellow-500'
+                        : 'text-muted-foreground/50 hover:text-foreground',
+                )}
+            >
+                <Star className={cn('size-4', msg.flagged && 'fill-yellow-400')} />
+            </button>
+
+            <div className='absolute bottom-2 right-10 hidden items-center gap-1 rounded-md border border-border bg-background/95 p-0.5 shadow-sm backdrop-blur group-hover/msg:flex'>
                 {canArchive && (
                     <QuickAction
                         label='Archivar'
@@ -227,7 +225,7 @@ function QuickAction({
             aria-label={label}
             onClick={onClick}
             className={cn(
-                'flex h-7 w-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent',
+                'flex h-7 w-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent-surface',
                 destructive ? 'hover:text-destructive' : 'hover:text-foreground',
             )}
         >

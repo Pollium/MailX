@@ -27,6 +27,7 @@ const DashboardLayout = () => {
 
     return (
         <div className='flex h-dvh bg-canvas text-foreground'>
+            {immersive ? null : (
             <aside
                 inert={collapsed}
                 data-panel={panel}
@@ -42,18 +43,27 @@ const DashboardLayout = () => {
                     <SettingsNav active={panel === 'settings'} />
                 </div>
             </aside>
+            )}
 
-            <div className='chrome-frame flex min-w-0 flex-1'>
-                <div className='chrome-surface glass-surface flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--dashboard-surface)]'>
-                    <AppHeader
-                        leading={<SidebarToggle />}
-                        trailing={
-                            <>
-                                <ThemeToggle />
-                                <AccountSwitcher user={user} onLogout={onLogout} variant='compact' />
-                            </>
-                        }
-                    />
+            <div className={immersive ? 'flex min-w-0 flex-1' : 'chrome-frame flex min-w-0 flex-1'}>
+                <div
+                    className={
+                        immersive
+                            ? 'flex min-w-0 flex-1 flex-col overflow-hidden bg-background'
+                            : 'chrome-surface glass-surface flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--dashboard-surface)]'
+                    }
+                >
+                    {immersive ? null : (
+                        <AppHeader
+                            leading={<SidebarToggle />}
+                            trailing={
+                                <>
+                                    <ThemeToggle />
+                                    <AccountSwitcher user={user} onLogout={onLogout} variant='compact' />
+                                </>
+                            }
+                        />
+                    )}
 
                     {immersive ? (
                         <main className='flex min-h-0 flex-1 flex-col overflow-hidden'>

@@ -1,17 +1,19 @@
 import { useState } from 'react';
-import { Button, Dropdown, Popover, Separator, Tooltip } from '@heroui/react';
+import { Button, Dropdown, Popover, Tooltip } from '@heroui/react';
 import {
     Archive,
+    ArrowLeft,
+    ArrowRight,
     FolderInput,
     Forward,
     MailOpen,
     MoreHorizontal,
-    Reply,
     ReplyAll,
     ShieldAlert,
     Star,
     Tag,
     Trash2,
+    X,
 } from 'lucide-react';
 import type { Key } from 'react';
 import { cn } from '@/shared/utils/cn';
@@ -25,7 +27,7 @@ import type {
 } from '@/modules/mail/contracts/mail';
 
 const GHOST_ICON =
-    'inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50';
+    'inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent-surface hover:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50';
 
 interface MessageActionBarProps {
     folder: string;
@@ -34,7 +36,6 @@ interface MessageActionBarProps {
     folders: MailFolder[];
     canArchive: boolean;
     canSpam: boolean;
-    onReply: () => void;
     onReplyAll: () => void;
     onForward: () => void;
     onArchive: () => void;
@@ -43,6 +44,12 @@ interface MessageActionBarProps {
     onMove: (toFolder: string) => void;
     onToggleFlag: () => void;
     onMarkUnread: () => void;
+    onClose: () => void;
+    onPrev: () => void;
+    onNext: () => void;
+    count: number;
+    hasPrev: boolean;
+    hasNext: boolean;
     actionPending: boolean;
 }
 
@@ -53,7 +60,6 @@ export function MessageActionBar({
     folders,
     canArchive,
     canSpam,
-    onReply,
     onReplyAll,
     onForward,
     onArchive,
@@ -62,29 +68,44 @@ export function MessageActionBar({
     onMove,
     onToggleFlag,
     onMarkUnread,
+    onClose,
+    onPrev,
+    onNext,
+    count,
+    hasPrev,
+    hasNext,
     actionPending,
 }: MessageActionBarProps) {
     const hasReplyAll = message.to.length + message.cc.length > 1;
     const moveTargets = folders.filter((f) => f.path !== folder);
 
     return (
-        <div className='flex items-center gap-1 border-b px-3 py-2'>
-            <Button variant='outline' size='sm' className='gap-2' onPress={onReply}>
-                <Reply className='h-4 w-4' />
-                Responder
-            </Button>
-            {hasReplyAll && (
-                <Button variant='ghost' size='sm' className='gap-2' onPress={onReplyAll}>
-                    <ReplyAll className='h-4 w-4' />
-                    <span className='hidden lg:inline'>A todos</span>
-                </Button>
-            )}
-            <Button variant='ghost' size='sm' className='gap-2' onPress={onForward}>
-                <Forward className='h-4 w-4' />
-                <span className='hidden lg:inline'>Reenviar</span>
+        <div className='flex items-center gap-1 border-b border-border px-3 py-2'>
+            <Button
+                variant='ghost'
+                size='sm'
+                isIconOnly
+                className='size-8 rounded-full'
+                onPress={onClose}
+                aria-label='Cerrar'
+            >
+                <X className='size-4' />
             </Button>
 
-            <Separator orientation='vertical' className='mx-1 h-5' />
+            <Tooltip delay={0} closeDelay={0}>
+                <Button
+                    variant='ghost'
+                    size='sm'
+                    isIconOnly
+                    className='size-8'
+                    onPress={onDelete}
+                    isDisabled={actionPending}
+                    aria-label='Eliminar'
+                >
+                    <Trash2 className='size-4' />
+                </Button>
+                <Tooltip.Content placement='bottom'>Eliminar</Tooltip.Content>
+            </Tooltip>
 
             {canArchive && (
                 <Tooltip delay={0} closeDelay={0}>
@@ -92,30 +113,16 @@ export function MessageActionBar({
                         variant='ghost'
                         size='sm'
                         isIconOnly
-                        className='h-8 w-8'
+                        className='size-8'
                         onPress={onArchive}
                         isDisabled={actionPending}
                         aria-label='Archivar'
                     >
-                        <Archive className='h-4 w-4' />
+                        <Archive className='size-4' />
                     </Button>
                     <Tooltip.Content placement='bottom'>Archivar</Tooltip.Content>
                 </Tooltip>
             )}
-            <Tooltip delay={0} closeDelay={0}>
-                <Button
-                    variant='ghost'
-                    size='sm'
-                    isIconOnly
-                    className='h-8 w-8 hover:text-destructive'
-                    onPress={onDelete}
-                    isDisabled={actionPending}
-                    aria-label='Eliminar'
-                >
-                    <Trash2 className='h-4 w-4' />
-                </Button>
-                <Tooltip.Content placement='bottom'>Eliminar</Tooltip.Content>
-            </Tooltip>
 
             {canSpam && (
                 <Tooltip delay={0} closeDelay={0}>
@@ -123,16 +130,35 @@ export function MessageActionBar({
                         variant='ghost'
                         size='sm'
                         isIconOnly
-                        className='h-8 w-8'
+                        className='size-8'
                         onPress={onSpam}
                         isDisabled={actionPending}
                         aria-label='Marcar como spam'
                     >
-                        <ShieldAlert className='h-4 w-4' />
+                        <ShieldAlert className='size-4' />
                     </Button>
                     <Tooltip.Content placement='bottom'>Marcar como spam</Tooltip.Content>
                 </Tooltip>
             )}
+
+            <Tooltip delay={0} closeDelay={0}>
+                <Button
+                    variant='ghost'
+                    size='sm'
+                    isIconOnly
+                    className='size-8'
+                    onPress={onToggleFlag}
+                    isDisabled={actionPending}
+                    aria-label='Destacar'
+                >
+                    <Star
+                        className={cn('size-4', message.flagged && 'fill-yellow-400 text-yellow-500')}
+                    />
+                </Button>
+                <Tooltip.Content placement='bottom'>
+                    {message.flagged ? 'Quitar destacado' : 'Destacar'}
+                </Tooltip.Content>
+            </Tooltip>
 
             {moveTargets.length > 0 && (
                 <Dropdown>
@@ -141,7 +167,7 @@ export function MessageActionBar({
                         isDisabled={actionPending}
                         aria-label='Mover a'
                     >
-                        <FolderInput className='h-4 w-4' />
+                        <FolderInput className='size-4' />
                     </Dropdown.Trigger>
                     <Dropdown.Popover
                         placement='bottom start'
@@ -168,43 +194,68 @@ export function MessageActionBar({
             <TagPopover folder={folder} message={message} tags={tags} />
 
             <div className='ml-auto flex items-center gap-1'>
-                <Tooltip delay={0} closeDelay={0}>
-                    <Button
-                        variant='ghost'
-                        size='sm'
-                        isIconOnly
-                        className='h-8 w-8'
-                        onPress={onToggleFlag}
-                        isDisabled={actionPending}
-                        aria-label='Destacar'
-                    >
-                        <Star
-                            className={cn(
-                                'h-4 w-4',
-                                message.flagged && 'fill-yellow-400 text-yellow-500',
-                            )}
-                        />
-                    </Button>
-                    <Tooltip.Content placement='bottom'>
-                        {message.flagged ? 'Quitar destacado' : 'Destacar'}
-                    </Tooltip.Content>
-                </Tooltip>
+                <span className='mr-1 text-xs text-muted-foreground'>
+                    {count} {count === 1 ? 'mensaje' : 'mensajes'}
+                </span>
+
+                <Button
+                    variant='ghost'
+                    size='sm'
+                    isIconOnly
+                    className='size-8'
+                    onPress={onPrev}
+                    isDisabled={!hasPrev}
+                    aria-label='Conversación anterior'
+                >
+                    <ArrowLeft className='size-4' />
+                </Button>
+                <Button
+                    variant='ghost'
+                    size='sm'
+                    isIconOnly
+                    className='size-8'
+                    onPress={onNext}
+                    isDisabled={!hasNext}
+                    aria-label='Conversación siguiente'
+                >
+                    <ArrowRight className='size-4' />
+                </Button>
 
                 <Dropdown>
                     <Dropdown.Trigger className={GHOST_ICON} aria-label='Más acciones'>
-                        <MoreHorizontal className='h-4 w-4' />
+                        <MoreHorizontal className='size-4' />
                     </Dropdown.Trigger>
                     <Dropdown.Popover placement='bottom end' className='w-56 p-1'>
                         <Dropdown.Menu
                             aria-label='Más acciones'
-                            onAction={() => onMarkUnread()}
+                            onAction={(key: Key) => {
+                                if(key === 'reply-all') onReplyAll();
+                                if(key === 'forward') onForward();
+                                if(key === 'unread') onMarkUnread();
+                            }}
                         >
+                            {hasReplyAll ? (
+                                <Dropdown.Item
+                                    id='reply-all'
+                                    className='flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm'
+                                >
+                                    <ReplyAll className='size-4' />
+                                    Responder a todos
+                                </Dropdown.Item>
+                            ) : null}
+                            <Dropdown.Item
+                                id='forward'
+                                className='flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm'
+                            >
+                                <Forward className='size-4' />
+                                Reenviar
+                            </Dropdown.Item>
                             <Dropdown.Item
                                 id='unread'
                                 isDisabled={actionPending}
                                 className='flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm'
                             >
-                                <MailOpen className='h-4 w-4' />
+                                <MailOpen className='size-4' />
                                 Marcar como no leído
                             </Dropdown.Item>
                         </Dropdown.Menu>
@@ -268,7 +319,7 @@ function TagPopover({
                                         type='button'
                                         onClick={() => void toggle(tag.keyword)}
                                         disabled={setTags.loading}
-                                        className='flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent disabled:opacity-60'
+                                        className='flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent-surface disabled:opacity-60'
                                     >
                                         <span
                                             className={cn(

@@ -122,6 +122,20 @@ function MailPage() {
         setComposeOpen(true);
     };
 
+    const selectedIndex = visibleThreads
+        ? visibleThreads.findIndex((t) => t.uids.includes(selectedUid ?? -1))
+        : -1;
+    const hasPrev = selectedIndex > 0;
+    const hasNext = selectedIndex >= 0 && visibleThreads
+        ? selectedIndex < visibleThreads.length - 1
+        : false;
+
+    const step = (delta: number) => {
+        if (!visibleThreads || selectedIndex < 0) return;
+        const next = visibleThreads[selectedIndex + delta];
+        if (next) setSelectedUid(next.root.uid);
+    };
+
     const { toggleFlag, toggleSeen, moveTo, archive, spam, remove, actionPending } =
         useMailActions({
             activeFolder,
@@ -205,6 +219,11 @@ function MailPage() {
                     onMarkUnread={() =>
                         latestMessage && void toggleSeen(latestMessage)
                     }
+                    onClose={() => setSelectedUid(null)}
+                    onPrev={() => step(-1)}
+                    onNext={() => step(1)}
+                    hasPrev={hasPrev}
+                    hasNext={hasNext}
                 />
             )}
 
@@ -219,15 +238,15 @@ function MailPage() {
 
 function EmptyReader() {
     return (
-        <div className='hidden min-w-0 flex-1 flex-col items-center justify-center bg-muted-surface/20 p-6 text-center md:flex'>
+        <div className='m-2 hidden min-w-0 flex-1 flex-col items-center justify-center rounded-2xl border border-border bg-background p-6 text-center md:flex'>
             <div className='flex h-16 w-16 items-center justify-center rounded-2xl bg-muted-surface'>
                 <Inbox className='h-7 w-7 text-muted-foreground' />
             </div>
             <p className='mt-4 text-base font-medium text-foreground'>
-                Selecciona una conversación
+                Nada abierto
             </p>
             <p className='mt-1 max-w-xs text-sm text-muted-foreground'>
-                Elige un mensaje de la lista para leerlo aquí.
+                Elige una conversación de la lista para leerla aquí.
             </p>
         </div>
     );

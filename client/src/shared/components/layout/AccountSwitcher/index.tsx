@@ -1,8 +1,10 @@
 import { Avatar, Dropdown, Separator } from '@heroui/react';
-import { ChevronsUpDown, LogOut } from 'lucide-react';
+import { ChevronsUpDown, LogOut, Shield } from 'lucide-react';
 import type { Key } from 'react';
 
+import { useNavigate } from 'react-router-dom';
 import { accountColor, accountInitials, ROLE_LABEL } from '@/shared/utils/account';
+import { hasPanelAccess } from '@/modules/auth/contracts/auth';
 import type { SessionUser } from '@/modules/auth/contracts/auth';
 import { cn } from '@/shared/utils/cn';
 
@@ -17,10 +19,15 @@ export function AccountSwitcher({
     onLogout,
     variant = 'full',
 }: AccountSwitcherProps) {
+    const navigate = useNavigate();
+
     if (!user) return null;
+
+    const canReachPanel = hasPanelAccess(user);
 
     const onAction = (key: Key) => {
         if (key === 'logout') void onLogout();
+        if (key === 'admin') void navigate('/dashboard');
     };
 
     return (
@@ -28,7 +35,7 @@ export function AccountSwitcher({
             <Dropdown.Trigger
                 aria-label='Menú de cuenta'
                 className={cn(
-                    'flex items-center rounded-lg text-left transition-colors hover:bg-accent',
+                    'flex items-center rounded-lg text-left transition-colors hover:bg-accent-surface',
                     'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
                     variant === 'full'
                         ? 'w-full gap-3 px-2 py-2'
@@ -70,6 +77,15 @@ export function AccountSwitcher({
                 <Separator className='my-1' />
 
                 <Dropdown.Menu aria-label='Acciones de cuenta' onAction={onAction}>
+                    {canReachPanel ? (
+                        <Dropdown.Item
+                            id='admin'
+                            className='flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-medium text-foreground'
+                        >
+                            <Shield className='h-4 w-4' />
+                            Panel de administración
+                        </Dropdown.Item>
+                    ) : null}
                     <Dropdown.Item
                         id='logout'
                         className='flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-medium text-foreground'

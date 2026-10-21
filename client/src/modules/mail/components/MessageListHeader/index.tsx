@@ -59,12 +59,43 @@ export function MessageListHeader({
     const rangeEnd = Math.min((page + 1) * pageSize, total);
 
     return (
-        <div className='flex flex-col gap-3 border-b px-4 py-3'>
+        <div className='flex flex-col gap-2 px-3 pt-3'>
+            <div className='relative'>
+                <Search className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
+                <input
+                    ref={inputRef}
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') onSearch(draft.trim());
+                        if (e.key === 'Escape') {
+                            setDraft('');
+                            onSearch('');
+                            inputRef.current?.blur();
+                        }
+                    }}
+                    placeholder='Buscar correo… (pulsa /)'
+                    className='h-10 w-full rounded-xl border border-border bg-background pl-9 pr-9 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground'
+                />
+                {draft && (
+                    <button
+                        type='button'
+                        aria-label='Limpiar búsqueda'
+                        onClick={() => {
+                            setDraft('');
+                            onSearch('');
+                        }}
+                        className='absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground'
+                    >
+                        <X className='h-4 w-4' />
+                    </button>
+                )}
+            </div>
             <div className='flex items-center justify-between gap-2'>
-                <h2 className='flex min-w-0 items-center gap-2 truncate text-sm font-semibold tracking-tight'>
+                <h2 className='flex min-w-0 items-center gap-2 truncate text-xs font-medium text-muted-foreground'>
                     {activeTagName ? (
                         <span className='flex items-center gap-1.5'>
-                            <ListFilter className='h-4 w-4 text-muted-foreground' />
+                            <ListFilter className='size-3.5' />
                             {activeTagName}
                         </span>
                     ) : (
@@ -101,43 +132,12 @@ export function MessageListHeader({
                     </Tooltip>
                 </div>
             </div>
-            <div className='relative'>
-                <Search className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-                <input
-                    ref={inputRef}
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter') onSearch(draft.trim());
-                        if (e.key === 'Escape') {
-                            setDraft('');
-                            onSearch('');
-                            inputRef.current?.blur();
-                        }
-                    }}
-                    placeholder='Buscar correo… (pulsa /)'
-                    className='h-9 w-full rounded-lg border border-border bg-muted-surface/50 pl-9 pr-9 text-sm outline-none transition-colors focus:border-foreground'
-                />
-                {draft && (
-                    <button
-                        type='button'
-                        aria-label='Limpiar búsqueda'
-                        onClick={() => {
-                            setDraft('');
-                            onSearch('');
-                        }}
-                        className='absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground'
-                    >
-                        <X className='h-4 w-4' />
-                    </button>
-                )}
-            </div>
 
             {activeTagName && (
                 <button
                     type='button'
                     onClick={onClearTag}
-                    className='inline-flex w-fit items-center gap-1.5 rounded-full border bg-accent/60 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent'
+                    className='inline-flex w-fit items-center gap-1.5 rounded-full border bg-accent-surface/60 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent-surface'
                 >
                     <ListFilter className='h-3 w-3' />
                     Filtrando por «{activeTagName}»
