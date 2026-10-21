@@ -28,12 +28,14 @@ export function useMailActions({
     const moveMessage = useMoveMessage();
     const deleteMessage = useDeleteMessage();
 
-    const withToast = async (fn: () => Promise<unknown>, ok: string) => {
+    const withToast = async (fn: () => Promise<unknown>, ok: string): Promise<boolean> => {
         try {
             await fn();
             notify.success(ok);
+            return true;
         } catch (err) {
             notify.error(errorMessage(err, 'No se pudo completar.'));
+            return false;
         }
     };
 
@@ -61,8 +63,9 @@ export function useMailActions({
             msg.seen ? 'Marcado como no leído.' : 'Marcado como leído.',
         );
 
+    // Si falla, el mensaje sigue donde estaba: el lector se queda abierto.
     const moveTo = async (msg: ActionTarget, toFolder: string, ok: string) => {
-        await withToast(
+        const moved = await withToast(
             () =>
                 moveMessage.send({
                     uid: msg.uid,
@@ -71,7 +74,7 @@ export function useMailActions({
                 }),
             ok,
         );
-        if (selectedUid === msg.uid) setSelectedUid(null);
+        if (moved && selectedUid === msg.uid) setSelectedUid(null);
     };
 
     const archive = (msg: ActionTarget) =>
@@ -83,11 +86,11 @@ export function useMailActions({
         junkFolder ? moveTo(msg, junkFolder.path, 'Movido a spam.') : undefined;
 
     const remove = async (msg: ActionTarget) => {
-        await withToast(
+        const removed = await withToast(
             () => deleteMessage.send({ folder: activeFolder, uid: msg.uid }),
             'Mensaje movido a la papelera.',
         );
-        if (selectedUid === msg.uid) setSelectedUid(null);
+        if (removed && selectedUid === msg.uid) setSelectedUid(null);
     };
 
     const actionPending =

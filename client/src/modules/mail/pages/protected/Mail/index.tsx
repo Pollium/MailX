@@ -3,6 +3,7 @@ import { Inbox } from 'lucide-react';
 import { useSession } from '@/shared/hooks/routing/useSession';
 import {
     useFolders,
+    useMailListsRefresh,
     useMailRefresh,
     useTags,
     useThreadMessages,
@@ -11,6 +12,7 @@ import {
 import { useMailActions } from '@/modules/mail/hooks/useMailActions';
 import { Composer } from '@/modules/mail/components/Composer';
 import type { ComposeContext, ComposeMode } from '@/modules/mail/components/Composer';
+import type { MessageSummary } from '@/modules/mail/contracts/mail';
 import { FolderSidebar } from '@/modules/mail/components/FolderSidebar';
 import { MessageList } from '@/modules/mail/components/MessageList';
 import { MessageReader } from '@/modules/mail/components/MessageReader';
@@ -42,6 +44,7 @@ function MailPage() {
     const tags = useTags();
     const threads = useThreads(activeFolder, page, PAGE_SIZE, search);
     const refresh = useMailRefresh();
+    const refreshLists = useMailListsRefresh();
 
     const activeThread = React.useMemo(() => {
         if (selectedUid == null) return null;
@@ -52,6 +55,25 @@ function MailPage() {
 
     const threadUids = activeThread?.uids ?? [];
     const threadMessages = useThreadMessages(activeFolder, threadUids);
+
+    // El hilo abierto ya no está en la lista (otra página, borrado en otro cliente…):
+    // se cierra el lector en vez de dejarlo vacío o con error.
+    React.useEffect(() => {
+        if (selectedUid != null && threads.data && !threads.loading && !activeThread) {
+            setSelectedUid(null);
+        }
+    }, [selectedUid, threads.data, threads.loading, activeThread]);
+
+    // Abrir un hilo no leído lo marca \Seen en el servidor: se refrescan lista y
+    // contadores (sin volver a pedir el cuerpo) para quitar el indicador.
+    const openedUnread =
+        Boolean(activeThread?.unreadCount) &&
+        !threadMessages.loading &&
+        threadMessages.messages.length > 0;
+    React.useEffect(() => {
+        if (openedUnread) refreshLists();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [openedUnread]);
     const latestMessage = threadMessages.messages.length
         ? threadMessages.messages[threadMessages.messages.length - 1]
         : undefined;
@@ -152,6 +174,13 @@ function MailPage() {
             setSelectedUid,
         });
 
+    // Marcar como no leído el hilo abierto obliga a cerrarlo: al recargarse el
+    // mensaje, el servidor lo volvería a marcar leído (FETCH RFC822 + STORE \Seen).
+    const changeSeen = (msg: Pick<MessageSummary, 'uid' | 'seen' | 'flagged'>) => {
+        if (msg.seen && activeThread?.uids.includes(msg.uid)) setSelectedUid(null);
+        void toggleSeen(msg);
+    };
+
     return (
         <div className='flex h-full min-h-0 w-full overflow-hidden'>
             <FolderSidebar
@@ -183,7 +212,7 @@ function MailPage() {
                 onToggleFlag={(m) => void toggleFlag(m)}
                 onArchive={(m) => void archive(m)}
                 onDelete={(m) => void remove(m)}
-                onToggleSeen={(m) => void toggleSeen(m)}
+                onToggleSeen={changeSeen}
                 onSpam={(m) => void spam(m)}
                 canArchive={canArchive}
                 canSpam={canSpam}
@@ -192,8 +221,14 @@ function MailPage() {
                 total={threads.data?.total ?? 0}
                 page={page}
                 pageSize={PAGE_SIZE}
-                onPrev={() => setPage((p) => Math.max(0, p - 1))}
-                onNext={() => setPage((p) => p + 1)}
+                onPrev={() => {
+                    setPage((p) => Math.max(0, p - 1));
+                    setSelectedUid(null);
+                }}
+                onNext={() => {
+                    setPage((p) => p + 1);
+                    setSelectedUid(null);
+                }}
             />
 
             {selectedUid == null ? (
@@ -224,7 +259,7 @@ function MailPage() {
                         latestMessage && void toggleFlag(latestMessage)
                     }
                     onMarkUnread={() =>
-                        latestMessage && void toggleSeen(latestMessage)
+                        latestMessage && changeSeen(latestMessage)
                     }
                     onMailto={composeMailto}
                     onClose={() => setSelectedUid(null)}
