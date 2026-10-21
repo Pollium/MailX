@@ -50,8 +50,9 @@ export const UpdateMySettingsSchema = object({
     replyEnabled: optional(boolean()),
     replySubject: optional(string()),
     replyBody: optional(string()),
-    replyStartdate: optional(dateString),
-    replyEnddate: optional(dateString),
+    // null borra la fecha (el servidor la guarda como None).
+    replyStartdate: optional(nullable(dateString)),
+    replyEnddate: optional(nullable(dateString)),
     spamEnabled: optional(boolean()),
     spamThreshold: optional(pipe(number(), integer(), minValue(0), maxValue(100))),
 });

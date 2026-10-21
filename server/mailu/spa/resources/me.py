@@ -1,13 +1,12 @@
 
-import datetime
-
 import flask
 import flask_login
 
 from mailu import models
 from mailu.spa.api import api, AppError, apply_writable, commit_no_content
 from mailu.spa.access import authenticated, csrf_protect
-from mailu.spa.serializers import iso, as_list, json_body, require
+from mailu.spa.serializers import as_list, json_body, require
+from mailu.spa.shared.serialization import apply_reply_dates, reply_dates_out
 
 _WRITABLE = {
     'displayedName': 'displayed_name',
@@ -31,16 +30,12 @@ def _to_my_settings(u):
         'replyEnabled': u.reply_enabled,
         'replySubject': u.reply_subject,
         'replyBody': u.reply_body,
-        'replyStartdate': iso(u.reply_startdate),
-        'replyEnddate': iso(u.reply_enddate),
+        **reply_dates_out(u),
         'spamEnabled': u.spam_enabled,
         'spamThreshold': u.spam_threshold,
         'quotaBytes': u.quota_bytes,
         'quotaBytesUsed': u.quota_bytes_used,
     }
-
-def _parse_date(value):
-    return datetime.date.fromisoformat(value) if value else None
 
 @api.route('/me', methods=['GET'])
 @authenticated
@@ -54,8 +49,7 @@ def me_update():
     u = flask_login.current_user
     data = json_body()
     apply_writable(u, data, _WRITABLE)
-    if 'replyStartdate' in data: u.reply_startdate = _parse_date(data['replyStartdate'])
-    if 'replyEnddate' in data: u.reply_enddate = _parse_date(data['replyEnddate'])
+    apply_reply_dates(u, data)
     return commit_no_content()
 
 @api.route('/me/password', methods=['POST'])

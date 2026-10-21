@@ -41,8 +41,9 @@ export const VacationSection = () => {
                         replyEnabled: enabled,
                         replySubject: subject,
                         replyBody: body,
-                        ...(start ? { replyStartdate: start } : {}),
-                        ...(end ? { replyEnddate: end } : {}),
+                        // Siempre se envían: omitirlas impedía vaciar una fecha ya guardada.
+                        replyStartdate: start || null,
+                        replyEnddate: end || null,
                     },
                     'Respuesta automática guardada.',
                 )
