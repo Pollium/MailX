@@ -85,10 +85,13 @@ export const createUserSchema = pipe(
     ),
 );
 export type CreateUserInput = InferOutput<typeof createUserSchema>;
+// Lo que se envía en el alta: globalAdmin solo lo puede mandar un admin global.
+export type CreateUserPayload = Omit<CreateUserInput, 'globalAdmin'> & { globalAdmin?: boolean };
 
 // Edición: todos los campos opcionales; sin refine (paridad con el edit del código previo).
 export const updateUserSchema = object({
-    rawPassword: optional(pipe(string(), minLength(1))),
+    // Vacío = no cambiar (el diálogo no la envía); minLength(1) impedía guardar.
+    rawPassword: optional(string()),
     comment: optional(string()),
     quotaBytes: optional(pipe(number(), integer(), minValue(0))),
     globalAdmin: optional(boolean()),
@@ -103,8 +106,9 @@ export const updateUserSchema = object({
     replyEnabled: optional(boolean()),
     replySubject: optional(string()),
     replyBody: optional(string()),
-    replyStartdate: optional(dateString),
-    replyEnddate: optional(dateString),
+    // null borra la fecha.
+    replyStartdate: optional(nullable(dateString)),
+    replyEnddate: optional(nullable(dateString)),
     displayedName: optional(string()),
     spamEnabled: optional(boolean()),
     spamMarkAsRead: optional(boolean()),
