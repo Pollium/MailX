@@ -1,4 +1,6 @@
 
+import io
+
 import flask
 import flask_login
 
@@ -104,13 +106,16 @@ def messages_delete(uid):
 @authenticated
 def messages_attachment(uid):
     folder = flask.request.args.get('folder', 'INBOX')
-    filename = flask.request.args.get('filename', '')
-    att = imap.get_attachment(folder, uid, filename)
+    att = imap.get_attachment(folder, uid,
+                              part_id=flask.request.args.get('part'),
+                              filename=flask.request.args.get('filename', ''))
     if not att:
         raise AppError(404, 'NOT_FOUND', 'Adjunto no encontrado')
-    resp = flask.make_response(att['content'])
-    resp.headers['Content-Type'] = att['contentType']
-    resp.headers['Content-Disposition'] = f'attachment; filename="{att["filename"]}"'
+    # send_file codifica el nombre (filename*=UTF-8'') y evita que comillas o saltos
+    # de línea del nombre, que viene del correo, rompan la cabecera.
+    resp = flask.send_file(io.BytesIO(att['content']), mimetype=att['contentType'],
+                           as_attachment=True, download_name=att['filename'])
+    resp.headers['X-Content-Type-Options'] = 'nosniff'
     return resp
 
 @api.route('/mail/tags', methods=['GET'])

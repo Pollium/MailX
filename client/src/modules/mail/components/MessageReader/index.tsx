@@ -183,7 +183,7 @@ export function MessageReader({
                                 <AttachmentCard
                                     key={att.partId}
                                     attachment={att}
-                                    href={attachmentUrl(folder, latest.uid, att.filename)}
+                                    href={attachmentUrl(folder, latest.uid, att.partId)}
                                 />
                             ))}
                         </div>
@@ -269,7 +269,7 @@ function CollapsedMessage({
                                     <AttachmentCard
                                         key={att.partId}
                                         attachment={att}
-                                        href={attachmentUrl(folder, message.uid, att.filename)}
+                                        href={attachmentUrl(folder, message.uid, att.partId)}
                                     />
                                 ))}
                             </div>
