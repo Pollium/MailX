@@ -25,6 +25,10 @@ def serve_spa(path):
 
 def register(app):
     from mailu.spa import api as spa_api
+    from mailu.spa.bundle import AccountsSessionInterface
+
+    # Varias cuentas por navegador: elige la sesión según X-Mailu-Account.
+    app.session_interface = AccountsSessionInterface()
 
     spa_api.init_app_routes()
 

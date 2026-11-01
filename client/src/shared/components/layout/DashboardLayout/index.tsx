@@ -1,4 +1,5 @@
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Fragment } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import { ScrollShadow } from '@heroui/react';
 import { AccountSwitcher } from '@/shared/components/layout/AccountSwitcher';
 import AdminNav from '@/shared/components/layout/AdminNav';
@@ -8,22 +9,32 @@ import SidebarToggle from '@/shared/components/layout/SidebarToggle';
 import ThemeToggle from '@/shared/components/layout/ThemeToggle';
 import { useSession } from '@/shared/hooks/routing/useSession';
 import { useAuthActions } from '@/modules/auth/hooks/useAuthActions';
+import { isMailPath, useAccountHotkeys } from '@/modules/auth/hooks/useAccountSwitch';
+import { useAccountUnreadPoller } from '@/modules/auth/hooks/useAccountUnreadPoller';
+import { AccountLoginDialog } from '@/modules/auth/components/AccountLoginDialog';
+import { useAuthStore } from '@/modules/auth/store/auth';
 import { useSidebarStore } from '@/shared/store/sidebar';
 import { panelFor } from '@/shared/utils/routing/panelFor';
 
 const DashboardLayout = () => {
     const { pathname } = useLocation();
-    const navigate = useNavigate();
     const { user, hasPanelAccess, isGlobalAdmin } = useSession();
-    const { logout } = useAuthActions();
+    const { logout, logoutAll } = useAuthActions();
+    const activeSlot = useAuthStore((state) => state.activeSlot);
     const collapsed = useSidebarStore((state) => state.collapsed);
     const panel = panelFor(pathname);
-    const immersive = pathname === '/mail' || pathname.startsWith('/mail/');
+    const immersive = isMailPath(pathname);
 
-    const onLogout = async () => {
-        await logout();
-        navigate('/sign-in', { replace: true });
-    };
+    useAccountHotkeys();
+    useAccountUnreadPoller();
+
+    // Al cambiar de cuenta se vuelve a montar la página: sus datos, borradores y
+    // selección eran de la cuenta anterior. Sin cuentas, ProtectedGuard lleva al login.
+    const page = (
+        <Fragment key={activeSlot ?? 'none'}>
+            <Outlet />
+        </Fragment>
+    );
 
     return (
         <div className='flex h-dvh bg-canvas text-foreground'>
@@ -59,7 +70,12 @@ const DashboardLayout = () => {
                             trailing={
                                 <>
                                     <ThemeToggle />
-                                    <AccountSwitcher user={user} onLogout={onLogout} variant='compact' />
+                                    <AccountSwitcher
+                                        user={user}
+                                        onLogout={logout}
+                                        onLogoutAll={logoutAll}
+                                        variant='compact'
+                                    />
                                 </>
                             }
                         />
@@ -67,17 +83,19 @@ const DashboardLayout = () => {
 
                     {immersive ? (
                         <main className='flex min-h-0 flex-1 flex-col overflow-hidden'>
-                            <Outlet />
+                            {page}
                         </main>
                     ) : (
                         <ScrollShadow hideScrollBar className='min-h-0 flex-1'>
                             <main className='animate-enter'>
-                                <Outlet />
+                                {page}
                             </main>
                         </ScrollShadow>
                     )}
                 </div>
             </div>
+
+            <AccountLoginDialog />
         </div>
     );
 };

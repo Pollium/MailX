@@ -16,15 +16,16 @@ SPECIAL_USE = {
 _LIST_RE = re.compile(rb'\((?P<flags>[^)]*)\) "(?P<delim>[^"]*)" (?P<name>.+)')
 
 @contextmanager
-def _imap():
+def _imap(user=None, password=None, timeout=None):
+    """Conexión IMAP como la cuenta de la sesión actual, o con las credenciales dadas."""
     s = creds.mail_settings()
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
-    client = imaplib.IMAP4(s['host'], s['imap_port'])
+    client = imaplib.IMAP4(s['host'], s['imap_port'], timeout=timeout)
     try:
         client.starttls(ssl_context=ctx)
-        client.login(creds.mail_user(), creds.mail_password())
+        client.login(user or creds.mail_user(), password or creds.mail_password())
         yield client
     finally:
         try:
