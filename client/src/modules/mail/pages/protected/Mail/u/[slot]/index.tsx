@@ -1,6 +1,10 @@
 import * as React from 'react';
 import { Inbox } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useSession } from '@/shared/hooks/routing/useSession';
+import { useAuthStore } from '@/modules/auth/store/auth';
+import { mailPathFor } from '@/modules/auth/hooks/useAccountSwitch';
+import { AccountRail } from '@/modules/auth/components/AccountRail';
 import {
     useFolders,
     useMailListsRefresh,
@@ -20,6 +24,43 @@ import { tagMap } from '@/modules/mail/components/TagChip';
 import { parseMailto } from '@/modules/mail/utils/composerUtils';
 
 const PAGE_SIZE = 50;
+
+const parseSlot = (raw: string | undefined) => (raw && /^\d+$/.test(raw) ? Number(raw) : null);
+
+// La cuenta va en la ruta (/mail/u/:slot) para que cada pestaña recuerde la suya y
+// un enlace o un recargo vuelvan a la misma cuenta. La ruta y la cuenta activa del
+// store se mantienen iguales en los dos sentidos:
+//  - si cambia la ruta (barra de cuentas, enlace, atrás), se activa esa cuenta;
+//  - si cambia la cuenta activa por otro lado (añadir cuenta, sesión caducada,
+//    cerrar la activa), se reescribe la ruta.
+function MailAccountRoute() {
+    const navigate = useNavigate();
+    const slot = parseSlot(useParams().slot);
+    const activeSlot = useAuthStore((s) => s.activeSlot);
+    const alive = useAuthStore((s) =>
+        s.accounts.some((a) => a.slot === slot && !a.expired && a.user),
+    );
+    const activate = useAuthStore((s) => s.activate);
+    // Empieza en la ruta actual: al montarse (p. ej. al cambiar la cuenta activa,
+    // que vuelve a montar la página) manda el store. Un enlace o un recargo ya
+    // llegan con esa cuenta activa desde AuthBootstrap.
+    const lastSlot = React.useRef(slot);
+
+    React.useLayoutEffect(() => {
+        const routeChanged = lastSlot.current !== slot;
+        lastSlot.current = slot;
+        if (routeChanged && slot != null && alive) {
+            if (slot !== activeSlot) activate(slot);
+            return;
+        }
+        if (activeSlot != null && slot !== activeSlot) {
+            void navigate(mailPathFor(activeSlot), { replace: true });
+        }
+    }, [slot, activeSlot, alive, activate, navigate]);
+
+    if (slot == null || slot !== activeSlot) return null;
+    return <MailPage />;
+}
 
 function MailPage() {
     const { user } = useSession();
@@ -186,8 +227,11 @@ function MailPage() {
         void toggleSeen(msg);
     };
 
+    const inboxUnread = folders.data?.find((f) => f.specialUse === 'inbox')?.unread;
+
     return (
         <div className='flex h-full min-h-0 w-full overflow-hidden'>
+            <AccountRail activeUnread={inboxUnread} />
             <FolderSidebar
                 folders={folders.data}
                 tags={tags.data}
@@ -300,4 +344,4 @@ function EmptyReader() {
     );
 }
 
-export default MailPage;
+export default MailAccountRoute;

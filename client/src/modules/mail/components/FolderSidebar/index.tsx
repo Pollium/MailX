@@ -7,6 +7,8 @@ import { AccountSwitcher } from '@/shared/components/layout/AccountSwitcher';
 import ThemeToggle from '@/shared/components/layout/ThemeToggle';
 import { useSession } from '@/shared/hooks/routing/useSession';
 import { useAuthActions } from '@/modules/auth/hooks/useAuthActions';
+import { useAuthStore } from '@/modules/auth/store/auth';
+import { accountColor } from '@/shared/utils/account';
 import { errorMessage } from '@/modules/mail/utils';
 import { useDeleteFolder } from '@/modules/mail/hooks/useMail';
 import { FolderList } from '@/modules/mail/components/FolderList';
@@ -40,7 +42,8 @@ export function FolderSidebar({
     onCompose,
 }: FolderSidebarProps) {
     const { user } = useSession();
-    const { logout } = useAuthActions();
+    const { logout, logoutAll } = useAuthActions();
+    const several = useAuthStore((state) => state.accounts.length > 1);
     const [createOpen, setCreateOpen] = React.useState(false);
     const [createTagOpen, setCreateTagOpen] = React.useState(false);
     const [toDelete, setToDelete] = React.useState<MailFolder | null>(null);
@@ -71,9 +74,23 @@ export function FolderSidebar({
 
     return (
         <aside className='flex w-[15rem] shrink-0 flex-col border-r border-border bg-background'>
-            <div className='flex items-center gap-1 px-2 py-2.5'>
+            <div className='relative flex items-center gap-1 px-2 py-2.5'>
+                {/* Con varias cuentas, una franja con el color de la activa para ver
+                    siempre desde qué buzón estás leyendo o escribiendo. */}
+                {several && user ? (
+                    <span
+                        aria-hidden='true'
+                        className='absolute inset-x-0 top-0 h-0.5'
+                        style={{ backgroundColor: accountColor(user.email) }}
+                    />
+                ) : null}
                 <div className='min-w-0 flex-1'>
-                    <AccountSwitcher user={user} onLogout={logout} variant='full' />
+                    <AccountSwitcher
+                        user={user}
+                        onLogout={logout}
+                        onLogoutAll={logoutAll}
+                        variant='full'
+                    />
                 </div>
                 <ThemeToggle />
             </div>

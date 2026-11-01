@@ -5,6 +5,7 @@ import { safeParse } from 'valibot';
 import { cn } from '@/shared/utils/cn';
 import { notify } from '@/shared/services/toast';
 import { useSession } from '@/shared/hooks/routing/useSession';
+import { AccountAvatar } from '@/shared/components/layout/AccountSwitcher';
 import { errorMessage } from '@/modules/mail/utils';
 import { useSendMessage } from '@/modules/mail/hooks/useMail';
 import {
@@ -162,6 +163,19 @@ export function Composer({ open, context, onClose }: ComposerProps) {
             {!minimized && (
                 <div className='flex max-h-[70vh] flex-col'>
                     <div className='space-y-0 px-4'>
+                        {/* Desde qué cuenta sale: con varias cuentas abiertas es fácil
+                            responder desde el buzón equivocado. */}
+                        {user ? (
+                            <div className='flex items-center gap-2 border-b py-1.5'>
+                                <span className='w-10 shrink-0 text-xs font-medium text-muted-foreground'>
+                                    De
+                                </span>
+                                <AccountAvatar email={user.email} size='xs' />
+                                <span className='min-w-0 truncate text-sm font-medium'>
+                                    {user.email}
+                                </span>
+                            </div>
+                        ) : null}
                         <ComposerRecipients
                             toChips={toChips}
                             ccChips={ccChips}

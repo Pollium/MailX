@@ -1,33 +1,18 @@
-import { useRequest } from 'alova/client';
 import { useAuthStore } from '@/modules/auth/store/auth';
-import { authApi } from '@/modules/auth/api/api';
+import { closeAccount, loadAccounts, logoutAll } from '@/modules/auth/services/session';
 
-// Acciones de sesión compartidas por el bootstrap, el bridge useAuth y las páginas de auth.
+// Acciones de sesión compartidas por el bootstrap, el menú de cuenta y las páginas de auth.
 export const useAuthActions = () => {
-    const setSession = useAuthStore((state) => state.setSession);
-    const clearSession = useAuthStore((state) => state.clearSession);
-    const setStatus = useAuthStore((state) => state.setStatus);
+    // Vuelve a leer las cuentas (p. ej. tras cambiar la contraseña obligatoria o el
+    // rol de la cuenta activa) sin cambiar de cuenta.
+    const refetch = () => loadAccounts();
 
-    const logoutReq = useRequest(authApi.logout, { immediate: false });
-    const meReq = useRequest(authApi.me, { immediate: false });
-
-    const refetch = async () => {
-        setStatus('loading');
-        try {
-            const user = await meReq.send();
-            setSession(user);
-        } catch {
-            clearSession();
-        }
-    };
-
+    // Cierra la sesión en la cuenta activa; las demás siguen abiertas.
     const logout = async () => {
-        try {
-            await logoutReq.send();
-        } finally {
-            clearSession();
-        }
+        const slot = useAuthStore.getState().activeSlot;
+        if (slot == null) return logoutAll();
+        return closeAccount(slot);
     };
 
-    return { refetch, logout };
+    return { refetch, logout, logoutAll };
 };
