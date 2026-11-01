@@ -1,11 +1,11 @@
 import { useRequest } from 'alova/client';
-import { invalidateCache } from 'alova';
+import { refreshList } from '@/shared/services/crud';
 import { fetchApi } from '@/modules/fetch/api/api';
 import type { UpdateFetchInput } from '@/modules/fetch/contracts/fetch';
 
 export const useFetches = () => {
     const list = useRequest(fetchApi.list, { initialData: [] });
-    const invalidate = () => invalidateCache(fetchApi.list());
+    const invalidate = () => refreshList(fetchApi.list(), list);
 
     const create = useRequest(fetchApi.create, { immediate: false });
     const update = useRequest(

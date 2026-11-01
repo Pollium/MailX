@@ -25,4 +25,12 @@ describe('discoverRoutes', () => {
             ]),
         );
     });
+
+    it('puts the mail account in the path so each tab keeps its own', () => {
+        const paths = discoverRoutes()
+            .filter((route) => route.tier === 'protected')
+            .map((route) => route.path);
+
+        expect(paths).toEqual(expect.arrayContaining(['/mail', '/mail/u/:slot']));
+    });
 });

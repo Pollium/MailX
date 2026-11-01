@@ -51,6 +51,8 @@ export const TokenFormDialog = ({ open, onOpenChange, token, onCreate, onUpdate 
         if (!open) return;
         setCreated(null);
         if (token) {
+            // Limpia errores y touched de la apertura anterior.
+            form.reset();
             form.setValues({
                 email: token.email,
                 comment: token.comment ?? '',

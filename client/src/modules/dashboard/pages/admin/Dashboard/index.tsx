@@ -189,7 +189,7 @@ const Dashboard = () => {
                                     <Link
                                         key={d.name}
                                         to={`/domains/${encodeURIComponent(d.name)}`}
-                                        className='-mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-2.5 transition-colors hover:bg-accent/60'
+                                        className='-mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-2.5 transition-colors hover:bg-accent-surface/60'
                                     >
                                         <span className='min-w-0 truncate text-sm font-medium text-foreground'>
                                             {d.name}

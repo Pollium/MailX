@@ -1,11 +1,14 @@
 import * as React from 'react';
-import { Button } from '@heroui/react';
-import { FolderPlus, PenSquare } from 'lucide-react';
+import { Button, ScrollShadow, Separator } from '@heroui/react';
+import { PenSquare } from 'lucide-react';
 import { notify } from '@/shared/services/toast';
 import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
 import { AccountSwitcher } from '@/shared/components/layout/AccountSwitcher';
+import ThemeToggle from '@/shared/components/layout/ThemeToggle';
 import { useSession } from '@/shared/hooks/routing/useSession';
 import { useAuthActions } from '@/modules/auth/hooks/useAuthActions';
+import { useAuthStore } from '@/modules/auth/store/auth';
+import { accountColor } from '@/shared/utils/account';
 import { errorMessage } from '@/modules/mail/utils';
 import { useDeleteFolder } from '@/modules/mail/hooks/useMail';
 import { FolderList } from '@/modules/mail/components/FolderList';
@@ -39,7 +42,8 @@ export function FolderSidebar({
     onCompose,
 }: FolderSidebarProps) {
     const { user } = useSession();
-    const { logout } = useAuthActions();
+    const { logout, logoutAll } = useAuthActions();
+    const several = useAuthStore((state) => state.accounts.length > 1);
     const [createOpen, setCreateOpen] = React.useState(false);
     const [createTagOpen, setCreateTagOpen] = React.useState(false);
     const [toDelete, setToDelete] = React.useState<MailFolder | null>(null);
@@ -51,6 +55,16 @@ export function FolderSidebar({
         try {
             await deleteFolder.send(toDelete.path);
             notify.success('Carpeta eliminada.');
+            // Si era la carpeta abierta (o una subcarpeta suya), volver a la bandeja
+            // de entrada en vez de seguir pidiendo una ruta que ya no existe.
+            const path = toDelete.path;
+            const affected =
+                activeFolder === path ||
+                activeFolder.startsWith(`${path}/`) ||
+                activeFolder.startsWith(`${path}.`);
+            if (affected) {
+                onSelect(folders?.find((f) => f.specialUse === 'inbox')?.path ?? 'INBOX');
+            }
         } catch (err) {
             notify.error(errorMessage(err, 'No se pudo eliminar.'));
         } finally {
@@ -59,23 +73,29 @@ export function FolderSidebar({
     };
 
     return (
-        <aside className='flex w-64 shrink-0 flex-col border-r bg-card/40'>
-            <div className='border-b p-2'>
-                <AccountSwitcher user={user} onLogout={logout} variant='full' />
+        <aside className='flex w-[15rem] shrink-0 flex-col border-r border-border bg-background'>
+            <div className='relative flex items-center gap-1 px-2 py-2.5'>
+                {/* Con varias cuentas, una franja con el color de la activa para ver
+                    siempre desde qué buzón estás leyendo o escribiendo. */}
+                {several && user ? (
+                    <span
+                        aria-hidden='true'
+                        className='absolute inset-x-0 top-0 h-0.5'
+                        style={{ backgroundColor: accountColor(user.email) }}
+                    />
+                ) : null}
+                <div className='min-w-0 flex-1'>
+                    <AccountSwitcher
+                        user={user}
+                        onLogout={logout}
+                        onLogoutAll={logoutAll}
+                        variant='full'
+                    />
+                </div>
+                <ThemeToggle />
             </div>
 
-            <div className='p-3'>
-                <Button
-                    onPress={onCompose}
-                    fullWidth
-                    className='h-11 justify-start gap-3 rounded-xl px-4 text-sm font-medium shadow-sm'
-                >
-                    <PenSquare className='h-4 w-4' />
-                    Redactar
-                </Button>
-            </div>
-
-            <nav className='flex-1 space-y-4 overflow-y-auto px-2 pb-3 scrollbar-thin'>
+            <ScrollShadow hideScrollBar className='min-h-0 flex-1 px-2 pb-2'>
                 <FolderList
                     folders={folders}
                     isLoading={isLoading}
@@ -84,24 +104,24 @@ export function FolderSidebar({
                     activeTag={activeTag}
                     onSelect={onSelect}
                     onDelete={setToDelete}
+                    onCreate={() => setCreateOpen(true)}
                 />
+
+                <Separator className='my-3' />
+
                 <TagList
                     tags={tags}
                     activeTag={activeTag}
                     onSelectTag={onSelectTag}
                     onCreate={() => setCreateTagOpen(true)}
                 />
-            </nav>
+            </ScrollShadow>
 
-            <div className='border-t p-2'>
-                <button
-                    type='button'
-                    onClick={() => setCreateOpen(true)}
-                    className='flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground'
-                >
-                    <FolderPlus className='h-4 w-4' />
-                    Nueva carpeta
-                </button>
+            <div className='px-3 pb-3 pt-1'>
+                <Button onPress={onCompose} fullWidth className='h-10 gap-2 rounded-xl'>
+                    <PenSquare className='size-4' />
+                    Nuevo correo
+                </Button>
             </div>
 
             <QuotaBar />

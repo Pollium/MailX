@@ -93,6 +93,8 @@ export const DomainFormDialog = ({
     useEffect(() => {
         if (!open) return;
         if (domain) {
+            // Limpia errores y touched de la apertura anterior.
+            form.reset();
             form.setValues({
                 name: domain.name,
                 comment: domain.comment ?? '',

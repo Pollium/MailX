@@ -1,7 +1,7 @@
 
 # Helpers genéricos ahora en shared; se re-exportan para compatibilidad.
 from mailu.spa.shared.serialization import (  # noqa: F401
-    iso, as_list, json_body, require,
+    iso, as_list, json_body, require, reply_dates_out,
 )
 
 def to_domain(d):
@@ -43,8 +43,7 @@ def to_user(u):
         'replyEnabled': u.reply_enabled,
         'replySubject': u.reply_subject,
         'replyBody': u.reply_body,
-        'replyStartdate': iso(u.reply_startdate),
-        'replyEnddate': iso(u.reply_enddate),
+        **reply_dates_out(u),
         'displayedName': u.displayed_name,
         'spamEnabled': u.spam_enabled,
         'spamMarkAsRead': u.spam_mark_as_read,

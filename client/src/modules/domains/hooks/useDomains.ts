@@ -1,12 +1,13 @@
 import { useRequest, useWatcher } from 'alova/client';
 import { invalidateCache } from 'alova';
+import { refreshList } from '@/shared/services/crud';
 import { domainApi } from '@/modules/domains/api/api';
 import type { UpdateDomainInput } from '@/modules/domains/contracts/domain';
 
 // Lista + mutaciones del recurso dominios (mismo patrón que useTokens).
 export const useDomains = () => {
     const list = useRequest(domainApi.list, { initialData: [] });
-    const invalidate = () => invalidateCache(domainApi.list());
+    const invalidate = () => refreshList(domainApi.list(), list);
 
     const create = useRequest(domainApi.create, { immediate: false });
     const update = useRequest(
@@ -16,7 +17,12 @@ export const useDomains = () => {
     const remove = useRequest(domainApi.remove, { immediate: false });
 
     create.onSuccess(invalidate);
-    update.onSuccess(invalidate);
+    // El detalle (/domains/:name) también queda cacheado: sin esto, abrirlo justo
+    // después de editar desde la lista mostraría los valores anteriores.
+    update.onSuccess((event) => {
+        void invalidateCache(domainApi.one(event.args[0]));
+        void invalidate();
+    });
     remove.onSuccess(invalidate);
 
     return { list, create, update, remove };

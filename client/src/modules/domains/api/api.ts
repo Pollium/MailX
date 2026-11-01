@@ -20,9 +20,12 @@ export const domainApi = {
     // Regenera el par de claves DKIM/DMARC del dominio.
     regenerateDkim: (name: string) =>
         alova.Post<void>(`/domains/${encodeURIComponent(name)}/dkim`),
-    // Verificación en vivo de los registros DNS del dominio.
+    // Verificación en vivo de los registros DNS del dominio. Sin caché: el botón
+    // «Verificar» la vuelve a lanzar y debe consultar el DNS, no la respuesta previa.
     dnsCheck: (name: string) =>
-        alova.Get<DnsCheckResult>(`/domains/${encodeURIComponent(name)}/dns-check`),
+        alova.Get<DnsCheckResult>(`/domains/${encodeURIComponent(name)}/dns-check`, {
+            cacheFor: null,
+        }),
     // Resumen del estado DNS de todos los dominios (para la lista).
     dnsSummary: () => alova.Get<DnsSummaryItem[]>('/domains/dns-summary'),
 };

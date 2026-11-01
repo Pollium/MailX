@@ -6,6 +6,7 @@ import { Modal } from '@/shared/components/overlay/Modal';
 import { MailAvatar } from '@/modules/mail/components/MailAvatar';
 import { useUsers } from '@/modules/users/hooks/useUsers';
 import { useSession } from '@/shared/hooks/routing/useSession';
+import { useAuthActions } from '@/modules/auth/hooks/useAuthActions';
 import { notify } from '@/shared/services/toast';
 import { ApiError } from '@/shared/services/ApiError';
 import type { User } from '@/modules/users/contracts/user';
@@ -65,6 +66,7 @@ const AdminRow = ({ user, isSelf, checked, pending, busy, onToggle }: AdminRowPr
 const Admins = () => {
     const { list, update } = useUsers();
     const { user: me } = useSession();
+    const { refetch: refetchSession } = useAuthActions();
 
     const [confirmSelf, setConfirmSelf] = useState<User | null>(null);
     const [busyEmail, setBusyEmail] = useState<string | null>(null);
@@ -85,6 +87,9 @@ const Admins = () => {
                     ? `${user.email} ahora es administrador.`
                     : `${user.email} ya no es administrador.`,
             );
+            // Auto-degradación: el rol de la sesión cambió en el servidor; se recarga
+            // para que los guards saquen al usuario del panel de administración.
+            if (!value && user.email === me?.email) await refetchSession();
         } catch (err) {
             notify.error(err instanceof ApiError ? err.message : 'No se pudo actualizar.');
         } finally {
@@ -101,7 +106,7 @@ const Admins = () => {
         void setAdmin(user, value);
     };
 
-    if (list.loading) {
+    if (list.loading && sorted.length === 0) {
         return (
             <PageBody width='wide'>
                 <div className='space-y-6'>

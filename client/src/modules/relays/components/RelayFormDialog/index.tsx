@@ -41,6 +41,8 @@ export const RelayFormDialog = ({ open, onOpenChange, relay, onCreate, onUpdate 
     useEffect(() => {
         if (!open) return;
         if (relay) {
+            // Limpia errores y touched de la apertura anterior.
+            form.reset();
             form.setValues({
                 name: relay.name,
                 smtp: relay.smtp ?? '',

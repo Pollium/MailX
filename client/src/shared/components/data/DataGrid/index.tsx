@@ -1,11 +1,9 @@
-import { useState } from 'react';
 import { ScrollShadow, Table } from '@heroui/react';
 import type { ReactNode } from 'react';
 import {
     DATA_GRID_ALIGN,
     DATA_GRID_EDGE_CELL,
-    rowHeaderIdOf,
-    sortRows
+    rowHeaderIdOf
 } from '@/shared/utils/dataGrid';
 import type { DataGridColumn, DataGridSortDescriptor } from '@/shared/utils/dataGrid';
 
@@ -17,6 +15,10 @@ interface DataGridProps<T>{
     renderActions?: (row: T) => ReactNode;
     actionsLabel?: string;
     emptyState?: ReactNode;
+    // Controlado: el orden se aplica sobre todas las filas antes de paginar, así
+    // que lo decide quien pagina (ResourceListState) y `rows` llega ya ordenado.
+    sort?: DataGridSortDescriptor;
+    onSortChange: (sort: DataGridSortDescriptor) => void;
 }
 
 const DataGrid = <T,>({
@@ -26,12 +28,11 @@ const DataGrid = <T,>({
     getRowId,
     renderActions,
     actionsLabel = 'Acciones',
-    emptyState
+    emptyState,
+    sort,
+    onSortChange
 }: DataGridProps<T>) => {
-    const [sort, setSort] = useState<DataGridSortDescriptor>();
-
     const rowHeaderId = rowHeaderIdOf(columns);
-    const ordered = sortRows(rows, columns, sort);
 
     return (
         <Table.Root variant='primary'>
@@ -46,7 +47,7 @@ const DataGrid = <T,>({
                     onSortChange={(next) => {
                         if(next.column === undefined) return;
 
-                        setSort({ column: String(next.column), direction: next.direction });
+                        onSortChange({ column: String(next.column), direction: next.direction });
                     }}
                 >
                     <Table.Header>
@@ -86,7 +87,7 @@ const DataGrid = <T,>({
                     </Table.Header>
 
                     <Table.Body renderEmptyState={emptyState === undefined ? undefined : () => emptyState}>
-                        {ordered.map((row) => (
+                        {rows.map((row) => (
                             <Table.Row key={getRowId(row)} id={getRowId(row)} className='last:[&>td]:border-b-0'>
                                 <Table.Collection items={columns}>
                                     {(column: DataGridColumn<T>) => {

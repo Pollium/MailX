@@ -1,11 +1,11 @@
 import { useRequest } from 'alova/client';
-import { invalidateCache } from 'alova';
+import { refreshList } from '@/shared/services/crud';
 import { aliasApi } from '@/modules/aliases/api/api';
 import type { UpdateAliasInput } from '@/modules/aliases/contracts/alias';
 
 export const useAliases = () => {
     const list = useRequest(aliasApi.list, { initialData: [] });
-    const invalidate = () => invalidateCache(aliasApi.list());
+    const invalidate = () => refreshList(aliasApi.list(), list);
 
     const create = useRequest(aliasApi.create, { immediate: false });
     const update = useRequest(

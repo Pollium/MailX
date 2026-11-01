@@ -1,4 +1,3 @@
-
 import flask
 import flask_login
 
@@ -9,6 +8,7 @@ from mailu.spa.api import (api, AppError, get_or_404, apply_writable,
 from mailu.spa.access import (authenticated, csrf_protect,
                               assert_can_act_on_email, filter_by_managed)
 from mailu.spa.serializers import to_user, json_body, require
+from mailu.spa.shared.serialization import apply_reply_dates
 
 _WRITABLE = {
     'comment': 'comment',
@@ -32,6 +32,9 @@ _WRITABLE = {
 
 def _apply_user_writable(u, data):
     apply_writable(u, data, _WRITABLE)
+    # El diálogo de admin envía las fechas de la respuesta automática; sin esto se
+    # ignoraban en silencio (mismo tratamiento que PATCH /me).
+    apply_reply_dates(u, data)
     if 'globalAdmin' in data:
         if not (flask_login.current_user.is_authenticated
                 and flask_login.current_user.global_admin):

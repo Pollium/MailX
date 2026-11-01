@@ -1,15 +1,17 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { useAuthActions } from '@/modules/auth/hooks/useAuthActions';
+import { loadAccounts } from '@/modules/auth/services/session';
 
-// Puebla el store de sesión al montar la app (una sola llamada a /auth/me).
-// Reemplaza al antiguo AuthProvider basado en Context.
+// La cuenta de la ruta (/admin/mail/u/2/…) manda al abrir un enlace o recargar.
+const slotFromUrl = (): number | null => {
+    const m = /\/mail\/u\/(\d+)(?:\/|$)/.exec(window.location.pathname);
+    return m ? Number(m[1]) : null;
+};
+
+// Puebla el store de sesión al montar la app (una sola llamada a /auth/accounts).
 export const AuthBootstrap = ({ children }: { children: ReactNode }) => {
-    const { refetch } = useAuthActions();
-
     useEffect(() => {
-        void refetch();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        void loadAccounts(slotFromUrl());
     }, []);
 
     return <>{children}</>;

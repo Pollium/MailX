@@ -1,11 +1,11 @@
 import { useRequest } from 'alova/client';
-import { invalidateCache } from 'alova';
+import { refreshList } from '@/shared/services/crud';
 import { tokenApi } from '@/modules/tokens/api/api';
 import type { UpdateTokenInput } from '@/modules/tokens/contracts/token';
 
 export const useTokens = () => {
     const list = useRequest(tokenApi.list, { initialData: [] });
-    const invalidate = () => invalidateCache(tokenApi.list());
+    const invalidate = () => refreshList(tokenApi.list(), list);
 
     const create = useRequest(tokenApi.create, { immediate: false });
     const update = useRequest(

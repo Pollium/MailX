@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRequest, useWatcher } from 'alova/client';
 import { invalidateCache } from 'alova';
 import { mailApi } from '@/modules/mail/api/api';
@@ -15,7 +15,8 @@ const refreshAll = (invalidate: () => void) => {
 
 export const useFolders = () => {
     const revision = useMailSync((s) => s.revision);
-    return useWatcher(() => mailApi.folders(), [revision], {
+    const listRevision = useMailSync((s) => s.listRevision);
+    return useWatcher(() => mailApi.folders(), [revision, listRevision], {
         immediate: true,
         initialData: [],
     });
@@ -36,9 +37,10 @@ export const useThreads = (
     search: string,
 ) => {
     const revision = useMailSync((s) => s.revision);
+    const listRevision = useMailSync((s) => s.listRevision);
     return useWatcher(
         () => mailApi.threads(folder, page, pageSize, search),
-        [folder, page, pageSize, search, revision],
+        [folder, page, pageSize, search, revision, listRevision],
         { immediate: Boolean(folder) },
     );
 };
@@ -47,41 +49,30 @@ export const useThreads = (
 // useQueries de react-query). Awaitear un Method dispara el request usando caché.
 export const useThreadMessages = (folder: string, uids: number[]) => {
     const revision = useMailSync((s) => s.revision);
-    const [messages, setMessages] = useState<MessageFull[]>([]);
+    const [result, setResult] = useState<{ sig: string; messages: MessageFull[]; error: unknown }>({
+        sig: '',
+        messages: [],
+        error: null,
+    });
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<unknown>(null);
-    const prevSig = useRef('');
 
     const sig = `${folder}|${uids.join(',')}`;
+    const enabled = Boolean(folder) && uids.length > 0;
 
     useEffect(() => {
-        if (!folder || uids.length === 0) {
-            setMessages([]);
-            setError(null);
-            setLoading(false);
-            prevSig.current = sig;
-            return;
-        }
-
+        if (!enabled) return;
         let active = true;
-        // Al cambiar de hilo se vacía para no mostrar el mensaje anterior; un mero
-        // refresco (revisión) conserva los datos mientras se recargan.
-        if (prevSig.current !== sig) {
-            setMessages([]);
-            prevSig.current = sig;
-        }
         setLoading(true);
-        setError(null);
 
         Promise.all(uids.map((uid) => mailApi.message(folder, uid)))
-            .then((result) => {
+            .then((messages) => {
                 if (!active) return;
-                setMessages(result);
+                setResult({ sig, messages, error: null });
                 setLoading(false);
             })
-            .catch((err: unknown) => {
+            .catch((error: unknown) => {
                 if (!active) return;
-                setError(err);
+                setResult({ sig, messages: [], error });
                 setLoading(false);
             });
 
@@ -91,13 +82,27 @@ export const useThreadMessages = (folder: string, uids: number[]) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sig, revision]);
 
-    return { messages, loading, error };
+    // Al cambiar de hilo no se muestran los mensajes del anterior y se informa
+    // `loading` desde el primer render (antes el lector mostraba un error durante
+    // un frame); un mero refresco (revisión) conserva los datos mientras recarga.
+    const current = enabled && result.sig === sig;
+    return {
+        messages: current ? result.messages : [],
+        loading: enabled && (loading || !current),
+        error: current ? result.error : null,
+    };
 };
 
 // Refresco manual (botón «Actualizar») + tras crear/borrar/mover, etc.
 export const useMailRefresh = () => {
     const invalidate = useMailSync((s) => s.invalidate);
     return () => refreshAll(invalidate);
+};
+
+// Solo carpetas y lista de hilos; los mensajes abiertos no se vuelven a pedir.
+export const useMailListsRefresh = () => {
+    const invalidateLists = useMailSync((s) => s.invalidateLists);
+    return () => refreshAll(invalidateLists);
 };
 
 // --- Mutaciones ----------------------------------------------------------
@@ -123,7 +128,13 @@ export const useDeleteMessage = () => {
     return req;
 };
 
-export const useSendMessage = () => useRequest(mailApi.send, { immediate: false });
+// Tras enviar se refresca: la carpeta Enviados y el flag «respondido» cambian.
+export const useSendMessage = () => {
+    const invalidate = useMailSync((s) => s.invalidate);
+    const req = useRequest(mailApi.send, { immediate: false });
+    req.onSuccess(() => refreshAll(invalidate));
+    return req;
+};
 
 export const useSetMessageTags = () => {
     const invalidate = useMailSync((s) => s.invalidate);

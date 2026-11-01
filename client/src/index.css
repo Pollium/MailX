@@ -1,10 +1,3 @@
-/*
- * HeroUI v3 trae internamente `@import "tailwindcss"` + `tw-animate-css` y su tema por
- * defecto. Se importa PRIMERO; los tokens shadcn de más abajo (@theme inline) se declaran
- * DESPUÉS para ganar en los 6 tokens que colisionan (background/foreground/accent/
- * accent-foreground/border/muted) y mantener el UI shadcn estable durante la coexistencia.
- * Al retirar shadcn (fase 05) se elimina el bloque @theme y manda la paleta de HeroUI.
- */
 @import "@heroui/styles";
 
 /* Tailwind v4: activar la variante `dark:` por clase `.dark` (antes darkMode: ['class']). */
@@ -12,8 +5,6 @@
 
 :root {
     --canvas: #f5f5f5;
-    --accent: var(--foreground);
-    --accent-foreground: var(--canvas);
     --background: hsl(0 0% 100%);
     --foreground: hsl(240 10% 3.9%);
     --card: 0 0% 100%;
@@ -28,7 +19,6 @@
     --muted-surface: 240 4.8% 95.9%;
     --muted-foreground: 240 3.8% 46.1%;
     --accent-surface: 240 4.8% 95.9%;
-    --accent-surface-foreground: 240 5.9% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: hsl(240 5.9% 90%);
@@ -52,7 +42,6 @@
     --muted-surface: 240 3.7% 15.9%;
     --muted-foreground: 240 5% 64.9%;
     --accent-surface: 240 3.7% 15.9%;
-    --accent-surface-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     --border: hsl(240 3.7% 15.9%);
@@ -87,8 +76,9 @@
     --color-muted-surface: hsl(var(--muted-surface));
     --color-muted-foreground: hsl(var(--muted-foreground));
 
-    --color-accent: hsl(var(--accent-surface));
-    --color-accent-foreground: hsl(var(--accent-surface-foreground));
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent-surface: hsl(var(--accent-surface));
 
     --color-popover: hsl(var(--popover));
     --color-popover-foreground: hsl(var(--popover-foreground));

@@ -5,9 +5,18 @@ import DataGrid from '@/shared/components/data/DataGrid';
 import DataGridPagination from '@/shared/components/data/DataGridPagination';
 import DataGridSkeleton from '@/shared/components/data/DataGridSkeleton';
 import type { ReactNode } from 'react';
-import type { DataGridColumn } from '@/shared/utils/dataGrid';
+import { sortRows } from '@/shared/utils/dataGrid';
+import type { DataGridColumn, DataGridSortDescriptor } from '@/shared/utils/dataGrid';
 
 const PAGE_SIZE = 25;
+
+// Búsqueda por defecto sobre los valores de texto/número de la fila. Con
+// JSON.stringify también casaban los nombres de las claves («spam» -> spamEnabled).
+const searchText = (row: unknown): string =>
+    Object.values(row as object)
+        .flat()
+        .filter((value) => typeof value === 'string' || typeof value === 'number')
+        .join(' ');
 
 interface ResourceListStateProps<T>{
     label: string;
@@ -38,15 +47,18 @@ export function ResourceListState<T>({
 }: ResourceListStateProps<T>) {
     const [query, setQuery] = useState('');
     const [page, setPage] = useState(0);
+    const [sort, setSort] = useState<DataGridSortDescriptor>();
 
     const rows = data ?? [];
     const needle = query.trim().toLowerCase();
-    const toText = searchAccessor ?? ((row: T) => JSON.stringify(row));
+    const toText = searchAccessor ?? searchText;
     const filtered = needle === ''
         ? rows
         : rows.filter((row) => toText(row).toLowerCase().includes(needle));
 
-    if(loading) return <DataGridSkeleton />;
+    // Esqueleto solo en la primera carga: al recargar tras una mutación se mantiene
+    // la tabla (y su página/búsqueda) en vez de parpadear.
+    if(loading && rows.length === 0) return <DataGridSkeleton />;
 
     if(error){
         return (
@@ -58,7 +70,7 @@ export function ResourceListState<T>({
 
     const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     const safePage = Math.min(page, pageCount - 1);
-    const visible = filtered.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
+    const visible = sortRows(filtered, columns, sort).slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
 
     return (
         <div className='flex flex-col gap-3'>
@@ -87,6 +99,11 @@ export function ResourceListState<T>({
                 getRowId={getRowId}
                 renderActions={renderActions}
                 emptyState={emptyState}
+                sort={sort}
+                onSortChange={(next) => {
+                    setSort(next);
+                    setPage(0);
+                }}
             />
 
             {filtered.length > PAGE_SIZE ? (

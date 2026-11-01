@@ -6,12 +6,14 @@ import { Field } from '@/shared/components/forms/Field';
 import { Modal } from '@/shared/components/overlay/Modal';
 import { parseCommaList } from '@/shared/utils/csv';
 import { notify } from '@/shared/services/toast';
+import { useSession } from '@/shared/hooks/routing/useSession';
 import { createUserSchema, updateUserSchema } from '@/modules/users/contracts/user';
 import type { ReactNode } from 'react';
 import type { FormApi } from '@/shared/contracts/form';
 import type {
     User,
     CreateUserInput,
+    CreateUserPayload,
     UpdateUserInput,
 } from '@/modules/users/contracts/user';
 
@@ -19,7 +21,7 @@ interface UserFormDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     user: User | null;
-    onCreate: (input: CreateUserInput) => Promise<User>;
+    onCreate: (input: CreateUserPayload) => Promise<User>;
     onUpdate: (email: string, input: UpdateUserInput) => Promise<User>;
 }
 
@@ -63,7 +65,12 @@ const BoolField = ({
     <Field form={form} name={name}>
         {(b) => (
             <Switch isSelected={Boolean(b.value)} onChange={b.onChange}>
-                {children}
+                <Switch.Content>
+                    <Switch.Control>
+                        <Switch.Thumb />
+                    </Switch.Control>
+                    {children}
+                </Switch.Content>
             </Switch>
         )}
     </Field>
@@ -138,6 +145,8 @@ const SectionHeading = ({ children }: { children: ReactNode }) => (
 
 export const UserFormDialog = ({ open, onOpenChange, user, onCreate, onUpdate }: UserFormDialogProps) => {
     const isEdit = Boolean(user);
+    // El servidor responde 403 si un manager de dominio envía globalAdmin, aunque sea false.
+    const { isGlobalAdmin } = useSession();
     const [forwardText, setForwardText] = useState('');
 
     // En alta se valida con createUserSchema (rawPassword obligatorio + refine de reenvío);
@@ -149,15 +158,20 @@ export const UserFormDialog = ({ open, onOpenChange, user, onCreate, onUpdate }:
         initialValues: EMPTY,
         onSubmit: async (values) => {
             if (user) {
-                const { email: _email, rawPassword, ...rest } = values;
+                const { email: _email, rawPassword, globalAdmin, ...rest } = values;
                 const input: UpdateUserInput = {
                     ...rest,
+                    // Siempre presentes: si se omiten no hay forma de vaciarlas.
+                    replyStartdate: rest.replyStartdate ?? null,
+                    replyEnddate: rest.replyEnddate ?? null,
                     ...(rawPassword ? { rawPassword } : {}),
+                    ...(isGlobalAdmin ? { globalAdmin } : {}),
                 };
                 await onUpdate(user.email, input);
                 notify.success('Usuario actualizado.');
             } else {
-                await onCreate(values);
+                const { globalAdmin: _globalAdmin, ...rest } = values;
+                await onCreate(isGlobalAdmin ? values : rest);
                 notify.success('Usuario creado.');
             }
             onOpenChange(false);
@@ -172,6 +186,8 @@ export const UserFormDialog = ({ open, onOpenChange, user, onCreate, onUpdate }:
     useEffect(() => {
         if (!open) return;
         if (user) {
+            // Limpia errores y touched de la apertura anterior.
+            form.reset();
             form.setValues({
                 email: user.email,
                 rawPassword: '',
@@ -235,7 +251,9 @@ export const UserFormDialog = ({ open, onOpenChange, user, onCreate, onUpdate }:
                                 <BoolField form={form} name='enablePop'>POP3</BoolField>
                                 <BoolField form={form} name='allowSpoofing'>Permitir spoofing</BoolField>
                                 <BoolField form={form} name='changePwNextLogin'>Forzar cambio de contraseña</BoolField>
-                                <BoolField form={form} name='globalAdmin'>Admin global</BoolField>
+                                {isGlobalAdmin ? (
+                                    <BoolField form={form} name='globalAdmin'>Admin global</BoolField>
+                                ) : null}
                             </div>
                         </section>
 

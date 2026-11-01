@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { Separator, Skeleton } from '@heroui/react';
-import { ChevronDown, Star } from 'lucide-react';
+import { Button, Separator, Skeleton } from '@heroui/react';
+import { ChevronDown, Reply } from 'lucide-react';
 import { cn } from '@/shared/utils/cn';
 import { errorMessage } from '@/modules/mail/utils';
 import { attachmentUrl } from '@/modules/mail/api/api';
@@ -38,7 +38,13 @@ interface MessageReaderProps {
     onDelete: () => void;
     onMove: (toFolder: string) => void;
     onToggleFlag: () => void;
+    onClose: () => void;
+    onPrev: () => void;
+    onNext: () => void;
+    hasPrev: boolean;
+    hasNext: boolean;
     onMarkUnread: () => void;
+    onMailto: (href: string) => void;
     actionPending: boolean;
 }
 
@@ -59,6 +65,12 @@ export function MessageReader({
     onMove,
     onToggleFlag,
     onMarkUnread,
+    onMailto,
+    onClose,
+    onPrev,
+    onNext,
+    hasPrev,
+    hasNext,
     canArchive,
     canSpam,
     actionPending,
@@ -81,7 +93,7 @@ export function MessageReader({
     const earlier = messages.slice(0, -1);
 
     return (
-        <div className='flex min-w-0 flex-1 flex-col bg-background'>
+        <div className='m-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-background'>
             <MessageActionBar
                 folder={folder}
                 message={latest}
@@ -89,7 +101,6 @@ export function MessageReader({
                 folders={folders}
                 canArchive={canArchive}
                 canSpam={canSpam}
-                onReply={onReply}
                 onReplyAll={onReplyAll}
                 onForward={onForward}
                 onArchive={onArchive}
@@ -98,6 +109,12 @@ export function MessageReader({
                 onMove={onMove}
                 onToggleFlag={onToggleFlag}
                 onMarkUnread={onMarkUnread}
+                onClose={onClose}
+                onPrev={onPrev}
+                onNext={onNext}
+                count={messages.length}
+                hasPrev={hasPrev}
+                hasNext={hasNext}
                 actionPending={actionPending}
             />
 
@@ -107,19 +124,6 @@ export function MessageReader({
                         <h1 className='flex-1 text-xl font-semibold leading-snug tracking-tight text-foreground'>
                             {latest.subject || '(sin asunto)'}
                         </h1>
-                        <button
-                            type='button'
-                            aria-label={latest.flagged ? 'Quitar destacado' : 'Destacar'}
-                            onClick={onToggleFlag}
-                            className='mt-1 shrink-0 text-muted-foreground/60 transition-colors hover:text-yellow-500'
-                        >
-                            <Star
-                                className={cn(
-                                    'h-5 w-5',
-                                    latest.flagged && 'fill-yellow-400 text-yellow-500',
-                                )}
-                            />
-                        </button>
                     </div>
 
                     <MessageTagChips keywords={latest.keywords} tags={tags} />
@@ -136,15 +140,37 @@ export function MessageReader({
                         folder={folder}
                         message={m}
                         tags={tags}
+                        onMailto={onMailto}
                     />
                 ))}
 
                 <Separator />
 
                 <div className='px-6 pt-4'>
-                    <MessageMeta message={latest} />
+                    <MessageMeta
+                        message={latest}
+                        actions={
+                            <Button
+                                variant='ghost'
+                                size='sm'
+                                isIconOnly
+                                className='size-8'
+                                onPress={onReply}
+                                aria-label='Responder'
+                            >
+                                <Reply className='size-4' />
+                            </Button>
+                        }
+                    />
                 </div>
-                <MessageBody html={latest.html} text={latest.text} />
+                {/* key: iframe nuevo por mensaje. Reutilizarlo heredaba la altura del
+                    anterior, y con plantillas body{height:100%} nunca encogía. */}
+                <MessageBody
+                    key={latest.uid}
+                    html={latest.html}
+                    text={latest.text}
+                    onMailto={onMailto}
+                />
 
                 {latest.attachments.length > 0 && (
                     <div className='border-t px-6 py-4'>
@@ -157,7 +183,7 @@ export function MessageReader({
                                 <AttachmentCard
                                     key={att.partId}
                                     attachment={att}
-                                    href={attachmentUrl(folder, latest.uid, att.filename)}
+                                    href={attachmentUrl(folder, latest.uid, att.partId)}
                                 />
                             ))}
                         </div>
@@ -165,7 +191,9 @@ export function MessageReader({
                 )}
             </div>
 
-            <QuickReply message={latest} onExpand={onReply} />
+            {/* key: el borrador es de este mensaje; sin él, lo escrito seguía ahí al
+                cambiar de conversación y se enviaba como respuesta a la nueva. */}
+            <QuickReply key={latest.uid} message={latest} onExpand={onReply} />
         </div>
     );
 }
@@ -174,10 +202,12 @@ function CollapsedMessage({
     folder,
     message,
     tags,
+    onMailto,
 }: {
     folder: string;
     message: MessageFull;
     tags: MailTag[];
+    onMailto: (href: string) => void;
 }) {
     const [open, setOpen] = React.useState(false);
     const sender = message.from[0];
@@ -190,7 +220,7 @@ function CollapsedMessage({
             <button
                 type='button'
                 onClick={() => setOpen((o) => !o)}
-                className='flex w-full items-center gap-3 px-6 py-3 text-left transition-colors hover:bg-accent/40'
+                className='flex w-full items-center gap-3 px-6 py-3 text-left transition-colors hover:bg-accent-surface/40'
                 aria-expanded={open}
             >
                 <MailAvatar address={sender} className='h-8 w-8 shrink-0' />
@@ -223,7 +253,11 @@ function CollapsedMessage({
                         <MessageMeta message={message} />
                         <MessageTagChips keywords={message.keywords} tags={tags} />
                     </div>
-                    <MessageBody html={message.html} text={message.text} />
+                    <MessageBody
+                        html={message.html}
+                        text={message.text}
+                        onMailto={onMailto}
+                    />
                     {message.attachments.length > 0 && (
                         <div className='px-6 py-3'>
                             <p className='mb-2 text-xs font-medium text-muted-foreground'>
@@ -235,7 +269,7 @@ function CollapsedMessage({
                                     <AttachmentCard
                                         key={att.partId}
                                         attachment={att}
-                                        href={attachmentUrl(folder, message.uid, att.filename)}
+                                        href={attachmentUrl(folder, message.uid, att.partId)}
                                     />
                                 ))}
                             </div>
@@ -249,7 +283,7 @@ function CollapsedMessage({
 
 function ReaderSkeleton() {
     return (
-        <div className='flex min-w-0 flex-1 flex-col bg-background'>
+        <div className='m-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-background'>
             <div className='flex items-center gap-2 border-b px-4 py-2'>
                 <Skeleton className='h-8 w-28 rounded-md' />
                 <Skeleton className='h-8 w-8 rounded-md' />

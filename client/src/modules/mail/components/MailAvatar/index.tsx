@@ -1,6 +1,6 @@
 import { Avatar } from '@heroui/react';
 import { cn } from '@/shared/utils/cn';
-import { avatarColor, initials } from '@/modules/mail/utils';
+import { avatarGradient, initials } from '@/modules/mail/utils';
 import type { MailAddress } from '@/modules/mail/contracts/mail';
 
 interface MailAvatarProps {
@@ -13,8 +13,8 @@ export function MailAvatar({ address, className }: MailAvatarProps) {
     return (
         <Avatar className={cn('h-9 w-9', className)}>
             <Avatar.Fallback
-                className='flex h-full w-full items-center justify-center rounded-full text-white'
-                style={{ backgroundColor: avatarColor(seed) }}
+                className='flex h-full w-full items-center justify-center rounded-full text-[0.6875rem] font-semibold text-white'
+                style={{ backgroundImage: avatarGradient(seed) }}
             >
                 {initials(address)}
             </Avatar.Fallback>

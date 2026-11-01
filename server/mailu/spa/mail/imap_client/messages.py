@@ -115,29 +115,38 @@ def get_message(folder, uid):
             'attachments': attachments,
         }
 
-def _extract_body(msg):
-    html = text = None
-    attachments = []
+def _is_attachment(part):
+    disp = (part.get_content_disposition() or '')
+    filename = part.get_filename()
+    return disp == 'attachment' or (
+        bool(filename) and part.get_content_type() not in ('text/plain', 'text/html'))
+
+def _attachment_parts(msg):
+    """(índice, parte, nombre mostrado) de cada adjunto, en orden. Lo comparten el
+    listado y la descarga para que el índice (partId) identifique la misma parte."""
     idx = 0
     for part in msg.walk():
-        if part.is_multipart():
+        if part.is_multipart() or not _is_attachment(part):
+            continue
+        yield idx, part, _decode(part.get_filename()) or f'adjunto-{idx + 1}'
+        idx += 1
+
+def _extract_body(msg):
+    html = text = None
+    for part in msg.walk():
+        if part.is_multipart() or _is_attachment(part):
             continue
         ctype = part.get_content_type()
-        disp = (part.get_content_disposition() or '')
-        filename = part.get_filename()
-        if disp == 'attachment' or (filename and ctype not in ('text/plain', 'text/html')):
-            payload = part.get_payload(decode=True) or b''
-            attachments.append({
-                'partId': part.get('Content-ID') or str(idx),
-                'filename': _decode(filename) or f'adjunto-{idx + 1}',
-                'contentType': ctype,
-                'size': len(payload),
-            })
-            idx += 1
-        elif ctype == 'text/html' and html is None:
+        if ctype == 'text/html' and html is None:
             html = _payload_text(part)
         elif ctype == 'text/plain' and text is None:
             text = _payload_text(part)
+    attachments = [{
+        'partId': str(idx),
+        'filename': filename,
+        'contentType': part.get_content_type(),
+        'size': len(part.get_payload(decode=True) or b''),
+    } for idx, part, filename in _attachment_parts(msg)]
     return html, text, attachments
 
 def _payload_text(part):
@@ -150,19 +159,20 @@ def _payload_text(part):
     except (LookupError, TypeError):
         return payload.decode('utf-8', errors='replace')
 
-def get_attachment(folder, uid, filename):
+def get_attachment(folder, uid, part_id=None, filename=None):
+    """Por partId (índice) si se da; si no, por nombre mostrado (incluido el
+    `adjunto-N` de las partes sin nombre)."""
     with _imap() as c:
         c.select(_quote(folder))
         typ, data = c.uid('FETCH', str(uid), '(RFC822)')
         if typ != 'OK' or not data or not isinstance(data[0], tuple):
             return None
         msg = email.message_from_bytes(data[0][1])
-        for part in msg.walk():
-            if part.is_multipart():
-                continue
-            if (_decode(part.get_filename()) or '') == filename:
+        for idx, part, name in _attachment_parts(msg):
+            matches = str(idx) == part_id if part_id is not None else name == filename
+            if matches:
                 return {
-                    'filename': filename,
+                    'filename': name,
                     'contentType': part.get_content_type() or 'application/octet-stream',
                     'content': part.get_payload(decode=True) or b'',
                 }

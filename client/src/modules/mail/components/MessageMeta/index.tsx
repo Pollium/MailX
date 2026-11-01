@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { cn } from '@/shared/utils/cn';
 import { MailAvatar } from '@/modules/mail/components/MailAvatar';
 import { addressLabel, addressList, formatFullDate } from '@/modules/mail/utils';
@@ -37,7 +38,13 @@ export function MessageTagChips({
     );
 }
 
-export function MessageMeta({ message }: { message: MessageFull }) {
+export function MessageMeta({
+    message,
+    actions,
+}: {
+    message: MessageFull;
+    actions?: ReactNode;
+}) {
     const [showDetails, setShowDetails] = useState(false);
     const sender = message.from[0];
 
@@ -69,7 +76,7 @@ export function MessageMeta({ message }: { message: MessageFull }) {
                     </button>
                 </div>
                 <p className='mt-0.5 text-xs text-muted-foreground'>
-                    Para: {addressList(message.to)}
+                    a {addressList(message.to)}
                 </p>
                 {showDetails && (
                     <div className='mt-1 space-y-0.5 text-xs text-muted-foreground'>
@@ -81,9 +88,12 @@ export function MessageMeta({ message }: { message: MessageFull }) {
                     </div>
                 )}
             </div>
-            <span className='shrink-0 text-xs text-muted-foreground'>
-                {formatFullDate(message.date)}
-            </span>
+            <div className='flex shrink-0 flex-col items-end gap-2'>
+                <span className='text-xs text-muted-foreground'>
+                    {formatFullDate(message.date)}
+                </span>
+                {actions}
+            </div>
         </div>
     );
 }

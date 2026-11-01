@@ -1,5 +1,5 @@
 import { useRequest, useWatcher } from 'alova/client';
-import { invalidateCache } from 'alova';
+import { refreshList } from '@/shared/services/crud';
 import { managerApi } from '@/modules/managers/api/api';
 import type { CreateManagerInput } from '@/modules/managers/contracts/manager';
 
@@ -9,7 +9,7 @@ export const useManagers = (domain: string) => {
         initialData: [],
     });
 
-    const invalidate = () => invalidateCache(managerApi.list(domain));
+    const invalidate = () => refreshList(managerApi.list(domain), list);
     const add = useRequest((input: CreateManagerInput) => managerApi.add(domain, input), {
         immediate: false,
     });

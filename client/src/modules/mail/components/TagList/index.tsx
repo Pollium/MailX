@@ -32,21 +32,21 @@ function TagRow({
         <div
             className={cn(
                 'group/tag relative flex items-center rounded-lg transition-colors',
-                isActive ? 'bg-accent' : 'hover:bg-accent/60',
+                isActive ? 'bg-muted-surface' : 'hover:bg-muted-surface/60',
             )}
         >
             <button
                 type='button'
                 onClick={onSelect}
                 className={cn(
-                    'flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors',
+                    'flex h-9 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors',
                     isActive
-                        ? 'font-semibold text-foreground'
-                        : 'font-medium text-muted-foreground group-hover/tag:text-foreground',
+                        ? 'font-medium text-foreground'
+                        : 'text-muted-foreground group-hover/tag:text-foreground',
                 )}
             >
                 <span
-                    className='h-2.5 w-2.5 shrink-0 rounded-full'
+                    className='ml-1.5 size-2 shrink-0 rounded-full'
                     style={{ backgroundColor: tag.color }}
                 />
                 <span className='min-w-0 flex-1 truncate'>{tag.name}</span>
@@ -79,7 +79,7 @@ export function TagList({ tags, activeTag, onSelectTag, onCreate }: TagListProps
                         type='button'
                         aria-label='Nueva etiqueta'
                         onClick={onCreate}
-                        className='rounded-md p-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground'
+                        className='rounded-md p-0.5 text-muted-foreground transition-colors hover:bg-accent-surface hover:text-foreground'
                     >
                         <Plus className='h-3.5 w-3.5' />
                     </button>
@@ -92,7 +92,7 @@ export function TagList({ tags, activeTag, onSelectTag, onCreate }: TagListProps
                     <button
                         type='button'
                         onClick={onCreate}
-                        className='flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground'
+                        className='flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-accent-surface/60 hover:text-foreground'
                     >
                         <Tag className='h-4 w-4' />
                         Crear etiqueta

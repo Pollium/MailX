@@ -92,13 +92,10 @@ export const mailApi = {
     quota: () => alova.Get<MailQuota>('/me'),
 };
 
-// URL de descarga directa de un adjunto (se usa como href, no via alova).
-export function attachmentUrl(
-    folder: string,
-    uid: number,
-    filename: string,
-): string {
+// URL de descarga directa de un adjunto (se usa como href, no via alova). Va por
+// partId: el nombre no identifica la parte (adjuntos sin nombre o repetidos).
+export function attachmentUrl(folder: string, uid: number, partId: string): string {
     return `${env.apiUrl}/mail/messages/${uid}/attachment?folder=${encodeURIComponent(
         folder,
-    )}&filename=${encodeURIComponent(filename)}`;
+    )}&part=${encodeURIComponent(partId)}`;
 }
