@@ -283,6 +283,9 @@ class MailuSessionExtension:
                 else:
                     app.session_store.delete(key)
                     count += 1
+            elif key.startswith(b'accounts-'):
+                # Llavero de cuentas del SPA (mailu.spa.bundle): caduca solo por TTL.
+                continue
             elif not app.session_config.parse_key(key, app, now=now):
                 app.session_store.delete(key)
                 count += 1

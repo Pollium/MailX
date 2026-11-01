@@ -62,3 +62,12 @@ def delete_folder(path):
 def rename_folder(path, new_path):
     with _imap() as c:
         c.rename(_quote(path), _quote(new_path))
+
+def inbox_unseen(user, password):
+    """Mensajes sin leer en INBOX de otra cuenta (para la barra de cuentas)."""
+    with _imap(user, password, timeout=5) as c:
+        typ, st = c.status('INBOX', '(UNSEEN)')
+        if typ != 'OK' or not st or not st[0]:
+            return None
+        m = re.search(r'UNSEEN (\d+)', st[0].decode(errors='replace'))
+        return int(m.group(1)) if m else None
