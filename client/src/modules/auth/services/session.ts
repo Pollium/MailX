@@ -7,8 +7,8 @@ const keyring = { [ACCOUNT_HEADER]: NEW_ACCOUNT };
 export const loadAccounts = async (preferred?: number | null): Promise<void> => {
     const { setAccounts, clearSession } = useAuthStore.getState();
     try{
-        const { accounts, max } = await call(authRoutes.accounts, { headers: keyring });
-        setAccounts(accounts, max, preferred);
+        const { accounts } = await call(authRoutes.accounts, { headers: keyring });
+        setAccounts(accounts, preferred);
     }catch{
         clearSession();
     }

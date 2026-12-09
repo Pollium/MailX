@@ -18,7 +18,6 @@ const AccountMenu = () => {
     const user = useAuthStore((state) => state.user);
     const accounts = useAuthStore((state) => state.accounts);
     const activeSlot = useAuthStore((state) => state.activeSlot);
-    const maxAccounts = useAuthStore((state) => state.maxAccounts);
     const unread = useAccountUnread();
     const openAdd = useAccountDialog((state) => state.openAdd);
     const switchTo = useAccountSwitch();
@@ -26,7 +25,6 @@ const AccountMenu = () => {
     if(user === null) return null;
 
     const isSeveral = accounts.length > 1;
-    const isFull = accounts.length >= maxAccounts;
 
     const onAction = (key: Key) => {
         const id = String(key);
@@ -59,9 +57,9 @@ const AccountMenu = () => {
                                 {account.slot === activeSlot ? <Tick isOn /> : null}
                             </DropdownItem>
                         ))}
-                        <DropdownItem id='add' textValue='Añadir otra cuenta' isDisabled={isFull} className={MENU_ITEM}>
+                        <DropdownItem id='add' textValue='Añadir otra cuenta' className={MENU_ITEM}>
                             <UserPlus className='size-4 text-muted' aria-hidden='true' />
-                            {isFull ? `Máximo ${maxAccounts} cuentas` : 'Añadir otra cuenta'}
+                            Añadir otra cuenta
                         </DropdownItem>
                     </DropdownSection>
                     <DropdownSection className='mt-1 border-t border-line pt-1'>

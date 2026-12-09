@@ -20,7 +20,6 @@ export interface OpenAccount{
 
 export interface Accounts{
     accounts: OpenAccount[];
-    max: number;
 }
 
 export interface AccountUnread{
@@ -60,5 +59,5 @@ export const AuthErrors = defineErrors({
 
 export const AccountErrors = defineErrors({
     domain: 'Account',
-    causes: { TooMany: 409, NotOpen: 404, InvalidHeader: 400 }
+    causes: { NotOpen: 404, InvalidHeader: 400 }
 });

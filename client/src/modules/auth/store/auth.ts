@@ -39,11 +39,10 @@ export const nextLiveSlot = (accounts: OpenAccount[], from: number | null, step:
 
 interface AuthState{
     accounts: OpenAccount[];
-    maxAccounts: number;
     activeSlot: number | null;
     user: SessionUser | null;
     status: AuthStatus;
-    setAccounts: (accounts: OpenAccount[], max: number, preferred?: number | null) => void;
+    setAccounts: (accounts: OpenAccount[], preferred?: number | null) => void;
     activate: (slot: number) => boolean;
     markExpired: (slot: number) => number | null;
     clearSession: () => void;
@@ -60,14 +59,13 @@ const activeOf = (account: OpenAccount | undefined) => {
 
 export const useAuthStore = create<AuthState>((set, get) => ({
     accounts: [],
-    maxAccounts: 5,
     activeSlot: null,
     user: null,
     status: 'loading',
 
-    setAccounts: (accounts, max, preferred) => {
+    setAccounts: (accounts, preferred) => {
         const pick = liveAt(accounts, preferred) ?? liveAt(accounts, get().activeSlot) ?? liveAt(accounts, readStored()) ?? liveAt(accounts, nextLiveSlot(accounts, null));
-        set({ accounts, maxAccounts: max, ...activeOf(pick) });
+        set({ accounts, ...activeOf(pick) });
     },
 
     activate: (slot) => {
