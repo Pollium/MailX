@@ -1,95 +1,77 @@
-import { Button } from '@heroui/react';
+import FetchDialog from '@/modules/fetch/components/FetchDialog';
+import FetchRow from '@/modules/fetch/components/FetchRow';
+import Page from '@/shared/components/layout/Page';
+import ConfirmDialog from '@/shared/components/overlay/ConfirmDialog';
+import Band from '@/shared/components/ui/Band';
+import Bar from '@/shared/components/ui/Bar';
+import Crumb from '@/shared/components/ui/Crumb';
+import ListState from '@/shared/components/ui/ListState';
+import SearchBox from '@/shared/components/ui/SearchBox';
+import Tool from '@/shared/components/ui/Tool';
+import { fetchCopy } from '@/modules/fetch/i18n/errors';
+import { Fetch, fetchRoutes } from '@/modules/fetch/contracts/fetch';
+import { notify } from '@/shared/services/toast';
+import { groupBy } from '@/shared/utils/group';
+import { useMutation } from '@pollium/readable-react/query/useMutation';
+import { useQuery } from '@pollium/readable-react/query/useQuery';
 import { Download, Plus } from 'lucide-react';
-import { PageHeader, PageHeaderAction } from '@/shared/components/crud/PageHeader';
-import { ResourceListState } from '@/shared/components/crud/ResourceListState';
-import RowActions from '@/shared/components/crud/RowActions';
-import PageBody from '@/shared/components/layout/PageBody';
-import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
-import { useCrudListState } from '@/shared/hooks/crud/useCrudListState';
-import { useSession } from '@/shared/hooks/routing/useSession';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { useFetches } from '@/modules/fetch/hooks/useFetches';
-import { getFetchColumns } from '@/modules/fetch/components/columns';
-import { FetchFormDialog } from '@/modules/fetch/components/FetchFormDialog';
-import type { Fetch } from '@/modules/fetch/contracts/fetch';
+import { useState } from 'react';
 
-const FetchPage = () => {
-    const { list, create, update, remove } = useFetches();
-    const { isGlobalAdmin } = useSession();
+type Editing = { fetch: Fetch | null } | null;
 
-    const state = useCrudListState<Fetch, number>({
-        remove: (id) => remove.send(id),
-        removing: remove.loading,
-        getId: (f) => f.id,
-        deletedMessage: () => 'Cuenta externa borrada.',
-        deleteErrorFallback: 'No se pudo borrar la cuenta externa.',
-    });
+const Fetches = () => {
+    const list = useQuery(fetchRoutes.list);
+    const remove = useMutation(fetchRoutes.remove);
+    const [text, setText] = useState('');
+    const [editing, setEditing] = useState<Editing>(null);
+    const [doomed, setDoomed] = useState<Fetch | null>(null);
 
-    const columns = getFetchColumns();
+    const confirmRemove = async (fetch: Fetch) => {
+        try{
+            await remove.run({ path: { id: fetch.id } });
+            notify.success(`Ya no se trae el correo de ${fetch.username}.`);
+            setDoomed(null);
+        }catch(error: unknown){
+            notify.failure(error, fetchCopy);
+        }
+    };
 
     return (
-        <PageBody width='wide'>
-            <div className='space-y-6'>
-                <PageHeader
-                    title='Cuentas externas'
-                    description='Descarga correo de cuentas POP3/IMAP remotas a buzones de Mailu.'
-                    action={isGlobalAdmin ? <PageHeaderAction icon={Plus} label='Nueva cuenta' onClick={state.openCreate} /> : undefined}
-                />
+        <Page
+            bar={(
+                <Bar actions={(
+                    <>
+                        <SearchBox value={text} onChange={setText} placeholder='Buscar cuentas' />
+                        <Tool icon={Plus} label='Nueva cuenta' tone='outline' onPress={() => setEditing({ fetch: null })} />
+                    </>
+                )}>
+                    <Crumb icon={Download} label='Cuentas externas' count={list.data?.length} />
+                </Bar>
+            )}
+        >
+            <ListState query={list} empty='Aún no se trae correo de otras cuentas.' text={text} fieldsOf={(fetch) => [fetch.userEmail, fetch.username, fetch.host]} copy={fetchCopy}>
+                {(fetches) => groupBy(fetches, (fetch) => fetch.userEmail).map(([email, owned]) => (
+                    <div key={email}>
+                        <Band count={owned.length}>{email}</Band>
+                        {owned.map((fetch) => <FetchRow key={fetch.id} fetch={fetch} onOpen={() => setEditing({ fetch })} onRemove={() => setDoomed(fetch)} />)}
+                    </div>
+                ))}
+            </ListState>
 
-                <ResourceListState
-                    label='Cuentas externas'
-                    loading={list.loading}
-                    error={list.error}
-                    data={list.data}
-                    columns={columns}
-                    getRowId={(f) => String(f.id)}
-                    renderActions={isGlobalAdmin ? (f) => <RowActions onEdit={() => state.openEdit(f)} onDelete={() => state.setToDelete(f)} isBusy={state.busyId === f.id} /> : undefined}
-                    searchPlaceholder='Buscar cuentas…'
-                    errorFallback='No se pudieron cargar las cuentas externas.'
-                    emptyState={
-                        <EmptyState
-                            icon={Download}
-                            title='Sin cuentas externas'
-                            description='Configura una cuenta remota para traer su correo a tu buzón de Mailu automáticamente.'
-                            action={
-                                isGlobalAdmin ? (
-                                    <Button onPress={state.openCreate}>
-                                        <Plus className='size-4' />
-                                        Nueva cuenta
-                                    </Button>
-                                ) : undefined
-                            }
-                        />
-                    }
-                />
+            {editing === null ? null : <FetchDialog fetch={editing.fetch} onClose={() => setEditing(null)} />}
 
-                <FetchFormDialog
-                    open={state.formOpen}
-                    onOpenChange={state.setFormOpen}
-                    fetch={state.editing}
-                    onCreate={(input) => create.send(input)}
-                    onUpdate={(id, input) => update.send(id, input)}
-                />
-
-                <ConfirmDeleteDialog
-                    item={state.toDelete}
-                    onOpenChange={(open) => !open && state.setToDelete(null)}
-                    onConfirm={state.confirmDelete}
-                    pending={state.deletePending}
-                    title='¿Borrar cuenta externa?'
-                    describe={(fetch) => (
-                        <>
-                            Se eliminará la cuenta{' '}
-                            <strong>
-                                {fetch.username}@{fetch.host}
-                            </strong>{' '}
-                            de forma permanente. Esta acción no se puede deshacer.
-                        </>
-                    )}
-                />
-            </div>
-        </PageBody>
+            <ConfirmDialog
+                isOpen={doomed !== null}
+                title='Borrar cuenta externa'
+                confirmLabel='Borrar'
+                isBusy={remove.loading}
+                onConfirm={() => doomed !== null && void confirmRemove(doomed)}
+                onClose={() => setDoomed(null)}
+            >
+                Se dejará de traer el correo de {doomed?.username} en {doomed?.host}. Lo ya traído se queda.
+            </ConfirmDialog>
+        </Page>
     );
 };
 
-export default FetchPage;
+export default Fetches;

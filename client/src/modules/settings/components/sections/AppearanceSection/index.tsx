@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
 import { applyTheme } from '@/shared/utils/theme';
 import type { Theme } from '@/shared/utils/theme';
 import { usePreferences } from '@/app/preferences';
 import type { Density, FontSize } from '@/app/preferences';
-import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
+import SegmentedControl from '@/shared/components/ui/SegmentedControl';
 import { ToggleSwitch } from '@/modules/settings/components/controls/ToggleSwitch';
 import {
     SettingList,
@@ -44,8 +43,8 @@ export const AppearanceSection = () => {
                             onChange={changeTheme}
                             label='Tema'
                             options={[
-                                { value: 'light', label: <><Sun /> Claro</>, ariaLabel: 'Claro' },
-                                { value: 'dark', label: <><Moon /> Oscuro</>, ariaLabel: 'Oscuro' },
+                                { value: 'light', label: 'Claro' },
+                                { value: 'dark', label: 'Oscuro' },
                             ]}
                         />
                     }
