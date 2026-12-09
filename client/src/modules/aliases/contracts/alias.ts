@@ -1,31 +1,32 @@
-import { object, string, array, boolean, nullable, optional, pipe, email, minLength } from 'valibot';
-import type { InferOutput } from 'valibot';
+import { defineErrors } from '@pollium/readable-contracts/errors';
+import { del, get, patch, post } from '@pollium/readable-contracts/routing';
+import { tags } from 'typia';
 
-export const AliasSchema = object({
-    email: string(),
-    destination: array(string()),
-    comment: nullable(string()),
-    wildcard: boolean(),
-});
-export type Alias = InferOutput<typeof AliasSchema>;
+export interface Alias{
+    email: string;
+    destination: string[];
+    comment: string | null;
+    wildcard: boolean;
+}
 
-export const CreateAliasSchema = object({
-    email: pipe(string(), minLength(1, 'Email del alias requerido')),
-    destination: pipe(
-        array(pipe(string(), email('Destino inválido'))),
-        minLength(1, 'Al menos un destino'),
-    ),
-    comment: optional(string()),
-    wildcard: optional(boolean(), false),
-});
-export type CreateAliasInput = InferOutput<typeof CreateAliasSchema>;
+export interface AliasInput{
+    email: string & tags.MinLength<1>;
+    destination: (string & tags.Format<'email'>)[] & tags.MinItems<1>;
+    comment: string;
+    wildcard: boolean;
+}
 
-export const UpdateAliasSchema = object({
-    destination: optional(pipe(
-        array(pipe(string(), email('Destino inválido'))),
-        minLength(1, 'Al menos un destino'),
-    )),
-    comment: optional(string()),
-    wildcard: optional(boolean()),
+export const aliasRoutes = {
+    list: get<Alias[]>('/aliases'),
+    create: post<AliasInput>('/aliases'),
+    update: patch<AliasInput>('/aliases/:email'),
+    remove: del('/aliases/:email')
+};
+
+export const AliasErrors = defineErrors({
+    domain: 'Alias',
+    causes: {
+        NotFound: 404,
+        Exists: 409
+    }
 });
-export type UpdateAliasInput = InferOutput<typeof UpdateAliasSchema>;
