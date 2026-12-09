@@ -1,66 +1,40 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
-import type { RouteObject } from 'react-router-dom';
-
 import { discoverRoutes } from '@/app/routes';
 import { lazyElement } from '@/app/lazyElement';
-import type { DiscoveredRoute, RouteTier } from '@/shared/contracts/routing/route';
-import { useSession } from '@/shared/hooks/routing/useSession';
+import PasswordChangeGate from '@/modules/auth/components/PasswordChangeGate';
 import Shell from '@/shared/components/layout/Shell';
-import GuestGuard from '@/shared/components/routing/GuestGuard';
-import ProtectedGuard from '@/shared/components/routing/ProtectedGuard';
 import AdminGuard from '@/shared/components/routing/AdminGuard';
 import GlobalAdminGuard from '@/shared/components/routing/GlobalAdminGuard';
-import PasswordChangeGate from '@/modules/auth/components/PasswordChangeGate';
-import RouteErrorBoundary from '@/shared/components/routing/RouteErrorBoundary';
+import GuestGuard from '@/shared/components/routing/GuestGuard';
+import HomeRedirect from '@/shared/components/routing/HomeRedirect';
 import NotFound from '@/shared/components/routing/NotFound';
-
-// Descubrimiento por convención de carpetas: cada modules/<x>/pages/<tier>/**/index.tsx
-// se convierte en ruta. Tiers: guest | protected | admin | globaladmin.
-const toRoutes = (list: DiscoveredRoute[]): RouteObject[] =>
-    list.map((route) => {
-        const path = route.path.replace(/^\//, '');
-        return path === ''
-            ? { index: true, element: lazyElement(route.load) }
-            : { path, element: lazyElement(route.load) };
-    });
+import ProtectedGuard from '@/shared/components/routing/ProtectedGuard';
+import RouteErrorBoundary from '@/shared/components/routing/RouteErrorBoundary';
+import { DiscoveredRoute, RouteTier } from '@/shared/contracts/routing/route';
+import { createBrowserRouter, RouteObject } from 'react-router-dom';
 
 const discovered = discoverRoutes();
-const byTier = (tier: RouteTier): DiscoveredRoute[] => discovered.filter((r) => r.tier === tier);
 
-function HomeRedirect() {
-    const { hasPanelAccess } = useSession();
-    return <Navigate to={hasPanelAccess ? '/dashboard' : '/mail'} replace />;
-}
+const routesOf = (tier: RouteTier): RouteObject[] => discovered
+    .filter((route) => route.tier === tier)
+    .map((route: DiscoveredRoute) => {
+        const path = route.path.replace(/^\//, '');
+        return path === '' ? { index: true, element: lazyElement(route.load) } : { path, element: lazyElement(route.load) };
+    });
 
-// Rutas protegidas: van dentro de ProtectedGuard -> PasswordChangeGate -> Shell.
-const protectedChildren: RouteObject[] = [
+const guarded = (element: RouteObject['element'], children: RouteObject[]): RouteObject[] => children.length === 0 ? [] : [{ element, children }];
+
+const signedIn: RouteObject[] = [
     { index: true, element: <HomeRedirect /> },
-    ...toRoutes(byTier('protected')),
+    ...routesOf('protected'),
+    ...guarded(<AdminGuard />, routesOf('admin')),
+    ...guarded(<GlobalAdminGuard />, routesOf('globaladmin'))
 ];
 
-const admin = toRoutes(byTier('admin'));
-if (admin.length) protectedChildren.push({ element: <AdminGuard />, children: admin });
-
-const globalAdmin = toRoutes(byTier('globaladmin'));
-if (globalAdmin.length) protectedChildren.push({ element: <GlobalAdminGuard />, children: globalAdmin });
-
-const children: RouteObject[] = [];
-
-const guest = toRoutes(byTier('guest'));
-if (guest.length) children.push({ element: <GuestGuard />, children: guest });
-
-children.push({
-    element: <ProtectedGuard />,
+export const router = createBrowserRouter([{
+    element: <RouteErrorBoundary />,
     children: [
-        {
-            element: <PasswordChangeGate />,
-            children: [{ element: <Shell />, children: protectedChildren }],
-        },
-    ],
-});
-
-children.push({ path: '*', element: <NotFound /> });
-
-export const router = createBrowserRouter([{ element: <RouteErrorBoundary />, children }], {
-    basename: '/admin',
-});
+        ...guarded(<GuestGuard />, routesOf('guest')),
+        { element: <ProtectedGuard />, children: [{ element: <PasswordChangeGate />, children: [{ element: <Shell />, children: signedIn }] }] },
+        { path: '*', element: <NotFound /> }
+    ]
+}], { basename: '/admin' });

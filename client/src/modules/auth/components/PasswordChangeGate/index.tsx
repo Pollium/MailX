@@ -1,12 +1,11 @@
-import { Outlet } from 'react-router-dom';
-import { useSession } from '@/shared/hooks/routing/useSession';
 import ForcePasswordChange from '@/modules/auth/components/ForcePasswordChange';
+import { useSession } from '@/shared/hooks/routing/useSession';
+import { Outlet } from 'react-router-dom';
 
-// Fuerza el cambio de contraseña antes de dejar entrar al resto de la app.
 const PasswordChangeGate = () => {
     const { mustChangePassword } = useSession();
-    if (mustChangePassword) return <ForcePasswordChange />;
-    return <Outlet />;
+
+    return mustChangePassword ? <ForcePasswordChange /> : <Outlet />;
 };
 
 export default PasswordChangeGate;
