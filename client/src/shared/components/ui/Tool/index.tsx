@@ -7,6 +7,7 @@ interface ToolProps{
     tone?: 'ghost' | 'outline' | 'solid' | 'danger';
     type?: 'button' | 'submit';
     isDisabled?: boolean;
+    iconClassName?: string;
     onPress?: () => void;
 }
 
@@ -17,7 +18,7 @@ const TONES = {
     danger: 'bg-danger font-medium text-danger-foreground hover:opacity-90'
 } as const;
 
-const Tool = ({ icon: Icon, label = '', hint = '', tone = 'ghost', type = 'button', isDisabled = false, onPress }: ToolProps) => (
+const Tool = ({ icon: Icon, label = '', hint = '', tone = 'ghost', type = 'button', isDisabled = false, iconClassName = '', onPress }: ToolProps) => (
     <button
         type={type}
         onClick={onPress}
@@ -26,7 +27,7 @@ const Tool = ({ icon: Icon, label = '', hint = '', tone = 'ghost', type = 'butto
         title={hint === '' ? undefined : hint}
         className={`flex h-7 shrink-0 items-center gap-1.5 rounded-md text-sm transition-colors disabled:pointer-events-none disabled:opacity-50 ${label === '' ? 'w-7 justify-center' : 'px-2'} ${TONES[tone]}`}
     >
-        {Icon === undefined ? null : <Icon className='size-4' aria-hidden='true' />}
+        {Icon === undefined ? null : <Icon className={`size-4 ${iconClassName}`} aria-hidden='true' />}
         {label === '' ? null : <span>{label}</span>}
     </button>
 );
