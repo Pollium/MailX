@@ -1,27 +1,29 @@
-import { object, string, array, number, boolean, picklist, record, nullable, optional } from 'valibot';
-import type { InferOutput } from 'valibot';
+import { get } from '@pollium/readable-contracts/routing';
 
-export const ServiceStatusSchema = object({
-    name: string(),
-    status: picklist(['up', 'down']),
-    detail: optional(string()),
-});
-export type ServiceStatus = InferOutput<typeof ServiceStatusSchema>;
+export interface ServiceStatus{
+    name: string;
+    status: 'up' | 'down';
+    detail?: string;
+}
 
-export const ServicesSchema = object({ services: array(ServiceStatusSchema) });
-export type Services = InferOutput<typeof ServicesSchema>;
+export interface Services{
+    services: ServiceStatus[];
+}
 
-export const RspamdStatsSchema = object({
-    scanned: optional(nullable(number())),
-    learned: optional(nullable(number())),
-    actions: optional(record(string(), number())),
-    uptime: optional(nullable(number())),
-    version: optional(nullable(string())),
-});
-export type RspamdStats = InferOutput<typeof RspamdStatsSchema>;
+export interface RspamdStats{
+    scanned: number | null;
+    learned: number | null;
+    actions: Record<string, number>;
+    uptime?: number;
+    version?: string;
+}
 
-export const RspamdSchema = object({
-    available: boolean(),
-    stats: optional(RspamdStatsSchema),
-});
-export type Rspamd = InferOutput<typeof RspamdSchema>;
+export interface Rspamd{
+    available: boolean;
+    stats?: RspamdStats;
+}
+
+export const healthRoutes = {
+    services: get<Services>('/health/services'),
+    rspamd: get<Rspamd>('/health/rspamd')
+};
