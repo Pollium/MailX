@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Button, Spinner } from '@heroui/react';
 import { useSession } from '@/shared/hooks/routing/useSession';
-import { AccountAvatar } from '@/shared/components/layout/AccountSwitcher';
-import { ROLE_LABEL } from '@/shared/utils/account';
+import Face from '@/shared/components/ui/Face';
+import { localPart, ROLE_LABEL } from '@/shared/utils/account';
 import { ApiError } from '@/shared/services/ApiError';
 import { notify } from '@/shared/services/toast';
 import { UsageBar } from '@/shared/components/ui/UsageBar';
@@ -52,7 +52,7 @@ export const IdentitySection = () => {
             <SettingsHeader title='Cuenta' description='Tu identidad y el uso de almacenamiento.' />
 
             <div className='mb-4 flex items-center gap-4 rounded-xl border bg-card p-5'>
-                <AccountAvatar email={data.email} />
+                <Face name={localPart(data.email)} size={32} />
                 <div className='min-w-0'>
                     <p className='truncate text-sm font-semibold text-foreground'>
                         {data.displayedName?.trim() || data.email.split('@')[0]}

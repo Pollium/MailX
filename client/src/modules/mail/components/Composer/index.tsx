@@ -5,7 +5,8 @@ import { safeParse } from 'valibot';
 import { cn } from '@/shared/utils/cn';
 import { notify } from '@/shared/services/toast';
 import { useSession } from '@/shared/hooks/routing/useSession';
-import { AccountAvatar } from '@/shared/components/layout/AccountSwitcher';
+import Face from '@/shared/components/ui/Face';
+import { localPart } from '@/shared/utils/account';
 import { errorMessage } from '@/modules/mail/utils';
 import { useSendMessage } from '@/modules/mail/hooks/useMail';
 import {
@@ -170,7 +171,7 @@ export function Composer({ open, context, onClose }: ComposerProps) {
                                 <span className='w-10 shrink-0 text-xs font-medium text-muted-foreground'>
                                     De
                                 </span>
-                                <AccountAvatar email={user.email} size='xs' />
+                                <Face name={localPart(user.email)} size={24} />
                                 <span className='min-w-0 truncate text-sm font-medium'>
                                     {user.email}
                                 </span>

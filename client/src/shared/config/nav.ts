@@ -1,51 +1,61 @@
-import {
-    ArrowLeft,
-    AtSign,
-    Download,
-    Forward,
-    Globe,
-    KeyRound,
-    LayoutDashboard,
-    Mail,
-    Network,
-    Palette,
-    Plane,
-    Server,
-    ShieldCheck,
-    User,
-    Users,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { ArrowLeft, AtSign, Download, Forward, Globe, House, Inbox, KeyRound, LucideIcon, Network, Palette, Plane, Server, Settings, ShieldCheck, ShieldHalf, User, Users } from 'lucide-react';
 
-export interface NavItem{
+export interface Place{
     to: string;
     label: string;
     icon: LucideIcon;
-    adminOnly?: boolean;
     end?: boolean;
 }
 
-export const ADMIN_NAV_ITEMS: NavItem[] = [
-    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/domains', label: 'Dominios', icon: Globe, end: false },
-    { to: '/users', label: 'Usuarios', icon: Users },
-    { to: '/aliases', label: 'Alias', icon: AtSign },
-    { to: '/alternatives', label: 'Alternativos', icon: Network, adminOnly: true },
-    { to: '/relays', label: 'Relays', icon: Server, adminOnly: true },
-    { to: '/tokens', label: 'Tokens', icon: KeyRound },
-    { to: '/fetch', label: 'Cuentas externas', icon: Download },
-    { to: '/admins', label: 'Administradores', icon: ShieldCheck, adminOnly: true },
+export interface PlaceGroup{
+    title: string;
+    places: Place[];
+}
+
+export const MAIL_PLACE: Place = { to: '/mail', label: 'Correo', icon: Inbox };
+
+export const SETTINGS_PLACE: Place = { to: '/settings', label: 'Ajustes', icon: Settings };
+
+export const BACK_PLACE: Place = { to: '/mail', label: 'Volver al correo', icon: ArrowLeft };
+
+export const HOME_PLACE: Place = { to: '/dashboard', label: 'Inicio', icon: House };
+
+export const MANAGER_GROUP: PlaceGroup = {
+    title: 'Administración',
+    places: [
+        HOME_PLACE,
+        { to: '/domains', label: 'Dominios', icon: Globe },
+        { to: '/users', label: 'Usuarios', icon: Users },
+        { to: '/aliases', label: 'Alias', icon: AtSign },
+        { to: '/tokens', label: 'Tokens', icon: KeyRound },
+        { to: '/fetch', label: 'Cuentas externas', icon: Download }
+    ]
+};
+
+export const SERVER_GROUP: PlaceGroup = {
+    title: 'Servidor',
+    places: [
+        { to: '/alternatives', label: 'Dominios alternativos', icon: Network },
+        { to: '/relays', label: 'Relays', icon: Server },
+        { to: '/admins', label: 'Administradores', icon: ShieldCheck }
+    ]
+};
+
+export const SETTINGS_GROUPS: PlaceGroup[] = [
+    {
+        title: 'Cuenta',
+        places: [
+            { to: '/settings', label: 'Perfil', icon: User, end: true },
+            { to: '/settings/password', label: 'Contraseña', icon: KeyRound },
+            { to: '/settings/appearance', label: 'Apariencia', icon: Palette }
+        ]
+    },
+    {
+        title: 'Correo',
+        places: [
+            { to: '/settings/vacation', label: 'Respuesta automática', icon: Plane },
+            { to: '/settings/forwarding', label: 'Reenvío', icon: Forward },
+            { to: '/settings/spam', label: 'Antispam', icon: ShieldHalf }
+        ]
+    }
 ];
-
-export const MAIL_NAV_ITEM: NavItem = { to: '/mail', label: 'Correo', icon: Mail };
-
-export const SETTINGS_NAV_ITEMS: NavItem[] = [
-    { to: '/settings', label: 'Cuenta', icon: User },
-    { to: '/settings/password', label: 'Contraseña', icon: KeyRound },
-    { to: '/settings/appearance', label: 'Tema y vista', icon: Palette },
-    { to: '/settings/vacation', label: 'Respuesta automática', icon: Plane },
-    { to: '/settings/forwarding', label: 'Reenvío', icon: Forward },
-    { to: '/settings/spam', label: 'Antispam', icon: ShieldCheck },
-];
-
-export const SETTINGS_BACK_ITEM: NavItem = { to: '/mail', label: 'Volver', icon: ArrowLeft };

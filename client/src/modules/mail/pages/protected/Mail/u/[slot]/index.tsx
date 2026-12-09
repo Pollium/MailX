@@ -4,7 +4,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useSession } from '@/shared/hooks/routing/useSession';
 import { useAuthStore } from '@/modules/auth/store/auth';
 import { mailPathFor } from '@/modules/auth/hooks/useAccountSwitch';
-import { AccountRail } from '@/modules/auth/components/AccountRail';
 import {
     useFolders,
     useMailListsRefresh,
@@ -227,11 +226,8 @@ function MailPage() {
         void toggleSeen(msg);
     };
 
-    const inboxUnread = folders.data?.find((f) => f.specialUse === 'inbox')?.unread;
-
     return (
         <div className='flex h-full min-h-0 w-full overflow-hidden'>
-            <AccountRail activeUnread={inboxUnread} />
             <FolderSidebar
                 folders={folders.data}
                 tags={tags.data}

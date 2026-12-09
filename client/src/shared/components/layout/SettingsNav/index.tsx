@@ -1,19 +1,18 @@
-import NavItem from '@/shared/components/layout/NavItem';
-import SidebarPanel from '@/shared/components/layout/SidebarPanel';
-import { SETTINGS_BACK_ITEM, SETTINGS_NAV_ITEMS } from '@/shared/config/nav';
+import NavEntry from '@/shared/components/layout/NavEntry';
+import NavGroup from '@/shared/components/layout/NavGroup';
+import { BACK_PLACE, SETTINGS_GROUPS } from '@/shared/config/nav';
 
-interface SettingsNavProps{
-    active: boolean;
-}
-
-const SettingsNav = ({ active }: SettingsNavProps) => (
-    <SidebarPanel name='settings' label='Ajustes' active={active}>
-        <NavItem {...SETTINGS_BACK_ITEM} />
-
-        {SETTINGS_NAV_ITEMS.map((item) => (
-            <NavItem key={item.to} icon={item.icon} label={item.label} to={item.to} />
+const SettingsNav = () => (
+    <>
+        <div className='flex flex-col gap-px'>
+            <NavEntry place={BACK_PLACE} />
+        </div>
+        {SETTINGS_GROUPS.map((group) => (
+            <NavGroup key={group.title} title={group.title}>
+                {group.places.map((place) => <NavEntry key={place.to} place={place} />)}
+            </NavGroup>
         ))}
-    </SidebarPanel>
+    </>
 );
 
 export default SettingsNav;

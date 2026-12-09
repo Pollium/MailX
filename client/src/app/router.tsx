@@ -5,7 +5,7 @@ import { discoverRoutes } from '@/app/routes';
 import { lazyElement } from '@/app/lazyElement';
 import type { DiscoveredRoute, RouteTier } from '@/shared/contracts/routing/route';
 import { useSession } from '@/shared/hooks/routing/useSession';
-import DashboardLayout from '@/shared/components/layout/DashboardLayout';
+import Shell from '@/shared/components/layout/Shell';
 import GuestGuard from '@/shared/components/routing/GuestGuard';
 import ProtectedGuard from '@/shared/components/routing/ProtectedGuard';
 import AdminGuard from '@/shared/components/routing/AdminGuard';
@@ -32,7 +32,7 @@ function HomeRedirect() {
     return <Navigate to={hasPanelAccess ? '/dashboard' : '/mail'} replace />;
 }
 
-// Rutas protegidas: van dentro de ProtectedGuard -> PasswordChangeGate -> DashboardLayout.
+// Rutas protegidas: van dentro de ProtectedGuard -> PasswordChangeGate -> Shell.
 const protectedChildren: RouteObject[] = [
     { index: true, element: <HomeRedirect /> },
     ...toRoutes(byTier('protected')),
@@ -54,7 +54,7 @@ children.push({
     children: [
         {
             element: <PasswordChangeGate />,
-            children: [{ element: <DashboardLayout />, children: protectedChildren }],
+            children: [{ element: <Shell />, children: protectedChildren }],
         },
     ],
 });
