@@ -24,7 +24,7 @@ const Tool = ({ icon: Icon, label = '', hint = '', tone = 'ghost', type = 'butto
         disabled={isDisabled}
         aria-label={label === '' ? hint : undefined}
         title={hint === '' ? undefined : hint}
-        className={`flex h-7 shrink-0 items-center gap-1.5 rounded-md text-label transition-colors disabled:pointer-events-none disabled:opacity-50 ${label === '' ? 'w-7 justify-center' : 'px-2'} ${TONES[tone]}`}
+        className={`flex h-7 shrink-0 items-center gap-1.5 rounded-md text-sm transition-colors disabled:pointer-events-none disabled:opacity-50 ${label === '' ? 'w-7 justify-center' : 'px-2'} ${TONES[tone]}`}
     >
         {Icon === undefined ? null : <Icon className='size-4' aria-hidden='true' />}
         {label === '' ? null : <span>{label}</span>}

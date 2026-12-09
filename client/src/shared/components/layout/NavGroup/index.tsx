@@ -11,7 +11,7 @@ const NavGroup = ({ title, children }: NavGroupProps) => {
 
     return (
         <div className='flex flex-col gap-px'>
-            <button type='button' aria-expanded={isOpen} onClick={() => setOpen(!isOpen)} className='flex h-7 items-center gap-1 rounded-md px-2 text-meta font-medium text-muted hover:bg-hover'>
+            <button type='button' aria-expanded={isOpen} onClick={() => setOpen(!isOpen)} className='flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-muted hover:bg-hover'>
                 {title}
                 <ChevronDown className={`size-3 transition-transform ${isOpen ? '' : '-rotate-90'}`} aria-hidden='true' />
             </button>

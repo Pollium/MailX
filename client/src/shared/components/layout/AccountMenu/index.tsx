@@ -41,7 +41,7 @@ const AccountMenu = () => {
         <DropdownRoot>
             <DropdownTrigger aria-label='Cuentas' className='flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-start transition-colors hover:bg-hover'>
                 <Face name={localPart(user.email)} />
-                <span className='truncate text-body font-medium'>{user.email}</span>
+                <span className='truncate text-sm font-medium'>{user.email}</span>
                 <ChevronDown className='size-3 shrink-0 text-muted' aria-hidden='true' />
             </DropdownTrigger>
             <DropdownPopover placement='bottom start' className={`${MENU_POPOVER} w-72`}>
@@ -55,8 +55,8 @@ const AccountMenu = () => {
                             <DropdownItem key={account.slot} id={`${SWITCH}${account.slot}`} textValue={account.email} className={MENU_ITEM}>
                                 <Face name={localPart(account.email)} size={18} />
                                 <span className='truncate'>{account.email}</span>
-                                {account.expired ? <span className='ms-auto shrink-0 text-meta text-warning'>Volver a entrar</span> : null}
-                                {!account.expired && account.slot !== activeSlot && unread[account.slot] ? <span className='ms-auto text-meta tabular-nums text-muted'>{unread[account.slot]}</span> : null}
+                                {account.expired ? <span className='ms-auto shrink-0 text-xs text-warning'>Volver a entrar</span> : null}
+                                {!account.expired && account.slot !== activeSlot && unread[account.slot] ? <span className='ms-auto text-xs tabular-nums text-muted'>{unread[account.slot]}</span> : null}
                                 {account.slot === activeSlot ? <Tick isOn /> : null}
                             </DropdownItem>
                         ))}
