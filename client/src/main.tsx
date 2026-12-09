@@ -1,19 +1,18 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-
+import { configureApi } from '@/app/api';
 import { App } from '@/app/App';
 import { initTheme } from '@/shared/utils/theme';
 import '@/index.css';
 
-const rootElement = document.getElementById('root');
-if (!rootElement) {
-    throw new Error('No se encontró el elemento #root');
-}
+const root = document.getElementById('root');
+if(root === null) throw new Error('Missing #root');
 
+configureApi();
 initTheme();
 
-createRoot(rootElement).render(
+createRoot(root).render(
     <StrictMode>
         <App />
-    </StrictMode>,
+    </StrictMode>
 );
