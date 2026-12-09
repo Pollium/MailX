@@ -3,7 +3,7 @@ import { FieldBinding } from '@pollium/readable-react/forms/useForm';
 
 interface TextInputProps extends FieldBinding<string>{
     label: string;
-    type?: 'text' | 'email' | 'password' | 'url';
+    type?: 'text' | 'email' | 'password' | 'url' | 'date';
     placeholder?: string;
     hint?: string;
     autoComplete?: string;

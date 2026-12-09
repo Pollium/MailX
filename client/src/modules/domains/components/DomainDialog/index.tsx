@@ -1,5 +1,6 @@
 import FormDialog from '@/shared/components/forms/FormDialog';
 import NumberInput from '@/shared/components/forms/NumberInput';
+import QuotaInput from '@/shared/components/forms/QuotaInput';
 import TextInput from '@/shared/components/forms/TextInput';
 import Toggle from '@/shared/components/forms/Toggle';
 import { domainCopy } from '@/modules/domains/i18n/errors';
@@ -53,7 +54,7 @@ const DomainDialog = ({ domain, onClose }: DomainDialogProps) => {
                 <NumberInput {...form.field('maxUsers')} label='Usuarios' hint='-1 sin límite' minValue={UNLIMITED} />
                 <NumberInput {...form.field('maxAliases')} label='Alias' hint='-1 sin límite' minValue={UNLIMITED} />
             </div>
-            <NumberInput {...form.field('maxQuotaBytes')} label='Cuota máxima por buzón (bytes)' hint='0 sin límite' minValue={0} />
+            <QuotaInput {...form.field('maxQuotaBytes')} label='Cuota máxima por buzón' />
             <Toggle {...form.field('signupEnabled')} label='Registro abierto' hint='Cualquiera puede crear una cuenta en este dominio.' />
         </FormDialog>
     );

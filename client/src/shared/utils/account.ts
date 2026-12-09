@@ -7,3 +7,5 @@ export const ROLE_LABEL: Record<Role, string> = {
 };
 
 export const localPart = (email: string): string => email.split('@')[0] ?? email;
+
+export const domainOf = (email: string): string => email.split('@')[1] ?? '';

@@ -16,10 +16,12 @@ interface FormDialogProps{
 
 const FormDialog = ({ isOpen, title, submitLabel, submitting, submitError, onSubmit, onClose, width, children }: FormDialogProps) => (
     <Dialog isOpen={isOpen} title={title} onClose={() => !submitting && onClose()} width={width}>
-        <form noValidate onSubmit={onSubmit} className='flex min-h-0 flex-col'>
-            <fieldset disabled={submitting} className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
-                {children}
-            </fieldset>
+        <form noValidate onSubmit={onSubmit} className='flex min-h-0 flex-1 flex-col'>
+            <div className='min-h-0 flex-1 overflow-y-auto'>
+                <fieldset disabled={submitting} className='flex flex-col gap-4 p-4'>
+                    {children}
+                </fieldset>
+            </div>
             <div className='flex shrink-0 items-center gap-2 border-t border-line px-4 py-3'>
                 {submitError === null ? null : <p role='alert' className='min-w-0 truncate text-xs text-danger'>{submitError}</p>}
                 <span className='ms-auto flex items-center gap-1'>
