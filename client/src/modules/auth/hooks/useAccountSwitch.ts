@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { notify } from '@/shared/services/toast';
+import { isModalOpen, isTyping } from '@/shared/utils/dom';
 import { nextLiveSlot, useAuthStore } from '@/modules/auth/store/auth';
 import { useAccountDialog } from '@/modules/auth/store/accountDialog';
 
@@ -34,10 +35,6 @@ export function useAccountSwitch() {
     );
 }
 
-const isEditable = (el: EventTarget | null) =>
-    el instanceof HTMLElement &&
-    (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
-
 // Alt + ↑ / ↓: cuenta anterior / siguiente, saltando las caducadas.
 export function useAccountHotkeys() {
     const switchTo = useAccountSwitch();
@@ -46,7 +43,7 @@ export function useAccountHotkeys() {
         const onKey = (e: KeyboardEvent) => {
             if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
             if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-            if (isEditable(e.target) || document.querySelector('[aria-modal="true"]')) return;
+            if (isTyping(e.target) || isModalOpen()) return;
             const { accounts, activeSlot } = useAuthStore.getState();
             const next = nextLiveSlot(accounts, activeSlot, e.key === 'ArrowDown' ? 1 : -1);
             if (next == null || next === activeSlot) return;

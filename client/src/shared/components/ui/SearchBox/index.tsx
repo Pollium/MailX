@@ -1,4 +1,5 @@
 import Keys from '@/shared/components/ui/Keys';
+import { isModalOpen, isTyping } from '@/shared/utils/dom';
 import { Search } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -8,15 +9,12 @@ interface SearchBoxProps{
     placeholder?: string;
 }
 
-const isTyping = (target: EventTarget | null): boolean =>
-    target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-
 const SearchBox = ({ value, onChange, placeholder = 'Buscar' }: SearchBoxProps) => {
     const input = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
-            if(event.key !== '/' || isTyping(event.target) || document.querySelector('[aria-modal="true"]') !== null) return;
+            if(event.key !== '/' || isTyping(event.target) || isModalOpen()) return;
             event.preventDefault();
             input.current?.focus();
         };
