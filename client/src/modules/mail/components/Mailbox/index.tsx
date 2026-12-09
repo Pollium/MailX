@@ -12,10 +12,17 @@ const Mailbox = () => {
     useHotkeys({ c: () => compose() });
 
     return (
-        <>
-            {view.open === null ? <ThreadList key={view.folder} /> : <Reader key={view.open} uid={view.open} />}
+        <div className='flex min-h-0 flex-1'>
+            <section aria-label='Conversaciones' className={view.open === null ? 'flex min-w-0 flex-1 flex-col' : 'hidden min-w-0 flex-col border-e border-line lg:flex lg:w-[22rem] lg:shrink-0 xl:w-[27rem]'}>
+                <ThreadList key={view.folder} />
+            </section>
+            {view.open === null ? null : (
+                <section aria-label='Conversación abierta' className='flex min-w-0 flex-1 flex-col motion-safe:animate-panel-in'>
+                    <Reader key={view.open} uid={view.open} />
+                </section>
+            )}
             <Composer />
-        </>
+        </div>
     );
 };
 

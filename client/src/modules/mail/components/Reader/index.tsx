@@ -15,13 +15,12 @@ import { mailCopy } from '@/modules/mail/i18n/errors';
 import { markOpened } from '@/modules/mail/services/threads';
 import { useComposer } from '@/modules/mail/store/composer';
 import { parseMailto } from '@/modules/mail/utils/composer';
-import { labelOf } from '@/modules/mail/utils/folders';
 import { tagsOf } from '@/modules/mail/utils/tags';
 import { taggedWith } from '@/modules/mail/utils/threads';
 import { useHotkeys } from '@/shared/hooks/useHotkeys';
 import { useQueries } from '@pollium/readable-react/query/useQueries';
 import { useQuery } from '@pollium/readable-react/query/useQuery';
-import { ArrowLeft, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 interface ReaderProps{
@@ -32,7 +31,6 @@ const Reader = ({ uid }: ReaderProps) => {
     const { view, go } = useMailbox();
     const threads = useThreads(view);
     const tags = useQuery(mailRoutes.tags).data ?? [];
-    const folders = useQuery(mailRoutes.folders).data ?? [];
     const compose = useComposer((state) => state.open);
     const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
     const article = useRef<HTMLElement>(null);
@@ -88,10 +86,8 @@ const Reader = ({ uid }: ReaderProps) => {
                 </>
             )}
         >
-            <Tool icon={ArrowLeft} hint='Volver · Esc' onPress={leave} />
-            <span className='hidden shrink-0 text-sm text-muted sm:inline'>{labelOf(folders.find((folder) => folder.path === view.folder))}</span>
-            <ChevronRight className='hidden size-3.5 shrink-0 text-faint sm:block' aria-hidden='true' />
-            <span className='hidden truncate text-sm font-medium sm:inline'>{title}</span>
+            <span className='lg:hidden'><Tool icon={ArrowLeft} hint='Volver · Esc' onPress={leave} /></span>
+            <span className='hidden lg:inline-flex'><Tool icon={X} hint='Cerrar · Esc' onPress={leave} /></span>
         </Bar>
     );
 
