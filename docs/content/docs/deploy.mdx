@@ -1,0 +1,111 @@
+---
+title: Deploy
+description: From an official Mailu to this admin.
+---
+
+Assumes Mailu 2024.06 in `/mailu`. Starting from scratch? Generate it at
+[setup.mailu.io](https://setup.mailu.io) with the admin enabled.
+
+<Steps>
+<Step>
+
+### Back up
+
+```sh
+cd /mailu
+docker compose stop admin
+cp -a data data.bak-$(date +%F)
+```
+
+</Step>
+<Step>
+
+### Build the image
+
+<Tabs items={['On the server', 'Elsewhere']}>
+<Tab value='On the server'>
+
+```sh
+git clone https://github.com/rodyherrera/Mailu mailu-admin
+cd mailu-admin
+docker build --build-arg VERSION=$(git rev-parse --short HEAD) -t mailu-spa/admin:fork .
+```
+
+</Tab>
+<Tab value='Elsewhere'>
+
+```sh
+git clone https://github.com/rodyherrera/Mailu mailu-admin
+cd mailu-admin
+docker buildx build --platform linux/amd64 --build-arg VERSION=$(git rev-parse --short HEAD) -t mailu-spa/admin:fork --load .
+docker save mailu-spa/admin:fork | gzip | ssh user@server 'gunzip | docker load'
+```
+
+</Tab>
+</Tabs>
+
+</Step>
+<Step>
+
+### Set `mailu.env`
+
+```dotenv
+ADMIN=true
+WEB_ADMIN=/admin
+API=true
+WEB_API=/api
+```
+
+Keep `/admin`: the app is built for it. `API=true` is required, or `front` won't forward
+`/api`.
+
+</Step>
+<Step>
+
+### Use the image
+
+In `docker-compose.yml`, change only the `admin` image:
+
+```yaml
+  admin:
+    image: mailu-spa/admin:fork
+    pull_policy: never
+```
+
+</Step>
+<Step>
+
+### Start
+
+```sh
+docker compose up -d --force-recreate admin front
+```
+
+`front` must be recreated to pick up `API=true`.
+
+</Step>
+<Step>
+
+### Create the first admin
+
+New installs only:
+
+```sh
+docker compose exec admin flask mailu admin admin example.com 'password'
+```
+
+</Step>
+<Step>
+
+### Check
+
+```sh
+docker compose ps admin
+curl -s https://mail.example.com/api/health
+```
+
+`admin` should be `healthy` and the health check should return `{"data": {"status": "ok"}}`.
+Then sign in at `https://mail.example.com/admin`.
+
+</Step>
+</Steps>

@@ -1,0 +1,13 @@
+---
+title: Troubleshooting
+description: Common problems and their fix.
+---
+
+| Symptom | Fix |
+|---|---|
+| `admin` won't start: *isn't doing DNSSEC validation* | Point the service's `dns:` at Mailu's `resolver`. |
+| `/admin` loads, sign-in returns 404 | Set `API=true` and recreate `front`. |
+| Sign-in loops back to the login page | Use `https://`: the session cookie is `Secure`. |
+| Admin works, mail doesn't load | `admin` must reach `front` on ports 10143 and 10025, on the same Compose network. |
+| `docker build` fails on line 1 | It needs BuildKit: Docker 23+ or `DOCKER_BUILDKIT=1`. |
+| `docker compose pull` fails on `mailu-spa/admin:fork` | Add `pull_policy: never` to `admin`. |
