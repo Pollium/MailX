@@ -45,7 +45,7 @@ const AppearanceForm = () => {
             <Line title='Tema' detail='Claro u oscuro.'>
                 <SegmentedControl label='Tema' options={THEMES} value={theme} onChange={changeTheme} />
             </Line>
-            <Line title='Densidad del correo' detail='Cuánto espacio ocupa cada conversación.'>
+            <Line title='Densidad' detail='Altura de las filas en el correo y en el panel.'>
                 <SegmentedControl label='Densidad' options={DENSITIES} value={density} onChange={setDensity} />
             </Line>
             <Line title='Tamaño del texto' detail='Escala toda la interfaz.'>
