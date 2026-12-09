@@ -33,23 +33,6 @@
     --color-hover: var(--hover);
     --color-pressed: var(--pressed);
     --color-faint: var(--faint);
-    --color-canvas: var(--side);
-
-    --color-card: var(--panel);
-    --color-card-foreground: var(--foreground);
-    --color-popover: var(--raised);
-    --color-popover-foreground: var(--foreground);
-    --color-primary: var(--foreground);
-    --color-primary-foreground: var(--panel);
-    --color-secondary: var(--band);
-    --color-secondary-foreground: var(--foreground);
-    --color-muted-surface: var(--band);
-    --color-muted-foreground: var(--muted);
-    --color-accent-surface: var(--pressed);
-    --color-destructive: var(--danger);
-    --color-destructive-foreground: var(--danger-foreground);
-    --color-input: var(--line);
-    --color-ring: var(--foreground);
 }
 
 :root,
@@ -64,6 +47,15 @@
     --field-border-width: 1px;
     --field-border: var(--line);
     --border: var(--line);
+    --row-height: 2.5rem;
+}
+
+html[data-density='compact'] {
+    --row-height: 2rem;
+}
+
+html[data-density='comfortable'] {
+    --row-height: 3rem;
 }
 
 :root,
@@ -132,60 +124,5 @@ body {
     }
     html[data-font-size='lg'] {
         font-size: 18px;
-    }
-}
-
-@layer components {
-    html[data-density='compact'] .mail-row {
-        @apply py-1.5;
-    }
-    html[data-density='regular'] .mail-row {
-        @apply py-2.5;
-    }
-    html[data-density='comfortable'] .mail-row {
-        @apply py-4;
-    }
-
-    .slider-input::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        height: 1rem;
-        width: 1rem;
-        border-radius: 9999px;
-        background: var(--background);
-        border: 2px solid var(--foreground);
-        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.1);
-        cursor: pointer;
-        transition: transform 0.1s ease;
-    }
-    .slider-input::-webkit-slider-thumb:active {
-        transform: scale(1.1);
-    }
-    .slider-input::-moz-range-thumb {
-        height: 1rem;
-        width: 1rem;
-        border-radius: 9999px;
-        background: var(--background);
-        border: 2px solid var(--foreground);
-        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.1);
-        cursor: pointer;
-    }
-}
-
-@layer utilities {
-    .scrollbar-thin {
-        scrollbar-width: thin;
-        scrollbar-color: var(--border) transparent;
-    }
-    .scrollbar-thin::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-    }
-    .scrollbar-thin::-webkit-scrollbar-thumb {
-        background-color: var(--border);
-        border-radius: 9999px;
-    }
-    .scrollbar-thin::-webkit-scrollbar-track {
-        background: transparent;
     }
 }

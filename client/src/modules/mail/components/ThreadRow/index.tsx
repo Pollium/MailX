@@ -29,7 +29,7 @@ const ThreadRow = ({ thread, tags, isOutgoing, onOpen, tools }: ThreadRowProps) 
     const marks = tagsOf(keywordsOf(thread), tags);
 
     return (
-        <div className='group relative flex items-center gap-3 border-b border-line/60 px-3 py-2 transition-colors hover:bg-hover has-[:focus-visible]:bg-hover sm:h-10 sm:px-4 sm:py-0'>
+        <div className='group relative flex items-center gap-3 border-b border-line/60 px-3 py-2 transition-colors hover:bg-hover has-[:focus-visible]:bg-hover sm:h-(--row-height) sm:px-4 sm:py-0'>
             <button type='button' data-thread-row={thread.root.uid} onClick={onOpen} aria-label={`${who}: ${thread.subject}`} className='absolute inset-0 outline-none' />
             <span aria-hidden='true' className={`size-1.5 shrink-0 rounded-full ${isUnread ? 'bg-indigo-500' : ''}`} />
             <Face name={nameOf(people[0])} />
