@@ -1,34 +1,8 @@
-import path from 'node:path';
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { readableConfig } from '@pollium/readable-react/app/vite';
 
-export default defineConfig({
+export default readableConfig({
     base: '/admin/',
-    plugins: [
-        react({
-            babel: {
-                plugins: [['babel-plugin-react-compiler', {}]],
-            },
-        }),
-        tailwindcss(),
-    ],
-    resolve: {
-        alias: {
-            '@': path.resolve(__dirname, './src'),
-        },
-    },
-    server: {
-        port: 5173,
-        proxy: {
-            '/api': {
-                target: process.env.ADMIN_URL ?? 'http://localhost:8080',
-                changeOrigin: true,
-            },
-        },
-    },
-    build: {
-        outDir: 'dist',
-        sourcemap: false,
-    },
-});
+    plugins: [react({ babel: { plugins: ['babel-plugin-react-compiler'] } }), tailwindcss()]
+}, { api: process.env.ADMIN_URL ?? 'http://localhost:8080', apiPrefix: '/api' });
