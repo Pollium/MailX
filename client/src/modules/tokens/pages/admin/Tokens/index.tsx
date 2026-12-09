@@ -1,87 +1,76 @@
-import { Button } from '@heroui/react';
+import TokenDialog from '@/modules/tokens/components/TokenDialog';
+import TokenRow from '@/modules/tokens/components/TokenRow';
+import Page from '@/shared/components/layout/Page';
+import ConfirmDialog from '@/shared/components/overlay/ConfirmDialog';
+import Band from '@/shared/components/ui/Band';
+import Bar from '@/shared/components/ui/Bar';
+import Crumb from '@/shared/components/ui/Crumb';
+import ListState from '@/shared/components/ui/ListState';
+import SearchBox from '@/shared/components/ui/SearchBox';
+import Tool from '@/shared/components/ui/Tool';
+import { tokenCopy } from '@/modules/tokens/i18n/errors';
+import { Token, tokenRoutes } from '@/modules/tokens/contracts/token';
+import { notify } from '@/shared/services/toast';
+import { groupBy } from '@/shared/utils/group';
+import { useMutation } from '@pollium/readable-react/query/useMutation';
+import { useQuery } from '@pollium/readable-react/query/useQuery';
 import { KeyRound, Plus } from 'lucide-react';
-import { PageHeader, PageHeaderAction } from '@/shared/components/crud/PageHeader';
-import { ResourceListState } from '@/shared/components/crud/ResourceListState';
-import RowActions from '@/shared/components/crud/RowActions';
-import PageBody from '@/shared/components/layout/PageBody';
-import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
-import { useCrudListState } from '@/shared/hooks/crud/useCrudListState';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { useTokens } from '@/modules/tokens/hooks/useTokens';
-import { getTokenColumns } from '@/modules/tokens/components/columns';
-import { TokenFormDialog } from '@/modules/tokens/components/TokenFormDialog';
-import type { Token } from '@/modules/tokens/contracts/token';
+import { useState } from 'react';
+
+type Editing = { token: Token | null } | null;
 
 const Tokens = () => {
-    const { list, create, update, remove } = useTokens();
+    const list = useQuery(tokenRoutes.list);
+    const remove = useMutation(tokenRoutes.remove);
+    const [text, setText] = useState('');
+    const [editing, setEditing] = useState<Editing>(null);
+    const [doomed, setDoomed] = useState<Token | null>(null);
 
-    const state = useCrudListState<Token>({
-        remove: (id) => remove.send(id),
-        removing: remove.loading,
-        getId: (t) => t.id,
-        deletedMessage: () => 'Token borrado.',
-        deleteErrorFallback: 'No se pudo borrar el token.',
-    });
-
-    const columns = getTokenColumns();
+    const confirmRemove = async (token: Token) => {
+        try{
+            await remove.run({ path: { id: token.id } });
+            notify.success('Token revocado.');
+            setDoomed(null);
+        }catch(error: unknown){
+            notify.failure(error, tokenCopy);
+        }
+    };
 
     return (
-        <PageBody width='wide'>
-            <div className='space-y-6'>
-                <PageHeader
-                    title='Tokens'
-                    description='Gestiona las contraseñas de aplicación de los usuarios.'
-                    action={<PageHeaderAction icon={Plus} label='Nuevo token' onClick={state.openCreate} />}
-                />
+        <Page
+            bar={(
+                <Bar actions={(
+                    <>
+                        <SearchBox value={text} onChange={setText} placeholder='Buscar tokens' />
+                        <Tool icon={Plus} label='Nuevo token' tone='outline' onPress={() => setEditing({ token: null })} />
+                    </>
+                )}>
+                    <Crumb icon={KeyRound} label='Tokens' count={list.data?.length} />
+                </Bar>
+            )}
+        >
+            <ListState query={list} empty='Aún no hay tokens.' text={text} fieldsOf={(token) => [token.email, token.comment, ...token.authorizedIps]} copy={tokenCopy}>
+                {(tokens) => groupBy(tokens, (token) => token.email).map(([email, owned]) => (
+                    <div key={email}>
+                        <Band count={owned.length}>{email}</Band>
+                        {owned.map((token) => <TokenRow key={token.id} token={token} onOpen={() => setEditing({ token })} onRemove={() => setDoomed(token)} />)}
+                    </div>
+                ))}
+            </ListState>
 
-                <ResourceListState
-                    label='Tokens'
-                    loading={list.loading}
-                    error={list.error}
-                    data={list.data}
-                    columns={columns}
-                    getRowId={(t) => t.id}
-                    renderActions={(t) => <RowActions onEdit={() => state.openEdit(t)} onDelete={() => state.setToDelete(t)} isBusy={state.busyId === t.id} />}
-                    searchPlaceholder='Buscar tokens…'
-                    errorFallback='No se pudieron cargar los tokens.'
-                    emptyState={
-                        <EmptyState
-                            icon={KeyRound}
-                            title='No hay tokens todavía'
-                            description='Crea una contraseña de aplicación para que un cliente se autentique.'
-                            action={
-                                <Button onPress={state.openCreate}>
-                                    <Plus className='size-4' />
-                                    Nuevo token
-                                </Button>
-                            }
-                        />
-                    }
-                />
+            {editing === null ? null : <TokenDialog token={editing.token} onClose={() => setEditing(null)} />}
 
-                <TokenFormDialog
-                    open={state.formOpen}
-                    onOpenChange={state.setFormOpen}
-                    token={state.editing}
-                    onCreate={(input) => create.send(input)}
-                    onUpdate={(id, input) => update.send(id, input)}
-                />
-
-                <ConfirmDeleteDialog
-                    item={state.toDelete}
-                    onOpenChange={(open) => !open && state.setToDelete(null)}
-                    onConfirm={state.confirmDelete}
-                    pending={state.deletePending}
-                    title='¿Borrar token?'
-                    describe={(token) => (
-                        <>
-                            Se eliminará el token de <strong>{token.email}</strong> de forma permanente.
-                            Esta acción no se puede deshacer.
-                        </>
-                    )}
-                />
-            </div>
-        </PageBody>
+            <ConfirmDialog
+                isOpen={doomed !== null}
+                title='Revocar token'
+                confirmLabel='Revocar'
+                isBusy={remove.loading}
+                onConfirm={() => doomed !== null && void confirmRemove(doomed)}
+                onClose={() => setDoomed(null)}
+            >
+                Lo que use este token de {doomed?.email} dejará de poder entrar.
+            </ConfirmDialog>
+        </Page>
     );
 };
 

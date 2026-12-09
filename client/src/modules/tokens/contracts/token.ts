@@ -1,28 +1,36 @@
-import { object, string, array, nullable, optional, pipe, email } from 'valibot';
-import type { InferOutput } from 'valibot';
+import { defineErrors } from '@pollium/readable-contracts/errors';
+import { del, get, patch, post } from '@pollium/readable-contracts/routing';
+import { tags } from 'typia';
 
-export const TokenSchema = object({
-    id: string(),
-    email: string(),
-    comment: nullable(string()),
-    authorizedIps: array(string()),
-    createdAt: nullable(string()),
-    updatedAt: nullable(string()),
+export interface Token{
+    id: number;
+    email: string;
+    comment: string | null;
+    authorizedIps: string[];
+    createdAt: string | null;
+    updatedAt: string | null;
+}
+
+export interface CreatedToken extends Token{
+    token: string;
+}
+
+export interface TokenInput{
+    email: string & tags.Format<'email'>;
+    comment: string;
+    authorizedIps: string[];
+}
+
+export const tokenRoutes = {
+    list: get<Token[]>('/tokens'),
+    create: post<TokenInput, CreatedToken>('/tokens'),
+    update: patch<TokenInput, undefined>('/tokens/:id'),
+    remove: del('/tokens/:id')
+};
+
+export const TokenErrors = defineErrors({
+    domain: 'Token',
+    causes: {
+        NotFound: 404
+    }
 });
-export type Token = InferOutput<typeof TokenSchema>;
-
-export const CreateTokenSchema = object({
-    email: pipe(string(), email('Email del usuario requerido')),
-    comment: optional(string()),
-    authorizedIps: optional(array(string()), []),
-});
-export type CreateTokenInput = InferOutput<typeof CreateTokenSchema>;
-
-export const CreatedTokenSchema = object({ ...TokenSchema.entries, token: string() });
-export type CreatedToken = InferOutput<typeof CreatedTokenSchema>;
-
-export const UpdateTokenSchema = object({
-    comment: optional(string()),
-    authorizedIps: optional(array(string())),
-});
-export type UpdateTokenInput = InferOutput<typeof UpdateTokenSchema>;
