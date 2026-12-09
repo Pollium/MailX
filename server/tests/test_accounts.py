@@ -93,12 +93,12 @@ def test_relogin_reuses_the_slot_of_that_account(client, users):
     assert _login(client, 'ANA@example.com').get_json()['data']['slot'] == 0
     assert len(_accounts(client)) == 2
 
-def test_max_accounts(client, users):
-    for name in ('ana', 'bea', 'cris', 'dani', 'eva'):
-        assert _login(client, f'{name}@example.com').status_code == 200
-    r = _login(client, 'fran@example.com')
-    assert r.status_code == 409
-    assert r.get_json()['error'] == 'Account::TooMany'
+def test_no_limit_on_open_accounts(client, users):
+    names = ('ana', 'bea', 'cris', 'dani', 'eva', 'fran')
+    for slot, name in enumerate(names):
+        assert _login(client, f'{name}@example.com').get_json()['data']['slot'] == slot
+    assert len(_accounts(client)) == len(names)
+    assert _me(client, 5).get_json()['data']['email'] == 'fran@example.com'
 
 def test_expired_session_only_affects_its_account(app, client, users):
     from mailu.core.sessions import MailuSessionExtension

@@ -51,8 +51,6 @@ def login():
         slot = ctx.bundle.slot_for(email)
         if slot is None:
             slot = ctx.bundle.free_slot()
-        if slot is None:
-            raise AppError(409, 'Account::TooMany')
 
     client_ip = _client_ip()
     device_cookie, device_user = utils.limiter.parse_device_cookie(
@@ -148,7 +146,7 @@ def accounts_list():
             'expired': user is None,
             'user': session_user_dict(user) if user else None,
         })
-    return flask.jsonify({'accounts': out, 'max': bundle.MAX_ACCOUNTS})
+    return flask.jsonify({'accounts': out})
 
 @api.route('/auth/accounts/unread', methods=['GET'])
 def accounts_unread():
