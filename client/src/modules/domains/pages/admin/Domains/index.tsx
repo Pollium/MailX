@@ -1,97 +1,82 @@
-import { useMemo } from 'react';
-import { Button } from '@heroui/react';
+import DomainDialog from '@/modules/domains/components/DomainDialog';
+import DomainRow from '@/modules/domains/components/DomainRow';
+import ConfirmDialog from '@/shared/components/overlay/ConfirmDialog';
+import Page from '@/shared/components/layout/Page';
+import Bar from '@/shared/components/ui/Bar';
+import Crumb from '@/shared/components/ui/Crumb';
+import ListState from '@/shared/components/ui/ListState';
+import SearchBox from '@/shared/components/ui/SearchBox';
+import Tool from '@/shared/components/ui/Tool';
+import { domainCopy } from '@/modules/domains/i18n/errors';
+import { Domain, domainRoutes } from '@/modules/domains/contracts/domain';
+import { notify } from '@/shared/services/toast';
+import { useMutation } from '@pollium/readable-react/query/useMutation';
+import { useQuery } from '@pollium/readable-react/query/useQuery';
 import { Globe, Plus } from 'lucide-react';
-import { PageHeader, PageHeaderAction } from '@/shared/components/crud/PageHeader';
-import { ResourceListState } from '@/shared/components/crud/ResourceListState';
-import RowActions from '@/shared/components/crud/RowActions';
-import PageBody from '@/shared/components/layout/PageBody';
-import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
-import { useCrudListState } from '@/shared/hooks/crud/useCrudListState';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { useDomains, useDomainsDnsSummary } from '@/modules/domains/hooks/useDomains';
-import { getDomainColumns } from '@/modules/domains/components/columns';
-import { DomainFormDialog } from '@/modules/domains/components/DomainFormDialog';
-import type { Domain, DnsCheckStatus } from '@/modules/domains/contracts/domain';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+type Editing = { domain: Domain | null } | null;
 
 const Domains = () => {
-    const { list, create, update, remove } = useDomains();
-    const dnsSummary = useDomainsDnsSummary();
+    const navigate = useNavigate();
+    const list = useQuery(domainRoutes.list);
+    const summary = useQuery(domainRoutes.dnsSummary);
+    const remove = useMutation(domainRoutes.remove, { invalidates: [domainRoutes.dnsSummary] });
+    const [text, setText] = useState('');
+    const [editing, setEditing] = useState<Editing>(null);
+    const [doomed, setDoomed] = useState<Domain | null>(null);
+    const statusOf = new Map(summary.data?.map((item) => [item.name, item.status]));
 
-    const dnsStatus = useMemo(
-        () =>
-            new Map<string, DnsCheckStatus>(
-                (dnsSummary.data ?? []).map((d) => [d.name, d.status]),
-            ),
-        [dnsSummary.data],
-    );
-
-    const state = useCrudListState<Domain>({
-        remove: (id) => remove.send(id),
-        removing: remove.loading,
-        getId: (d) => d.name,
-        deletedMessage: (d) => `Dominio ${d.name} borrado.`,
-        deleteErrorFallback: 'No se pudo borrar el dominio.',
-    });
-
-    const columns = getDomainColumns({ dnsStatus });
+    const confirmRemove = async (domain: Domain) => {
+        try{
+            await remove.run({ path: { name: domain.name } });
+            notify.success(`Borraste ${domain.name}.`);
+            setDoomed(null);
+        }catch(error: unknown){
+            notify.failure(error, domainCopy);
+        }
+    };
 
     return (
-        <PageBody width='wide'>
-            <div className='space-y-6'>
-                <PageHeader
-                    title='Dominios'
-                    description='Gestiona los dominios de correo de Mailu.'
-                    action={<PageHeaderAction icon={Plus} label='Nuevo dominio' onClick={state.openCreate} />}
-                />
+        <Page
+            bar={(
+                <Bar actions={(
+                    <>
+                        <SearchBox value={text} onChange={setText} placeholder='Buscar dominios' />
+                        <Tool icon={Plus} label='Nuevo dominio' tone='outline' onPress={() => setEditing({ domain: null })} />
+                    </>
+                )}>
+                    <Crumb icon={Globe} label='Dominios' count={list.data?.length} />
+                </Bar>
+            )}
+        >
+            <ListState query={list} empty='Aún no hay dominios.' text={text} fieldsOf={(domain) => [domain.name, domain.comment]} copy={domainCopy}>
+                {(domains) => domains.map((domain) => (
+                    <DomainRow
+                        key={domain.name}
+                        domain={domain}
+                        status={statusOf.get(domain.name)}
+                        onOpen={() => void navigate(`/domains/${encodeURIComponent(domain.name)}`)}
+                        onEdit={() => setEditing({ domain })}
+                        onRemove={() => setDoomed(domain)}
+                    />
+                ))}
+            </ListState>
 
-                <ResourceListState
-                    label='Dominios'
-                    loading={list.loading}
-                    error={list.error}
-                    data={list.data}
-                    columns={columns}
-                    getRowId={(d) => d.name}
-                    renderActions={(d) => <RowActions onEdit={() => state.openEdit(d)} onDelete={() => state.setToDelete(d)} isBusy={state.busyId === d.name} />}
-                    searchPlaceholder='Buscar dominios…'
-                    errorFallback='No se pudieron cargar los dominios.'
-                    emptyState={
-                        <EmptyState
-                            icon={Globe}
-                            title='No hay dominios todavía'
-                            description='Crea tu primer dominio para empezar a gestionar el correo.'
-                            action={
-                                <Button onPress={state.openCreate}>
-                                    <Plus className='size-4' />
-                                    Nuevo dominio
-                                </Button>
-                            }
-                        />
-                    }
-                />
+            {editing === null ? null : <DomainDialog domain={editing.domain} onClose={() => setEditing(null)} />}
 
-                <DomainFormDialog
-                    open={state.formOpen}
-                    onOpenChange={state.setFormOpen}
-                    domain={state.editing}
-                    onCreate={(input) => create.send(input)}
-                    onUpdate={(id, input) => update.send(id, input)}
-                />
-
-                <ConfirmDeleteDialog
-                    item={state.toDelete}
-                    onOpenChange={(open) => !open && state.setToDelete(null)}
-                    onConfirm={state.confirmDelete}
-                    pending={state.deletePending}
-                    title='¿Borrar dominio?'
-                    describe={(d) => (
-                        <>
-                            Se eliminará el dominio <strong>{d.name}</strong> de forma permanente.
-                            Esta acción no se puede deshacer.
-                        </>
-                    )}
-                />
-            </div>
-        </PageBody>
+            <ConfirmDialog
+                isOpen={doomed !== null}
+                title='Borrar dominio'
+                confirmLabel='Borrar'
+                isBusy={remove.loading}
+                onConfirm={() => doomed !== null && void confirmRemove(doomed)}
+                onClose={() => setDoomed(null)}
+            >
+                Se borrará {doomed?.name} con todos sus usuarios y alias. No se puede deshacer.
+            </ConfirmDialog>
+        </Page>
     );
 };
 

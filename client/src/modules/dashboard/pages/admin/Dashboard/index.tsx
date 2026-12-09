@@ -20,7 +20,8 @@ import { formatBytes } from '@/shared/utils/format';
 import { UsageBar } from '@/shared/components/ui/UsageBar';
 import { useSession } from '@/shared/hooks/routing/useSession';
 import { ROLE_LABEL } from '@/shared/utils/account';
-import { useDomains } from '@/modules/domains/hooks/useDomains';
+import { domainRoutes } from '@/modules/domains/contracts/domain';
+import { useQuery } from '@pollium/readable-react/query/useQuery';
 import { useUsers } from '@/modules/users/hooks/useUsers';
 import { useAliases } from '@/modules/aliases/hooks/useAliases';
 import { useMySettings } from '@/modules/settings/hooks/useSettings';
@@ -35,7 +36,7 @@ function domainOf(email: string): string {
 
 const Dashboard = () => {
     const { user } = useSession();
-    const domains = useDomains();
+    const domains = { list: useQuery(domainRoutes.list) };
     const users = useUsers();
     const aliases = useAliases();
     const me = useMySettings();

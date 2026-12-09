@@ -4,7 +4,7 @@ import { useForm } from '@/shared/hooks/forms/useForm';
 import { Form } from '@/shared/components/forms/Form';
 import { Field } from '@/shared/components/forms/Field';
 import { Modal } from '@/shared/components/overlay/Modal';
-import { CopyButton } from '@/shared/components/ui/CopyButton';
+import CopyButton from '@/shared/components/ui/CopyButton';
 import { parseCommaList } from '@/shared/utils/csv';
 import { notify } from '@/shared/services/toast';
 import { CreateTokenSchema } from '@/modules/tokens/contracts/token';
