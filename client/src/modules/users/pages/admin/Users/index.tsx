@@ -18,16 +18,15 @@ import { useMutation } from '@pollium/readable-react/query/useMutation';
 import { useQuery } from '@pollium/readable-react/query/useQuery';
 import { Plus, Users as UsersIcon } from 'lucide-react';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-
-type Editing = { user: User | null } | null;
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const Users = () => {
     const list = useQuery(userRoutes.list);
     const remove = useMutation(userRoutes.remove);
     const [params, setParams] = useSearchParams();
     const [text, setText] = useState('');
-    const [editing, setEditing] = useState<Editing>(null);
+    const navigate = useNavigate();
+    const [editing, setEditing] = useState<User | null>(null);
     const [doomed, setDoomed] = useState<User | null>(null);
     const peekEmail = params.get('peek');
     const peeked = list.data?.find((user) => user.email === peekEmail);
@@ -50,7 +49,7 @@ const Users = () => {
                     <Bar actions={(
                         <>
                             <SearchBox value={text} onChange={setText} placeholder='Buscar usuarios' />
-                            <Tool icon={Plus} label='Nuevo usuario' tone='outline' onPress={() => setEditing({ user: null })} />
+                            <Tool icon={Plus} label='Nuevo usuario' tone='outline' onPress={() => void navigate('/users/new')} />
                         </>
                     )}>
                         <Crumb icon={UsersIcon} label='Usuarios' count={list.data?.length} />
@@ -67,7 +66,7 @@ const Users = () => {
                                     user={user}
                                     isOpen={user.email === peekEmail}
                                     onOpen={() => setParams({ peek: user.email })}
-                                    onEdit={() => setEditing({ user })}
+                                    onEdit={() => setEditing(user)}
                                     onRemove={() => setDoomed(user)}
                                 />
                             ))}
@@ -76,9 +75,9 @@ const Users = () => {
                 </ListState>
             </Page>
 
-            {peeked === undefined ? null : <UserPeek user={peeked} onEdit={() => setEditing({ user: peeked })} onClose={() => setParams({})} />}
+            {peeked === undefined ? null : <UserPeek user={peeked} onEdit={() => setEditing(peeked)} onClose={() => setParams({})} />}
 
-            {editing === null ? null : <UserDialog user={editing.user} onClose={() => setEditing(null)} />}
+            {editing === null ? null : <UserDialog user={editing} onClose={() => setEditing(null)} />}
 
             <ConfirmDialog
                 isOpen={doomed !== null}

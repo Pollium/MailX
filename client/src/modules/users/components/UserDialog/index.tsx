@@ -7,54 +7,25 @@ import QuotaInput from '@/shared/components/forms/QuotaInput';
 import TextInput from '@/shared/components/forms/TextInput';
 import Toggle from '@/shared/components/forms/Toggle';
 import { userCopy } from '@/modules/users/i18n/errors';
-import { User, UserInput, userRoutes } from '@/modules/users/contracts/user';
+import { User, userRoutes } from '@/modules/users/contracts/user';
+import { inputOf } from '@/modules/users/utils/userInput';
 import { useSession } from '@/shared/hooks/routing/useSession';
 import { notify } from '@/shared/services/toast';
 import { useForm } from '@pollium/readable-react/forms/useForm';
 
 interface UserDialogProps{
-    user: User | null;
+    user: User;
     onClose: () => void;
 }
 
-const SPAM_THRESHOLD = 80;
-
-const inputOf = (user: User | null): UserInput => ({
-    email: user?.email ?? '',
-    rawPassword: '',
-    displayedName: user?.displayedName ?? '',
-    comment: user?.comment ?? '',
-    quotaBytes: user?.quotaBytes ?? 0,
-    globalAdmin: user?.globalAdmin ?? false,
-    enabled: user?.enabled ?? true,
-    changePwNextLogin: user?.changePwNextLogin ?? false,
-    enableImap: user?.enableImap ?? true,
-    enablePop: user?.enablePop ?? true,
-    allowSpoofing: user?.allowSpoofing ?? false,
-    forwardEnabled: user?.forwardEnabled ?? false,
-    forwardDestination: user?.forwardDestination ?? [],
-    forwardKeep: user?.forwardKeep ?? true,
-    replyEnabled: user?.replyEnabled ?? false,
-    replySubject: user?.replySubject ?? '',
-    replyBody: user?.replyBody ?? '',
-    replyStartdate: user?.replyStartdate ?? null,
-    replyEnddate: user?.replyEnddate ?? null,
-    spamEnabled: user?.spamEnabled ?? true,
-    spamMarkAsRead: user?.spamMarkAsRead ?? false,
-    spamThreshold: user?.spamThreshold ?? SPAM_THRESHOLD
-});
-
 const UserDialog = ({ user, onClose }: UserDialogProps) => {
     const { isGlobalAdmin } = useSession();
-    const isNew = user === null;
-    const endpoint = isNew ? userRoutes.create : userRoutes.update;
-    const form = useForm(endpoint, {
+    const form = useForm(userRoutes.update, {
         initial: inputOf(user),
-        path: { email: user?.email },
+        path: { email: user.email },
         copy: userCopy,
-        fieldOf: { 'User::Exists': 'email', 'Domain::NotFound': 'email' },
         onDone: () => {
-            notify.success(isNew ? 'Usuario creado.' : 'Usuario guardado.');
+            notify.success('Usuario guardado.');
             onClose();
         }
     });
@@ -63,16 +34,15 @@ const UserDialog = ({ user, onClose }: UserDialogProps) => {
         <FormDialog
             isOpen
             width='lg'
-            title={isNew ? 'Nuevo usuario' : user.email}
-            submitLabel={isNew ? 'Crear usuario' : 'Guardar'}
+            title={user.email}
+            submitLabel='Guardar'
             submitting={form.submitting}
             submitError={form.submitError}
             onSubmit={form.handleSubmit}
             onClose={onClose}
         >
             <FormGroup title='Cuenta'>
-                {isNew ? <TextInput {...form.field('email')} label='Email' type='email' placeholder='nombre@ejemplo.com' autoFocus /> : null}
-                <TextInput {...form.field('rawPassword')} label='Contraseña' type='password' autoComplete='new-password' placeholder={isNew ? '' : 'Déjala vacía para no cambiarla'} />
+                <TextInput {...form.field('rawPassword')} label='Contraseña' type='password' autoComplete='new-password' placeholder='Déjala vacía para no cambiarla' />
                 <div className='grid grid-cols-2 gap-3'>
                     <TextInput {...form.field('displayedName')} label='Nombre' placeholder='Opcional' />
                     <QuotaInput {...form.field('quotaBytes')} label='Cuota' />
