@@ -7,7 +7,13 @@ interface MessageBodyProps{
 }
 
 const MessageBody = ({ html, text, onMailto }: MessageBodyProps) => html === null
-    ? <pre className='whitespace-pre-wrap break-words px-4 pb-4 font-sans text-sm leading-relaxed text-foreground'>{text || '(mensaje vacío)'}</pre>
-    : <HtmlBody html={html} onMailto={onMailto} />;
+    ? <pre className='whitespace-pre-wrap break-words px-4 pb-5 font-sans text-base leading-relaxed text-foreground sm:px-5'>{text || '(mensaje vacío)'}</pre>
+    : (
+        <div className='px-2 pb-2 sm:px-3 sm:pb-3'>
+            <div className='overflow-hidden rounded-lg'>
+                <HtmlBody html={html} onMailto={onMailto} />
+            </div>
+        </div>
+    );
 
 export default MessageBody;

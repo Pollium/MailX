@@ -96,7 +96,7 @@ const Reader = ({ uid }: ReaderProps) => {
 
     return (
         <Page bar={bar}>
-            <article ref={article} tabIndex={-1} aria-label={title || 'Conversación'} className='mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 py-6 outline-none sm:px-6'>
+            <article ref={article} tabIndex={-1} aria-label={title || 'Conversación'} className='@container mx-auto flex w-full max-w-3xl flex-col gap-3 px-3 py-6 outline-none sm:px-6'>
                 <header className='mb-3 flex flex-col gap-2 empty:hidden'>
                     {title === '' ? null : <h1 className='text-xl font-medium tracking-tight text-pretty'>{title}</h1>}
                     {marks.length === 0 ? null : (
@@ -121,7 +121,7 @@ const Reader = ({ uid }: ReaderProps) => {
                                     folder={view.folder}
                                     isOpen={message === latest || expanded.has(message.uid)}
                                     onToggle={() => toggle(message.uid)}
-                                    onReply={() => compose({ mode: 'reply', message })}
+                                    onCompose={(mode) => compose({ mode, message })}
                                     onMailto={(href) => compose({ mode: 'new', draft: parseMailto(href) })}
                                 />
                             ))}
