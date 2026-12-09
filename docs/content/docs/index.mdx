@@ -1,0 +1,33 @@
+---
+title: Introducción
+description: El panel, los ajustes y el webmail de Mailu, rehechos como una sola app en React.
+---
+
+Mailu Admin es un reemplazo de la imagen `admin` de [Mailu](https://mailu.io) 2024.06. En
+lugar de la interfaz clásica, sirve una app en React en `/admin` y su API JSON en `/api`:
+
+- **Panel**: dominios, usuarios, alias, tokens, cuentas externas, relays, dominios
+  alternativos y administradores.
+- **Correo**: bandeja con lectura en panel lateral, etiquetas, carpetas, respuesta rápida y
+  varias cuentas abiertas a la vez, sin límite.
+- **Ajustes**: perfil, contraseña, respuesta automática, reenvío, spam y apariencia.
+
+Usa la misma base de datos y las mismas migraciones que Mailu 2024.06, así que puedes entrar
+y salir de él sin perder nada.
+
+<Callout title='No es un Mailu completo'>
+  Reemplaza solo el servicio `admin`. Necesita el resto del stack de Mailu (`front`, `imap`,
+  `smtp`, `redis` y `resolver`) funcionando a su lado.
+</Callout>
+
+## Qué necesitas
+
+- Un Mailu **2024.06** desplegado con Docker Compose.
+- Docker 23 o superior, con BuildKit.
+- Un resolver DNS que valide DNSSEC. El contenedor `resolver` de Mailu ya lo hace.
+
+<Cards>
+  <Card title='Despliegue' href='/docs/despliegue' description='De un Mailu oficial a este admin, paso a paso.' />
+  <Card title='Actualizar y volver atrás' href='/docs/actualizar' description='Cambiar de versión dejando la anterior a mano.' />
+  <Card title='Problemas frecuentes' href='/docs/problemas' description='Qué mirar cuando algo no funciona.' />
+</Cards>
