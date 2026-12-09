@@ -133,14 +133,6 @@ body {
     html[data-font-size='lg'] {
         font-size: 18px;
     }
-
-    html[data-animations='off'] *,
-    html[data-animations='off'] *::before,
-    html[data-animations='off'] *::after {
-        animation-duration: 0.001ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
-    }
 }
 
 @layer components {

@@ -1,10 +1,10 @@
-import PageBody from '@/shared/components/layout/PageBody';
-import { AppearanceSection } from '@/modules/settings/components/sections/AppearanceSection';
+import AppearanceForm from '@/modules/settings/components/AppearanceForm';
+import SettingsPage from '@/modules/settings/components/SettingsPage';
 
-const SettingsAppearance = () => (
-    <PageBody>
-        <AppearanceSection />
-    </PageBody>
+const Appearance = () => (
+    <SettingsPage title='Apariencia' note='Cómo se ve Mailu en este navegador.'>
+        <AppearanceForm />
+    </SettingsPage>
 );
 
-export default SettingsAppearance;
+export default Appearance;

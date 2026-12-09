@@ -1,10 +1,11 @@
-import PageBody from '@/shared/components/layout/PageBody';
-import { VacationSection } from '@/modules/settings/components/sections/VacationSection';
+import MeState from '@/modules/settings/components/MeState';
+import ReplyForm from '@/modules/settings/components/ReplyForm';
+import SettingsPage from '@/modules/settings/components/SettingsPage';
 
-const SettingsVacation = () => (
-    <PageBody>
-        <VacationSection />
-    </PageBody>
+const Vacation = () => (
+    <SettingsPage title='Respuesta automática' note='Contesta por ti mientras estás fuera.'>
+        <MeState>{(me) => <ReplyForm me={me} />}</MeState>
+    </SettingsPage>
 );
 
-export default SettingsVacation;
+export default Vacation;

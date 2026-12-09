@@ -1,10 +1,11 @@
-import PageBody from '@/shared/components/layout/PageBody';
-import { ForwardingSection } from '@/modules/settings/components/sections/ForwardingSection';
+import MeState from '@/modules/settings/components/MeState';
+import ForwardForm from '@/modules/settings/components/ForwardForm';
+import SettingsPage from '@/modules/settings/components/SettingsPage';
 
-const SettingsForwarding = () => (
-    <PageBody>
-        <ForwardingSection />
-    </PageBody>
+const Forwarding = () => (
+    <SettingsPage title='Reenvío' note='Envía una copia de tu correo a otra dirección.'>
+        <MeState>{(me) => <ForwardForm me={me} />}</MeState>
+    </SettingsPage>
 );
 
-export default SettingsForwarding;
+export default Forwarding;

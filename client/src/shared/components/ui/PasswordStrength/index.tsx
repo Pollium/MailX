@@ -1,5 +1,3 @@
-import { cn } from '@/shared/utils/cn';
-
 const STRENGTH_LABELS = [
     'Muy débil',
     'Débil',
@@ -9,19 +7,11 @@ const STRENGTH_LABELS = [
 ] as const;
 
 const STRENGTH_COLORS = [
-    'bg-red-500',
-    'bg-red-500',
-    'bg-amber-500',
-    'bg-green-500',
-    'bg-green-500'
-] as const;
-
-const STRENGTH_TEXT_COLORS = [
-    'text-red-500',
-    'text-red-500',
-    'text-amber-500',
-    'text-green-500',
-    'text-green-500'
+    'bg-danger',
+    'bg-danger',
+    'bg-warning',
+    'bg-success',
+    'bg-success'
 ] as const;
 
 const isSequential = (value: string): boolean => {
@@ -61,41 +51,24 @@ export const getPasswordScore = (password: string): number => {
     return Math.min(score, 4);
 };
 
-interface PasswordStrengthProps {
-    password: string;
-    className?: string;
-}
+const SEGMENTS = 4;
 
-export const PasswordStrength = ({ password, className }: PasswordStrengthProps) => {
-    if (!password) return null;
+const PasswordStrength = ({ password }: { password: string }) => {
+    if(password === '') return null;
 
     const score = getPasswordScore(password);
-    const filled = Math.max(score, 1);
     const label = STRENGTH_LABELS[score];
-    const barColor = STRENGTH_COLORS[score];
-    const textColor = STRENGTH_TEXT_COLORS[score];
 
     return (
-        <div className={cn('space-y-1.5', className)}>
-            <div
-                className='flex gap-1'
-                role='meter'
-                aria-valuemin={0}
-                aria-valuemax={4}
-                aria-valuenow={score}
-                aria-label={`Fortaleza de la contraseña: ${label}`}
-            >
-                {Array.from({ length: 4 }, (_, i) => (
-                    <span
-                        key={i}
-                        className={cn(
-                            'h-1.5 flex-1 rounded-full transition-colors',
-                            i < filled ? barColor : 'bg-muted-surface'
-                        )}
-                    />
+        <div className='flex items-center gap-2'>
+            <div role='meter' aria-valuemin={0} aria-valuemax={SEGMENTS} aria-valuenow={score} aria-label={`Fortaleza de la contraseña: ${label}`} className='flex flex-1 gap-1'>
+                {Array.from({ length: SEGMENTS }, (_, segment) => (
+                    <span key={segment} className={`h-1 flex-1 rounded-full ${segment < Math.max(score, 1) ? STRENGTH_COLORS[score] : 'bg-foreground/[0.07]'}`} />
                 ))}
             </div>
-            <p className={cn('text-xs font-medium', textColor)}>{label}</p>
+            <span className='w-20 text-end text-xs text-muted'>{label}</span>
         </div>
     );
 };
+
+export default PasswordStrength;

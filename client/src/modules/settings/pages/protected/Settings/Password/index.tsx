@@ -1,10 +1,15 @@
-import PageBody from '@/shared/components/layout/PageBody';
-import { PasswordSection } from '@/modules/settings/components/sections/PasswordSection';
+import PasswordForm from '@/modules/settings/components/PasswordForm';
+import SettingsPage from '@/modules/settings/components/SettingsPage';
+import Section from '@/shared/components/ui/Section';
 
-const SettingsPassword = () => (
-    <PageBody>
-        <PasswordSection />
-    </PageBody>
+const Password = () => (
+    <SettingsPage title='Contraseña' note='Las demás sesiones abiertas se cierran al cambiarla.'>
+        <Section title='Cambiar la contraseña'>
+            <div className='p-4'>
+                <PasswordForm submitLabel='Cambiar contraseña' />
+            </div>
+        </Section>
+    </SettingsPage>
 );
 
-export default SettingsPassword;
+export default Password;
