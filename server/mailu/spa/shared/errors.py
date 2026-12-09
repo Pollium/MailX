@@ -1,9 +1,8 @@
 
 class AppError(Exception):
 
-    def __init__(self, http_status, code, message, fields=None):
-        super().__init__(message)
+    def __init__(self, http_status, code, fields=None):
+        super().__init__(code)
         self.http_status = http_status
         self.code = code
-        self.message = message
         self.fields = fields

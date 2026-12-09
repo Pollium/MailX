@@ -38,7 +38,7 @@ def login():
     email = (data.get('email') or '').strip()
     password = data.get('password') or ''
     if not email or not password:
-        raise AppError(400, 'VALIDATION', 'Email y contraseña son obligatorios')
+        raise AppError(400, 'Request::ValidationFailed')
 
     # Con el llavero, el login siempre abre una sesión nueva ("X-Mailu-Account: new")
     # y la guarda en la posición de esa cuenta (si ya estaba, la reemplaza) o en el
@@ -47,22 +47,21 @@ def login():
     slot = None
     if ctx is not None:
         if ctx.slot is not None:
-            raise AppError(400, 'VALIDATION', f'Usa {bundle.HEADER}: {bundle.NEW} para iniciar sesión')
+            raise AppError(400, 'Account::InvalidHeader')
         slot = ctx.bundle.slot_for(email)
         if slot is None:
             slot = ctx.bundle.free_slot()
         if slot is None:
-            raise AppError(409, 'TOO_MANY_ACCOUNTS',
-                           f'Puedes tener hasta {bundle.MAX_ACCOUNTS} cuentas abiertas a la vez')
+            raise AppError(409, 'Account::TooMany')
 
     client_ip = _client_ip()
     device_cookie, device_user = utils.limiter.parse_device_cookie(
         flask.request.cookies.get('rate_limit'))
     if not utils.is_app_token(password):
         if email != device_user and utils.limiter.should_rate_limit_ip(client_ip):
-            raise AppError(429, 'RATE_LIMIT', 'Demasiados intentos desde tu IP')
+            raise AppError(429, 'RateLimit::TooManyRequests')
         if utils.limiter.should_rate_limit_user(email, client_ip, device_cookie, device_user):
-            raise AppError(429, 'RATE_LIMIT', 'Demasiados intentos para este usuario')
+            raise AppError(429, 'RateLimit::TooManyRequests')
 
     user = models.User.login(email, password)
     if not user:
@@ -72,7 +71,7 @@ def login():
             utils.limiter.rate_limit_ip(client_ip, email)
         flask.current_app.logger.warning(
             f'SPA login failed from: {client_ip} user: {_log_id(email)}')
-        raise AppError(401, 'UNAUTHORIZED', 'Email o contraseña incorrectos')
+        raise AppError(401, 'Auth::WrongCredentials')
 
     flask.session.regenerate()
     flask_login.login_user(user)
@@ -122,7 +121,7 @@ def me():
 def _accounts():
     ctx = bundle.context()
     if ctx is None:
-        raise AppError(400, 'VALIDATION', f'Falta la cabecera {bundle.HEADER}')
+        raise AppError(400, 'Account::InvalidHeader')
     return ctx
 
 def _live_user(ctx, slot):
@@ -190,7 +189,7 @@ def accounts_remove(slot):
     """Cierra la sesión de una sola cuenta y libera su posición."""
     ctx = _accounts()
     if ctx.bundle.entry(slot) is None:
-        raise AppError(404, 'NOT_FOUND', 'Esa cuenta no está abierta')
+        raise AppError(404, 'Account::NotOpen')
     if slot == ctx.slot:
         flask_login.logout_user()
         flask.session.destroy()

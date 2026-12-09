@@ -9,7 +9,7 @@ from mailu.spa.shared.errors import AppError
 
 def _require_authenticated():
     if not flask_login.current_user.is_authenticated:
-        raise AppError(401, 'UNAUTHORIZED', 'Sesión requerida')
+        raise AppError(401, 'Auth::Unauthorized')
 
 def authenticated(func):
     @wraps(func)
@@ -23,7 +23,7 @@ def global_admin(func):
     def wrapper(*args, **kwargs):
         _require_authenticated()
         if not flask_login.current_user.global_admin:
-            raise AppError(403, 'FORBIDDEN', 'Requiere administrador global')
+            raise AppError(403, 'Access::Denied')
         return func(*args, **kwargs)
     return wrapper
 
@@ -36,7 +36,7 @@ def can_access_domain(domain_name):
 
 def assert_can_access_domain(domain_name):
     if not can_access_domain(domain_name):
-        raise AppError(403, 'FORBIDDEN', f'Sin acceso al dominio {domain_name}')
+        raise AppError(403, 'Access::Denied')
 
 def assert_can_act_on_email(email):
     domain = email.split('@', 1)[1] if '@' in email else ''
@@ -61,8 +61,8 @@ def csrf_protect(func):
     def wrapper(*args, **kwargs):
         if flask.request.method not in _SAFE_METHODS:
             if flask.request.headers.get('X-Requested-With') != 'XMLHttpRequest':
-                raise AppError(403, 'FORBIDDEN', 'Falta cabecera X-Requested-With')
+                raise AppError(403, 'Access::CrossSite')
             if not _same_origin():
-                raise AppError(403, 'FORBIDDEN', 'Origen no permitido (CSRF)')
+                raise AppError(403, 'Access::CrossSite')
         return func(*args, **kwargs)
     return wrapper

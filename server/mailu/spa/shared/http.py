@@ -3,10 +3,10 @@ import flask
 
 from mailu.spa.shared.errors import AppError
 
-def get_or_404(model, pk, label=None):
+def get_or_404(model, pk):
     obj = model.query.get(pk)
     if obj is None:
-        raise AppError(404, 'NOT_FOUND', f'{label or model.__name__} {pk} no existe')
+        raise AppError(404, f'{model.__name__}::NotFound')
     return obj
 
 def apply_writable(obj, data, mapping):
@@ -14,9 +14,9 @@ def apply_writable(obj, data, mapping):
         if camel in data:
             setattr(obj, attr, data[camel])
 
-def check_unique(model, pk, label):
+def check_unique(model, pk):
     if model.query.get(pk):
-        raise AppError(409, 'CONFLICT', f'{label} {pk} ya existe')
+        raise AppError(409, f'{model.__name__}::Exists')
 
 def domain_of(email):
     return email.split('@', 1)[1] if '@' in email else ''
@@ -25,7 +25,7 @@ def parse_email(email):
     try:
         localpart, domain_name = email.rsplit('@', 1)
     except ValueError:
-        raise AppError(400, 'VALIDATION', 'Email inválido')
+        raise AppError(400, 'Request::ValidationFailed', {'email': 'no es válido'})
     return localpart, domain_name
 
 def commit_no_content():

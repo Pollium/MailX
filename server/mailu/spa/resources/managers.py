@@ -11,7 +11,7 @@ from mailu.spa.serializers import json_body, require
 @authenticated
 def managers_list(domain):
     assert_can_access_domain(domain)
-    d = get_or_404(models.Domain, domain, 'Dominio')
+    d = get_or_404(models.Domain, domain)
     return flask.jsonify([{'email': m.email} for m in d.managers])
 
 @api.route('/domains/<domain>/managers', methods=['POST'])
@@ -19,12 +19,12 @@ def managers_list(domain):
 @csrf_protect
 def managers_add(domain):
     assert_can_access_domain(domain)
-    d = get_or_404(models.Domain, domain, 'Dominio')
+    d = get_or_404(models.Domain, domain)
     data = json_body()
     require(data, 'email')
-    user = get_or_404(models.User, data['email'], 'Usuario')
+    user = get_or_404(models.User, data['email'])
     if user in d.managers:
-        raise AppError(409, 'CONFLICT', 'Ya es gestor de este dominio')
+        raise AppError(409, 'Manager::Exists')
     d.managers.append(user)
     return commit_created()
 
@@ -33,9 +33,9 @@ def managers_add(domain):
 @csrf_protect
 def managers_remove(domain, email):
     assert_can_access_domain(domain)
-    d = get_or_404(models.Domain, domain, 'Dominio')
+    d = get_or_404(models.Domain, domain)
     user = models.User.query.get(email)
     if not user or user not in d.managers:
-        raise AppError(404, 'NOT_FOUND', 'No es gestor de este dominio')
+        raise AppError(404, 'Manager::NotFound')
     d.managers.remove(user)
     return commit_no_content()

@@ -121,7 +121,7 @@ Otra opción es definir `INITIAL_ADMIN_ACCOUNT`, `INITIAL_ADMIN_DOMAIN` e
 ```sh
 docker compose ps admin                         # debe estar "healthy"
 docker compose logs --tail=50 admin             # sin líneas CRITICAL
-curl -sk https://mail.tu-dominio.com/api/health # {"status":"ok"}
+curl -sk https://mail.tu-dominio.com/api/health # {"data":{"status":"ok"}}
 ```
 
 En el navegador:

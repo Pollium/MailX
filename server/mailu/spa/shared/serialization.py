@@ -20,8 +20,7 @@ def reply_date_in(value, unset):
     try:
         return datetime.date.fromisoformat(value)
     except (TypeError, ValueError):
-        raise AppError(400, 'VALIDATION', 'Fecha inválida (YYYY-MM-DD)',
-                       {'date': 'formato YYYY-MM-DD'})
+        raise AppError(400, 'Request::ValidationFailed', {'date': 'formato YYYY-MM-DD'})
 
 def apply_reply_dates(user, data):
     if 'replyStartdate' in data:
@@ -47,6 +46,4 @@ def json_body():
 def require(data, *keys):
     missing = [k for k in keys if data.get(k) in (None, '')]
     if missing:
-        raise AppError(400, 'VALIDATION',
-                       'Faltan campos: ' + ', '.join(missing),
-                       {k: 'requerido' for k in missing})
+        raise AppError(400, 'Request::ValidationFailed', {k: 'requerido' for k in missing})

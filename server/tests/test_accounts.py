@@ -15,7 +15,7 @@ def _me(client, slot):
 def _accounts(client):
     r = client.get('/api/auth/accounts', headers=_h('new'))
     assert r.status_code == 200, r.get_data(as_text=True)
-    return r.get_json()['accounts']
+    return r.get_json()['data']['accounts']
 
 @pytest.fixture()
 def users(make_user):
@@ -42,14 +42,14 @@ def client(app):
 def test_add_accounts_keeps_each_session(client, users):
     r = _login(client, 'ana@example.com')
     assert r.status_code == 200
-    assert r.get_json()['slot'] == 0
+    assert r.get_json()['data']['slot'] == 0
     assert client.get_cookie('mailu_accounts') is not None
 
     r = _login(client, 'bea@example.com')
-    assert r.get_json()['slot'] == 1
+    assert r.get_json()['data']['slot'] == 1
 
-    assert _me(client, 0).get_json()['email'] == 'ana@example.com'
-    assert _me(client, 1).get_json()['email'] == 'bea@example.com'
+    assert _me(client, 0).get_json()['data']['email'] == 'ana@example.com'
+    assert _me(client, 1).get_json()['data']['email'] == 'bea@example.com'
     assert _me(client, 2).status_code == 401
 
     listed = _accounts(client)
@@ -61,7 +61,7 @@ def test_login_requires_new_slot(client, users):
     _login(client, 'ana@example.com')
     r = _login(client, 'bea@example.com', slot=0)
     assert r.status_code == 400
-    assert _me(client, 0).get_json()['email'] == 'ana@example.com'
+    assert _me(client, 0).get_json()['data']['email'] == 'ana@example.com'
 
 def test_remove_one_leaves_a_stable_hole(client, users):
     _login(client, 'ana@example.com')
@@ -72,25 +72,25 @@ def test_remove_one_leaves_a_stable_hole(client, users):
     assert r.status_code == 204
     assert _me(client, 0).status_code == 401
     # Las demás no cambian de posición.
-    assert _me(client, 1).get_json()['email'] == 'bea@example.com'
-    assert _me(client, 2).get_json()['email'] == 'cris@example.com'
+    assert _me(client, 1).get_json()['data']['email'] == 'bea@example.com'
+    assert _me(client, 2).get_json()['data']['email'] == 'cris@example.com'
     assert [a['slot'] for a in _accounts(client)] == [1, 2]
 
     # La siguiente cuenta ocupa el hueco.
-    assert _login(client, 'dani@example.com').get_json()['slot'] == 0
+    assert _login(client, 'dani@example.com').get_json()['data']['slot'] == 0
 
 def test_remove_the_active_account(client, users):
     _login(client, 'ana@example.com')
     _login(client, 'bea@example.com')
     assert client.delete('/api/auth/accounts/1', headers=_h(1)).status_code == 204
     assert _me(client, 1).status_code == 401
-    assert _me(client, 0).get_json()['email'] == 'ana@example.com'
+    assert _me(client, 0).get_json()['data']['email'] == 'ana@example.com'
     assert client.delete('/api/auth/accounts/1', headers=_h(0)).status_code == 404
 
 def test_relogin_reuses_the_slot_of_that_account(client, users):
     _login(client, 'ana@example.com')
     _login(client, 'bea@example.com')
-    assert _login(client, 'ANA@example.com').get_json()['slot'] == 0
+    assert _login(client, 'ANA@example.com').get_json()['data']['slot'] == 0
     assert len(_accounts(client)) == 2
 
 def test_max_accounts(client, users):
@@ -98,7 +98,7 @@ def test_max_accounts(client, users):
         assert _login(client, f'{name}@example.com').status_code == 200
     r = _login(client, 'fran@example.com')
     assert r.status_code == 409
-    assert r.get_json()['error']['code'] == 'TOO_MANY_ACCOUNTS'
+    assert r.get_json()['error'] == 'Account::TooMany'
 
 def test_expired_session_only_affects_its_account(app, client, users):
     from mailu.core.sessions import MailuSessionExtension
@@ -109,15 +109,15 @@ def test_expired_session_only_affects_its_account(app, client, users):
     MailuSessionExtension.prune_sessions('bea@example.com', app=app)
 
     assert _me(client, 1).status_code == 401
-    assert _me(client, 0).get_json()['email'] == 'ana@example.com'
+    assert _me(client, 0).get_json()['data']['email'] == 'ana@example.com'
     listed = _accounts(client)
     assert [(a['email'], a['expired']) for a in listed] == [
         ('ana@example.com', False), ('bea@example.com', True)]
     assert listed[1]['user'] is None
 
     # Volver a entrar la deja en su misma posición.
-    assert _login(client, 'bea@example.com').get_json()['slot'] == 1
-    assert _me(client, 1).get_json()['email'] == 'bea@example.com'
+    assert _login(client, 'bea@example.com').get_json()['data']['slot'] == 1
+    assert _me(client, 1).get_json()['data']['email'] == 'bea@example.com'
 
 def test_wrong_password_does_not_touch_the_bundle(client, users):
     _login(client, 'ana@example.com')
@@ -138,17 +138,17 @@ def test_session_from_before_the_bundle_becomes_slot_zero(client, users):
     r = client.post('/api/auth/login', json={'email': 'ana@example.com', 'password': 'Secret12345'},
                     headers=XHR)
     assert r.status_code == 200
-    assert 'slot' not in r.get_json()
+    assert 'slot' not in r.get_json()['data']
 
     listed = _accounts(client)
     assert [(a['slot'], a['email'], a['expired']) for a in listed] == [(0, 'ana@example.com', False)]
-    assert _me(client, 0).get_json()['email'] == 'ana@example.com'
-    assert _login(client, 'bea@example.com').get_json()['slot'] == 1
+    assert _me(client, 0).get_json()['data']['email'] == 'ana@example.com'
+    assert _login(client, 'bea@example.com').get_json()['data']['slot'] == 1
 
 def test_requests_without_header_keep_the_classic_session(client, users):
     client.post('/api/auth/login', json={'email': 'ana@example.com', 'password': 'Secret12345'},
                 headers=XHR)
-    assert client.get('/api/auth/me', headers=XHR).get_json()['email'] == 'ana@example.com'
+    assert client.get('/api/auth/me', headers=XHR).get_json()['data']['email'] == 'ana@example.com'
 
 def test_bundle_entry_pointing_to_another_user_is_ignored(app, client, users):
     import json
@@ -163,7 +163,7 @@ def test_bundle_entry_pointing_to_another_user_is_ignored(app, client, users):
     store.put(PREFIX + bid.encode(), json.dumps(entries))
 
     assert _me(client, 0).status_code == 401
-    assert _me(client, 1).get_json()['email'] == 'bea@example.com'
+    assert _me(client, 1).get_json()['data']['email'] == 'bea@example.com'
 
 def test_cleanup_keeps_the_bundle(app, client, users):
     from mailu.core.sessions import MailuSessionExtension
@@ -196,7 +196,7 @@ def test_unread_skips_expired_and_survives_imap_errors(app, client, users, monke
 
     r = client.get('/api/auth/accounts/unread', headers=_h(0))
     assert r.status_code == 200
-    assert r.get_json()['unread'] == [{'slot': 0, 'unread': 3}, {'slot': 2, 'unread': None}]
+    assert r.get_json()['data']['unread'] == [{'slot': 0, 'unread': 3}, {'slot': 2, 'unread': None}]
     assert [u for u, _ in seen] == ['ana@example.com', 'cris@example.com']
     assert all(p.startswith('token-') for _, p in seen)
 

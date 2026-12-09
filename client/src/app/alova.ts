@@ -32,26 +32,19 @@ const base = createAlova({
             if (response.status === 204 || response.status === 205) return undefined;
 
             const payload = await response.json().catch(() => undefined);
+            const body = payload as ApiErrorBody | undefined;
 
-            // Sesión caducada o destruida en el servidor. /auth/login responde 401
-            // con credenciales incorrectas, que no es una sesión perdida.
-            if (response.status === 401 && !method.url.includes('/auth/login')) {
+            if (response.status === 401 && body?.error === 'Auth::Unauthorized') {
                 const raw = (method.config.headers as Record<string, string>)[ACCOUNT_HEADER];
                 if (raw && /^\d+$/.test(raw)) expire(Number(raw));
             }
 
             if (!response.ok) {
-                const body = payload as ApiErrorBody | undefined;
-                throw new ApiError(
-                    response.status,
-                    body?.error?.message ?? response.statusText,
-                    body?.error?.code ?? 'UNKNOWN',
-                    body?.error?.fields,
-                    payload,
-                );
+                const code = body?.error ?? 'UNKNOWN';
+                throw new ApiError(response.status, code, code, body?.errors, payload);
             }
 
-            return payload;
+            return (payload as { data?: unknown } | undefined)?.data;
         },
 
         onError(error) {

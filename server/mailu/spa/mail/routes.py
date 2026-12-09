@@ -43,7 +43,7 @@ def folders_rename():
 def folders_delete():
     path = flask.request.args.get('path', '')
     if not path:
-        raise AppError(400, 'VALIDATION', 'path requerido')
+        raise AppError(400, 'Request::ValidationFailed', {'path': 'requerido'})
     imap.delete_folder(path)
     return flask.make_response('', 204)
 
@@ -71,7 +71,7 @@ def messages_get(uid):
     folder = flask.request.args.get('folder', 'INBOX')
     msg = imap.get_message(folder, uid)
     if not msg:
-        raise AppError(404, 'NOT_FOUND', 'Mensaje no encontrado')
+        raise AppError(404, 'Mail::MessageNotFound')
     return flask.jsonify(msg)
 
 @api.route('/mail/messages/<int:uid>/flag', methods=['PATCH'])
@@ -81,7 +81,7 @@ def messages_flag(uid):
     data = json_body()
     require(data, 'folder', 'flag')
     if data['flag'] not in ('\\Seen', '\\Flagged'):
-        raise AppError(400, 'VALIDATION', 'flag no permitido')
+        raise AppError(400, 'Request::ValidationFailed', {'flag': 'no permitido'})
     imap.set_flag(data['folder'], uid, data['flag'], bool(data.get('value')))
     return flask.make_response('', 204)
 
@@ -110,7 +110,7 @@ def messages_attachment(uid):
                               part_id=flask.request.args.get('part'),
                               filename=flask.request.args.get('filename', ''))
     if not att:
-        raise AppError(404, 'NOT_FOUND', 'Adjunto no encontrado')
+        raise AppError(404, 'Mail::AttachmentNotFound')
     # send_file codifica el nombre (filename*=UTF-8'') y evita que comillas o saltos
     # de línea del nombre, que viene del correo, rompan la cabecera.
     resp = flask.send_file(io.BytesIO(att['content']), mimetype=att['contentType'],
@@ -137,7 +137,7 @@ def tags_add():
 def tags_remove():
     keyword = flask.request.args.get('keyword', '')
     if not keyword:
-        raise AppError(400, 'VALIDATION', 'keyword requerido')
+        raise AppError(400, 'Request::ValidationFailed', {'keyword': 'requerido'})
     tags_store.remove_tag(_me(), keyword)
     return flask.make_response('', 204)
 

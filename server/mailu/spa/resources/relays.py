@@ -17,7 +17,7 @@ def relays_list():
 @api.route('/relays/<name>', methods=['GET'])
 @global_admin
 def relays_get(name):
-    return flask.jsonify(to_relay(get_or_404(models.Relay, name, 'Relay')))
+    return flask.jsonify(to_relay(get_or_404(models.Relay, name)))
 
 @api.route('/relays', methods=['POST'])
 @global_admin
@@ -25,7 +25,7 @@ def relays_get(name):
 def relays_create():
     data = json_body()
     require(data, 'name')
-    check_unique(models.Relay, data['name'], 'El relay')
+    check_unique(models.Relay, data['name'])
     models.db.session.add(models.Relay(
         name=data['name'], smtp=data.get('smtp'), comment=data.get('comment')))
     return commit_created()
@@ -34,12 +34,12 @@ def relays_create():
 @global_admin
 @csrf_protect
 def relays_update(name):
-    apply_writable(get_or_404(models.Relay, name, 'Relay'), json_body(), _WRITABLE)
+    apply_writable(get_or_404(models.Relay, name), json_body(), _WRITABLE)
     return commit_no_content()
 
 @api.route('/relays/<name>', methods=['DELETE'])
 @global_admin
 @csrf_protect
 def relays_delete(name):
-    models.db.session.delete(get_or_404(models.Relay, name, 'Relay'))
+    models.db.session.delete(get_or_404(models.Relay, name))
     return commit_no_content()
