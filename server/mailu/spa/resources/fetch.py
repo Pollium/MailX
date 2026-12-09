@@ -18,18 +18,15 @@ def _assert_can_act_on_fetch_owner(user_email):
 
 def _validate_protocol(protocol):
     if protocol not in _PROTOCOLS:
-        raise AppError(400, 'VALIDATION', 'Protocolo inválido',
-                       {'protocol': 'debe ser imap o pop3'})
+        raise AppError(400, 'Request::ValidationFailed', {'protocol': 'debe ser imap o pop3'})
 
 def _validate_port(port):
     try:
         port = int(port)
     except (TypeError, ValueError):
-        raise AppError(400, 'VALIDATION', 'Puerto inválido',
-                       {'port': 'debe ser un entero'})
+        raise AppError(400, 'Request::ValidationFailed', {'port': 'debe ser un entero'})
     if not 1 <= port <= 65535:
-        raise AppError(400, 'VALIDATION', 'Puerto fuera de rango',
-                       {'port': 'debe estar entre 1 y 65535'})
+        raise AppError(400, 'Request::ValidationFailed', {'port': 'debe estar entre 1 y 65535'})
     return port
 
 @api.route('/fetch', methods=['GET'])
@@ -49,7 +46,7 @@ def fetch_list():
 @api.route('/fetch/<int:fetch_id>', methods=['GET'])
 @authenticated
 def fetch_get(fetch_id):
-    f = get_or_404(models.Fetch, fetch_id, 'Fetch')
+    f = get_or_404(models.Fetch, fetch_id)
     _assert_can_act_on_fetch_owner(f.user_email)
     return flask.jsonify(to_fetch(f))
 
@@ -61,7 +58,7 @@ def fetch_create():
     require(data, 'userEmail', 'protocol', 'host', 'port', 'username', 'password')
     user_email = data['userEmail']
     _assert_can_act_on_fetch_owner(user_email)
-    user = get_or_404(models.User, user_email, 'Usuario')
+    user = get_or_404(models.User, user_email)
     _validate_protocol(data['protocol'])
     f = models.Fetch(user=user)
     f.protocol = data['protocol']
@@ -81,7 +78,7 @@ def fetch_create():
 @authenticated
 @csrf_protect
 def fetch_update(fetch_id):
-    f = get_or_404(models.Fetch, fetch_id, 'Fetch')
+    f = get_or_404(models.Fetch, fetch_id)
     _assert_can_act_on_fetch_owner(f.user_email)
     data = json_body()
     if 'protocol' in data:
@@ -102,7 +99,7 @@ def fetch_update(fetch_id):
 @authenticated
 @csrf_protect
 def fetch_delete(fetch_id):
-    f = get_or_404(models.Fetch, fetch_id, 'Fetch')
+    f = get_or_404(models.Fetch, fetch_id)
     _assert_can_act_on_fetch_owner(f.user_email)
     models.db.session.delete(f)
     return commit_no_content()

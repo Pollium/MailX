@@ -35,11 +35,10 @@ def _apply_user_writable(u, data):
     # El diálogo de admin envía las fechas de la respuesta automática; sin esto se
     # ignoraban en silencio (mismo tratamiento que PATCH /me).
     apply_reply_dates(u, data)
-    if 'globalAdmin' in data:
+    if 'globalAdmin' in data and bool(data['globalAdmin']) != bool(u.global_admin):
         if not (flask_login.current_user.is_authenticated
                 and flask_login.current_user.global_admin):
-            raise AppError(403, 'FORBIDDEN',
-                           'Solo un administrador global puede cambiar ese rol')
+            raise AppError(403, 'Access::Denied')
         u.global_admin = data['globalAdmin']
 
 @api.route('/users', methods=['GET'])
@@ -53,7 +52,7 @@ def users_list():
 @authenticated
 def users_get(email):
     assert_can_act_on_email(email)
-    return flask.jsonify(to_user(get_or_404(models.User, email, 'Usuario')))
+    return flask.jsonify(to_user(get_or_404(models.User, email)))
 
 @api.route('/users', methods=['POST'])
 @authenticated
@@ -63,9 +62,9 @@ def users_create():
     require(data, 'email', 'rawPassword')
     email = data['email']
     assert_can_act_on_email(email)
-    check_unique(models.User, email, 'El usuario')
+    check_unique(models.User, email)
     localpart, domain_name = parse_email(email)
-    domain = get_or_404(models.Domain, domain_name, 'Dominio')
+    domain = get_or_404(models.Domain, domain_name)
     u = models.User(localpart=localpart, domain=domain)
     u.set_password(data['rawPassword'])
     _apply_user_writable(u, data)
@@ -77,7 +76,7 @@ def users_create():
 @csrf_protect
 def users_update(email):
     assert_can_act_on_email(email)
-    u = get_or_404(models.User, email, 'Usuario')
+    u = get_or_404(models.User, email)
     data = json_body()
     if data.get('rawPassword'):
         u.set_password(data['rawPassword'])
@@ -89,5 +88,5 @@ def users_update(email):
 @csrf_protect
 def users_delete(email):
     assert_can_act_on_email(email)
-    models.db.session.delete(get_or_404(models.User, email, 'Usuario'))
+    models.db.session.delete(get_or_404(models.User, email))
     return commit_no_content()

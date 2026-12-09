@@ -1,91 +1,69 @@
-import { Button } from '@heroui/react';
-import { Server, Plus } from 'lucide-react';
-import { PageHeader, PageHeaderAction } from '@/shared/components/crud/PageHeader';
-import { ResourceListState } from '@/shared/components/crud/ResourceListState';
-import RowActions from '@/shared/components/crud/RowActions';
-import PageBody from '@/shared/components/layout/PageBody';
-import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
-import { useCrudListState } from '@/shared/hooks/crud/useCrudListState';
-import { useSession } from '@/shared/hooks/routing/useSession';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { useRelays } from '@/modules/relays/hooks/useRelays';
-import { getRelayColumns } from '@/modules/relays/components/columns';
-import { RelayFormDialog } from '@/modules/relays/components/RelayFormDialog';
-import type { Relay } from '@/modules/relays/contracts/relay';
+import RelayDialog from '@/modules/relays/components/RelayDialog';
+import RelayRow from '@/modules/relays/components/RelayRow';
+import Page from '@/shared/components/layout/Page';
+import ConfirmDialog from '@/shared/components/overlay/ConfirmDialog';
+import Bar from '@/shared/components/ui/Bar';
+import Crumb from '@/shared/components/ui/Crumb';
+import ListState from '@/shared/components/ui/ListState';
+import SearchBox from '@/shared/components/ui/SearchBox';
+import Tool from '@/shared/components/ui/Tool';
+import { relayCopy } from '@/modules/relays/i18n/errors';
+import { Relay, relayRoutes } from '@/modules/relays/contracts/relay';
+import { notify } from '@/shared/services/toast';
+import { useMutation } from '@pollium/readable-react/query/useMutation';
+import { useQuery } from '@pollium/readable-react/query/useQuery';
+import { Plus, Server } from 'lucide-react';
+import { useState } from 'react';
+
+type Editing = { relay: Relay | null } | null;
 
 const Relays = () => {
-    const { list, create, update, remove } = useRelays();
-    const { isGlobalAdmin } = useSession();
+    const list = useQuery(relayRoutes.list);
+    const remove = useMutation(relayRoutes.remove);
+    const [text, setText] = useState('');
+    const [editing, setEditing] = useState<Editing>(null);
+    const [doomed, setDoomed] = useState<Relay | null>(null);
 
-    const state = useCrudListState<Relay>({
-        remove: (id) => remove.send(id),
-        removing: remove.loading,
-        getId: (r) => r.name,
-        deletedMessage: (r) => `Relay ${r.name} borrado.`,
-        deleteErrorFallback: 'No se pudo borrar el relay.',
-    });
-
-    const columns = getRelayColumns();
+    const confirmRemove = async (relay: Relay) => {
+        try{
+            await remove.run({ path: { name: relay.name } });
+            notify.success(`Borraste el relay de ${relay.name}.`);
+            setDoomed(null);
+        }catch(error: unknown){
+            notify.failure(error, relayCopy);
+        }
+    };
 
     return (
-        <PageBody width='wide'>
-            <div className='space-y-6'>
-                <PageHeader
-                    title='Relays'
-                    description='Gestiona los relays de correo de Mailu.'
-                    action={isGlobalAdmin ? <PageHeaderAction icon={Plus} label='Nuevo relay' onClick={state.openCreate} /> : undefined}
-                />
+        <Page
+            bar={(
+                <Bar actions={(
+                    <>
+                        <SearchBox value={text} onChange={setText} placeholder='Buscar relays' />
+                        <Tool icon={Plus} label='Nuevo relay' tone='outline' onPress={() => setEditing({ relay: null })} />
+                    </>
+                )}>
+                    <Crumb icon={Server} label='Relays' count={list.data?.length} />
+                </Bar>
+            )}
+        >
+            <ListState query={list} empty='Aún no hay relays.' text={text} fieldsOf={(relay) => [relay.name, relay.smtp, relay.comment]} copy={relayCopy}>
+                {(relays) => relays.map((relay) => <RelayRow key={relay.name} relay={relay} onOpen={() => setEditing({ relay })} onRemove={() => setDoomed(relay)} />)}
+            </ListState>
 
-                <ResourceListState
-                    label='Relays'
-                    loading={list.loading}
-                    error={list.error}
-                    data={list.data}
-                    columns={columns}
-                    getRowId={(r) => r.name}
-                    renderActions={isGlobalAdmin ? (r) => <RowActions onEdit={() => state.openEdit(r)} onDelete={() => state.setToDelete(r)} isBusy={state.busyId === r.name} /> : undefined}
-                    searchPlaceholder='Buscar relays…'
-                    errorFallback='No se pudieron cargar los relays.'
-                    emptyState={
-                        <EmptyState
-                            icon={Server}
-                            title='No hay relays todavía'
-                            description='Configura un relay para enrutar el correo saliente de un dominio.'
-                            action={
-                                isGlobalAdmin ? (
-                                    <Button onPress={state.openCreate}>
-                                        <Plus className='size-4' />
-                                        Nuevo relay
-                                    </Button>
-                                ) : undefined
-                            }
-                        />
-                    }
-                />
+            {editing === null ? null : <RelayDialog relay={editing.relay} onClose={() => setEditing(null)} />}
 
-                <RelayFormDialog
-                    open={state.formOpen}
-                    onOpenChange={state.setFormOpen}
-                    relay={state.editing}
-                    onCreate={(input) => create.send(input)}
-                    onUpdate={(id, input) => update.send(id, input)}
-                />
-
-                <ConfirmDeleteDialog
-                    item={state.toDelete}
-                    onOpenChange={(open) => !open && state.setToDelete(null)}
-                    onConfirm={state.confirmDelete}
-                    pending={state.deletePending}
-                    title='¿Borrar relay?'
-                    describe={(relay) => (
-                        <>
-                            Se eliminará el relay <strong>{relay.name}</strong> de forma permanente.
-                            Esta acción no se puede deshacer.
-                        </>
-                    )}
-                />
-            </div>
-        </PageBody>
+            <ConfirmDialog
+                isOpen={doomed !== null}
+                title='Borrar relay'
+                confirmLabel='Borrar'
+                isBusy={remove.loading}
+                onConfirm={() => doomed !== null && void confirmRemove(doomed)}
+                onClose={() => setDoomed(null)}
+            >
+                El correo para {doomed?.name} dejará de reenviarse por este relay.
+            </ConfirmDialog>
+        </Page>
     );
 };
 

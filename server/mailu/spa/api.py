@@ -10,21 +10,30 @@ from mailu.spa.shared.http import (  # noqa: F401
 
 api = flask.Blueprint('spa_api', __name__)
 
+def _refusal(code, status, fields=None):
+    body = {'error': code}
+    if fields:
+        body['errors'] = fields
+    return flask.jsonify(body), status
+
 @api.errorhandler(AppError)
 def _handle_app_error(err):
-    body = {'error': {'code': err.code, 'message': err.message}}
-    if err.fields:
-        body['error']['fields'] = err.fields
-    return flask.jsonify(body), err.http_status
+    return _refusal(err.code, err.http_status, err.fields)
 
 @api.errorhandler(404)
 def _handle_404(_err):
-    return flask.jsonify({'error': {'code': 'NOT_FOUND', 'message': 'No encontrado'}}), 404
+    return _refusal('Request::NotFound', 404)
 
 @api.errorhandler(Exception)
 def _handle_unexpected(err):
     flask.current_app.logger.exception('Error no controlado en /api: %s', err)
-    return flask.jsonify({'error': {'code': 'UNKNOWN', 'message': 'Error interno'}}), 500
+    return _refusal('Server::Internal', 500)
+
+@api.after_request
+def _envelope(response):
+    if response.status_code < 400 and response.is_json and not response.direct_passthrough:
+        response.set_data(flask.json.dumps({'data': response.get_json()}))
+    return response
 
 @api.route('/health')
 def health():

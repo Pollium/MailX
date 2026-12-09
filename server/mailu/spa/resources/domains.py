@@ -39,7 +39,7 @@ def domains_dns_summary():
 @authenticated
 def domains_get(name):
     assert_can_access_domain(name)
-    return flask.jsonify(to_domain(get_or_404(models.Domain, name, 'Dominio')))
+    return flask.jsonify(to_domain(get_or_404(models.Domain, name)))
 
 @api.route('/domains', methods=['POST'])
 @global_admin
@@ -47,7 +47,7 @@ def domains_get(name):
 def domains_create():
     data = json_body()
     require(data, 'name')
-    check_unique(models.Domain, data['name'], 'El dominio')
+    check_unique(models.Domain, data['name'])
     models.db.session.add(models.Domain(
         name=data['name'],
         comment=data.get('comment'),
@@ -63,7 +63,7 @@ def domains_create():
 @csrf_protect
 def domains_update(name):
     assert_can_access_domain(name)
-    apply_writable(get_or_404(models.Domain, name, 'Dominio'),
+    apply_writable(get_or_404(models.Domain, name),
                    json_body(), _WRITABLE)
     return commit_no_content()
 
@@ -71,7 +71,7 @@ def domains_update(name):
 @global_admin
 @csrf_protect
 def domains_delete(name):
-    models.db.session.delete(get_or_404(models.Domain, name, 'Dominio'))
+    models.db.session.delete(get_or_404(models.Domain, name))
     return commit_no_content()
 
 @api.route('/domains/<name>/dkim', methods=['POST'])
@@ -79,14 +79,14 @@ def domains_delete(name):
 @csrf_protect
 def domains_dkim(name):
     assert_can_access_domain(name)
-    get_or_404(models.Domain, name, 'Dominio').generate_dkim_key()
+    get_or_404(models.Domain, name).generate_dkim_key()
     return commit_no_content()
 
 @api.route('/domains/<name>/zonefile', methods=['GET'])
 @authenticated
 def domains_zonefile(name):
     assert_can_access_domain(name)
-    d = get_or_404(models.Domain, name, 'Dominio')
+    d = get_or_404(models.Domain, name)
     lines = [v for v in (d.dns_mx, d.dns_spf, d.dns_dkim, d.dns_dmarc,
                          d.dns_dmarc_report) if v]
     lines.extend(d.dns_tlsa or [])
@@ -101,7 +101,7 @@ def domains_zonefile(name):
 @authenticated
 def domains_dns_check(name):
     assert_can_access_domain(name)
-    d = get_or_404(models.Domain, name, 'Dominio')
+    d = get_or_404(models.Domain, name)
     checks = dns_check.run_dns_check(
         d,
         flask.current_app.config['HOSTNAME'],

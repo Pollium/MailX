@@ -1,0 +1,45 @@
+---
+title: Introduction
+description: A React admin panel and webmail for Mailu 2024.06.
+---
+
+A drop-in replacement for Mailu's `admin` image. It serves the app at `/admin` and a JSON API
+at `/api`, on the same database and migrations as Mailu 2024.06, so you can switch back any
+time.
+
+<Tabs items={['Mail', 'Admin', 'Settings']}>
+<Tab value='Mail'>
+
+Split-view reader, tags, folders, quick reply, any number of accounts side by side.
+
+<Shot name='mail' alt='Inbox with a thread open in the side panel' />
+
+</Tab>
+<Tab value='Admin'>
+
+Domains, users, aliases, tokens, fetched accounts, relays, alternative domains, managers.
+
+<Shot name='admin' alt='Users grouped by domain' />
+
+</Tab>
+<Tab value='Settings'>
+
+Profile, password, auto-reply, forwarding, spam, appearance.
+
+<Shot name='settings' alt='Auto-reply settings' />
+
+</Tab>
+</Tabs>
+
+## Requirements
+
+- Mailu 2024.06 on Docker Compose. Only `admin` is replaced; `front`, `imap`, `smtp`, `redis`
+  and `resolver` stay.
+- Docker 23+ with BuildKit.
+- A DNSSEC-validating resolver. Mailu's `resolver` does it.
+
+<Cards>
+  <Card title='Deploy' href='/docs/deploy' />
+  <Card title='Update and roll back' href='/docs/update' />
+  <Card title='Troubleshooting' href='/docs/troubleshooting' />
+</Cards>

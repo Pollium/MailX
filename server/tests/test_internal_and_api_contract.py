@@ -42,23 +42,24 @@ def _login(client, email, password):
 def test_spa_health_ok(client):
     r = client.get('/api/health')
     assert r.status_code == 200
-    assert r.get_json().get('status') == 'ok'
+    assert r.get_json() == {'data': {'status': 'ok'}}
 
 def test_spa_login_me_flow(client, make_user):
     make_user(localpart='admin', password='Admin12345', global_admin=True)
     r = _login(client, 'admin@example.com', 'Admin12345')
     assert r.status_code == 200, r.get_data(as_text=True)
-    body = r.get_json()
+    body = r.get_json()['data']
     assert body['email'] == 'admin@example.com'
     assert body['role'] == 'global_admin'
     me = client.get('/api/auth/me', headers={'X-Requested-With': 'XMLHttpRequest'})
     assert me.status_code == 200
-    assert me.get_json()['email'] == 'admin@example.com'
+    assert me.get_json()['data']['email'] == 'admin@example.com'
 
 def test_spa_login_bad_credentials(client, make_user):
     make_user(localpart='admin2', password='Admin12345')
     r = _login(client, 'admin2@example.com', 'nope')
     assert r.status_code == 401
+    assert r.get_json() == {'error': 'Auth::WrongCredentials'}
 
 def test_spa_requires_auth(app):
     fresh = app.test_client()

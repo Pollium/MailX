@@ -28,7 +28,6 @@ from mailu.core.sessions import MailuSession, MailuSessionInterface
 COOKIE = 'mailu_accounts'
 HEADER = 'X-Mailu-Account'
 NEW = 'new'
-MAX_ACCOUNTS = 5
 PREFIX = b'accounts-'
 
 class Bundle:
@@ -52,7 +51,7 @@ class Bundle:
         if not isinstance(entries, list):
             return cls(app)
         clean = [e if isinstance(e, dict) and e.get('key') and e.get('email') else None
-                 for e in entries[:MAX_ACCOUNTS]]
+                 for e in entries]
         return cls(app, bid, clean)
 
     def entry(self, slot):
@@ -78,7 +77,7 @@ class Bundle:
         for i, e in enumerate(self.entries):
             if e is None:
                 return i
-        return len(self.entries) if len(self.entries) < MAX_ACCOUNTS else None
+        return len(self.entries)
 
     def set(self, slot, key, email):
         key = key.decode('ascii') if isinstance(key, bytes) else key
@@ -138,9 +137,10 @@ class Bundle:
 def _parse_slot(raw):
     if raw == NEW:
         return None
-    if raw.isdigit() and int(raw) < MAX_ACCOUNTS:
-        return int(raw)
-    return -1
+    try:
+        return int(raw) if raw.isdecimal() else -1
+    except ValueError:
+        return -1
 
 class AccountsSessionInterface(MailuSessionInterface):
     """Elige la sesión por ``X-Mailu-Account``. Sin cabecera, igual que Mailu."""

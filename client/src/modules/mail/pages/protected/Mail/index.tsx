@@ -1,11 +1,11 @@
-import { Navigate } from 'react-router-dom';
-import { useAuthStore } from '@/modules/auth/store/auth';
 import { mailPathFor } from '@/modules/auth/hooks/useAccountSwitch';
+import { useAuthStore } from '@/modules/auth/store/auth';
+import { Navigate } from 'react-router-dom';
 
-// /mail lleva al correo de la cuenta activa (/mail/u/:slot).
-function MailIndex() {
-    const activeSlot = useAuthStore((s) => s.activeSlot);
+const Mail = () => {
+    const activeSlot = useAuthStore((state) => state.activeSlot);
+
     return <Navigate to={mailPathFor(activeSlot ?? 0)} replace />;
-}
+};
 
-export default MailIndex;
+export default Mail;

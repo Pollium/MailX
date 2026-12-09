@@ -1,87 +1,77 @@
-import { Button } from '@heroui/react';
+import AliasDialog from '@/modules/aliases/components/AliasDialog';
+import AliasRow from '@/modules/aliases/components/AliasRow';
+import Page from '@/shared/components/layout/Page';
+import ConfirmDialog from '@/shared/components/overlay/ConfirmDialog';
+import Band from '@/shared/components/ui/Band';
+import Bar from '@/shared/components/ui/Bar';
+import Crumb from '@/shared/components/ui/Crumb';
+import ListState from '@/shared/components/ui/ListState';
+import SearchBox from '@/shared/components/ui/SearchBox';
+import Tool from '@/shared/components/ui/Tool';
+import { aliasCopy } from '@/modules/aliases/i18n/errors';
+import { Alias, aliasRoutes } from '@/modules/aliases/contracts/alias';
+import { notify } from '@/shared/services/toast';
+import { domainOf } from '@/shared/utils/account';
+import { groupBy } from '@/shared/utils/group';
+import { useMutation } from '@pollium/readable-react/query/useMutation';
+import { useQuery } from '@pollium/readable-react/query/useQuery';
 import { AtSign, Plus } from 'lucide-react';
-import { PageHeader, PageHeaderAction } from '@/shared/components/crud/PageHeader';
-import { ResourceListState } from '@/shared/components/crud/ResourceListState';
-import RowActions from '@/shared/components/crud/RowActions';
-import PageBody from '@/shared/components/layout/PageBody';
-import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
-import { useCrudListState } from '@/shared/hooks/crud/useCrudListState';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { useAliases } from '@/modules/aliases/hooks/useAliases';
-import { getAliasColumns } from '@/modules/aliases/components/columns';
-import { AliasFormDialog } from '@/modules/aliases/components/AliasFormDialog';
-import type { Alias } from '@/modules/aliases/contracts/alias';
+import { useState } from 'react';
+
+type Editing = { alias: Alias | null } | null;
 
 const Aliases = () => {
-    const { list, create, update, remove } = useAliases();
+    const list = useQuery(aliasRoutes.list);
+    const remove = useMutation(aliasRoutes.remove);
+    const [text, setText] = useState('');
+    const [editing, setEditing] = useState<Editing>(null);
+    const [doomed, setDoomed] = useState<Alias | null>(null);
 
-    const state = useCrudListState<Alias>({
-        remove: (id) => remove.send(id),
-        removing: remove.loading,
-        getId: (a) => a.email,
-        deletedMessage: (a) => `Alias ${a.email} borrado.`,
-        deleteErrorFallback: 'No se pudo borrar el alias.',
-    });
-
-    const columns = getAliasColumns();
+    const confirmRemove = async (alias: Alias) => {
+        try{
+            await remove.run({ path: { email: alias.email } });
+            notify.success(`Borraste ${alias.email}.`);
+            setDoomed(null);
+        }catch(error: unknown){
+            notify.failure(error, aliasCopy);
+        }
+    };
 
     return (
-        <PageBody width='wide'>
-            <div className='space-y-6'>
-                <PageHeader
-                    title='Alias'
-                    description='Gestiona los alias de correo de Mailu.'
-                    action={<PageHeaderAction icon={Plus} label='Nuevo alias' onClick={state.openCreate} />}
-                />
+        <Page
+            bar={(
+                <Bar actions={(
+                    <>
+                        <SearchBox value={text} onChange={setText} placeholder='Buscar alias' />
+                        <Tool icon={Plus} label='Nuevo alias' tone='outline' onPress={() => setEditing({ alias: null })} />
+                    </>
+                )}>
+                    <Crumb icon={AtSign} label='Alias' count={list.data?.length} />
+                </Bar>
+            )}
+        >
+            <ListState query={list} empty='Aún no hay alias.' text={text} fieldsOf={(alias) => [alias.email, alias.comment, ...alias.destination]} copy={aliasCopy}>
+                {(aliases) => groupBy(aliases, (alias) => domainOf(alias.email)).map(([domain, group]) => (
+                    <div key={domain}>
+                        <Band count={group.length}>{domain}</Band>
+                        {group.map((alias) => <AliasRow key={alias.email} alias={alias} onOpen={() => setEditing({ alias })} onRemove={() => setDoomed(alias)} />)}
+                    </div>
+                ))}
+            </ListState>
 
-                <ResourceListState
-                    label='Alias'
-                    loading={list.loading}
-                    error={list.error}
-                    data={list.data}
-                    columns={columns}
-                    getRowId={(a) => a.email}
-                    renderActions={(a) => <RowActions onEdit={() => state.openEdit(a)} onDelete={() => state.setToDelete(a)} isBusy={state.busyId === a.email} />}
-                    searchPlaceholder='Buscar alias…'
-                    errorFallback='No se pudieron cargar los alias.'
-                    emptyState={
-                        <EmptyState
-                            icon={AtSign}
-                            title='No hay alias todavía'
-                            description='Crea un alias para redirigir correo a una o varias direcciones.'
-                            action={
-                                <Button onPress={state.openCreate}>
-                                    <Plus className='size-4' />
-                                    Nuevo alias
-                                </Button>
-                            }
-                        />
-                    }
-                />
+            {editing === null ? null : <AliasDialog alias={editing.alias} onClose={() => setEditing(null)} />}
 
-                <AliasFormDialog
-                    open={state.formOpen}
-                    onOpenChange={state.setFormOpen}
-                    alias={state.editing}
-                    onCreate={(input) => create.send(input)}
-                    onUpdate={(id, input) => update.send(id, input)}
-                />
-
-                <ConfirmDeleteDialog
-                    item={state.toDelete}
-                    onOpenChange={(open) => !open && state.setToDelete(null)}
-                    onConfirm={state.confirmDelete}
-                    pending={state.deletePending}
-                    title='¿Borrar alias?'
-                    describe={(alias) => (
-                        <>
-                            Se eliminará el alias <strong>{alias.email}</strong> de forma permanente.
-                            Esta acción no se puede deshacer.
-                        </>
-                    )}
-                />
-            </div>
-        </PageBody>
+            <ConfirmDialog
+                isOpen={doomed !== null}
+                title='Borrar alias'
+                confirmLabel='Borrar'
+                isBusy={remove.loading}
+                onConfirm={() => doomed !== null && void confirmRemove(doomed)}
+                onClose={() => setDoomed(null)}
+            >
+                {doomed?.email} dejará de recibir correo. No se puede deshacer.
+            </ConfirmDialog>
+        </Page>
     );
 };
 

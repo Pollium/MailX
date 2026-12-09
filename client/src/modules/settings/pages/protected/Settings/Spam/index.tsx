@@ -1,10 +1,11 @@
-import PageBody from '@/shared/components/layout/PageBody';
-import { SpamSection } from '@/modules/settings/components/sections/SpamSection';
+import MeState from '@/modules/settings/components/MeState';
+import SpamForm from '@/modules/settings/components/SpamForm';
+import SettingsPage from '@/modules/settings/components/SettingsPage';
 
-const SettingsSpam = () => (
-    <PageBody>
-        <SpamSection />
-    </PageBody>
+const Spam = () => (
+    <SettingsPage title='Antispam' note='Cuánto filtra el correo no deseado.'>
+        <MeState>{(me) => <SpamForm me={me} />}</MeState>
+    </SettingsPage>
 );
 
-export default SettingsSpam;
+export default Spam;

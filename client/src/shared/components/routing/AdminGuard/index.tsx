@@ -1,11 +1,10 @@
-import { Navigate, Outlet } from 'react-router-dom';
 import { useSession } from '@/shared/hooks/routing/useSession';
+import { Navigate, Outlet } from 'react-router-dom';
 
-// Panel de administración: requiere hasPanelAccess (global_admin o domain_manager).
 const AdminGuard = () => {
     const { hasPanelAccess } = useSession();
-    if (!hasPanelAccess) return <Navigate to='/mail' replace />;
-    return <Outlet />;
+
+    return hasPanelAccess ? <Outlet /> : <Navigate to='/mail' replace />;
 };
 
 export default AdminGuard;

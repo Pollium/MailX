@@ -1,288 +1,137 @@
-import { useState } from 'react';
-import PageBody from '@/shared/components/layout/PageBody';
-import { Link, useParams } from 'react-router-dom';
-import { Button, ScrollShadow, Spinner } from '@heroui/react';
-import { AlertTriangle, ArrowLeft, Download, KeyRound, RefreshCw } from 'lucide-react';
-import { ApiError } from '@/shared/services/ApiError';
+import DomainDialog from '@/modules/domains/components/DomainDialog';
+import DnsCheckLine from '@/modules/domains/components/DnsCheckLine';
+import DnsRecordLine from '@/modules/domains/components/DnsRecordLine';
+import ManagersSection from '@/modules/managers/components/ManagersSection';
+import Page from '@/shared/components/layout/Page';
+import ConfirmDialog from '@/shared/components/overlay/ConfirmDialog';
+import Bar from '@/shared/components/ui/Bar';
+import Empty from '@/shared/components/ui/Empty';
+import Failure from '@/shared/components/ui/Failure';
+import Property from '@/shared/components/ui/Property';
+import Section from '@/shared/components/ui/Section';
+import Tool from '@/shared/components/ui/Tool';
+import { domainCopy } from '@/modules/domains/i18n/errors';
+import { Domain, domainRoutes } from '@/modules/domains/contracts/domain';
+import { download } from '@/shared/services/download';
 import { notify } from '@/shared/services/toast';
-import { Modal } from '@/shared/components/overlay/Modal';
-import { ManagersCard } from '@/modules/managers/components/ManagersCard';
-import { DnsStatusBadge } from '@/modules/domains/components/DnsStatusBadge';
-import { DnsRecordCard } from '@/modules/domains/components/DnsRecordCard';
-import {
-    useDomain,
-    useDomainDnsCheck,
-    useRegenerateDkim,
-} from '@/modules/domains/hooks/useDomains';
-import { zonefileUrl } from '@/modules/domains/api/api';
-import type { DnsCheckItem } from '@/modules/domains/contracts/domain';
+import { formatBytes } from '@/shared/utils/format';
+import { Spinner } from '@heroui/react';
+import { useMutation } from '@pollium/readable-react/query/useMutation';
+import { useQuery } from '@pollium/readable-react/query/useQuery';
+import { Download, Globe, KeyRound, Pencil, RotateCw } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 
-function DnsCheckRow({ item, domain }: { item: DnsCheckItem; domain: string }) {
-    const needsAction = item.status === 'missing' || item.status === 'mismatch';
-    return (
-        <div className='rounded-md border border-border p-3'>
-            <div className='flex items-center justify-between gap-3'>
-                <span className='text-sm font-medium'>{item.label}</span>
-                <DnsStatusBadge status={item.status} />
-            </div>
-            {needsAction && item.expected ? (
-                <div className='mt-2 space-y-1.5'>
-                    <p className='text-xs text-muted-foreground'>
-                        {item.status === 'missing'
-                            ? 'Crea este registro en tu DNS:'
-                            : 'Tu DNS no coincide. Debería ser:'}
-                    </p>
-                    <DnsRecordCard record={item.expected} domain={domain} status={item.status} />
-                    {item.found && (
-                        <div className='space-y-0.5'>
-                            <p className='text-xs text-muted-foreground'>Encontrado ahora</p>
-                            <ScrollShadow orientation='horizontal' hideScrollBar className='min-w-0 flex-1'>
-                                <code className='block rounded bg-muted-surface px-2 py-1 font-mono text-xs text-muted-foreground'>
-                                    {item.found}
-                                </code>
-                            </ScrollShadow>
-                        </div>
-                    )}
-                </div>
-            ) : (
-                item.found && (
-                    <div className='mt-2 space-y-0.5'>
-                        <p className='text-xs text-muted-foreground'>Encontrado</p>
-                        <ScrollShadow orientation='horizontal' hideScrollBar className='min-w-0 flex-1'>
-                            <code className='block rounded bg-muted-surface px-2 py-1 font-mono text-xs text-muted-foreground'>
-                                {item.found}
-                            </code>
-                        </ScrollShadow>
-                    </div>
-                )
-            )}
-        </div>
-    );
-}
+const limitOf = (value: number): string => (value < 0 ? 'Sin límite' : String(value));
+
+const recordsOf = (domain: Domain): string[] => [
+    domain.dns.mx,
+    domain.dns.spf,
+    domain.dns.dkim,
+    domain.dns.dmarc,
+    domain.dns.dmarcReport,
+    ...domain.dns.tlsa ?? [],
+    ...domain.dns.autoconfig ?? []
+].filter((record): record is string => record !== null);
 
 const DomainDetail = () => {
     const { name = '' } = useParams();
-    const domainQuery = useDomain(name);
-    const dnsCheck = useDomainDnsCheck(name);
-    const regenerate = useRegenerateDkim();
-    const [confirmOpen, setConfirmOpen] = useState(false);
+    const detail = useQuery(domainRoutes.get, { path: { name } });
+    const check = useQuery(domainRoutes.dnsCheck, { path: { name } }, { fresh: true });
+    const regenerate = useMutation(domainRoutes.regenerateDkim, { path: { name }, invalidates: [domainRoutes.dnsCheck] });
+    const [isEditing, setEditing] = useState(false);
+    const [isRegenerating, setRegenerating] = useState(false);
+    const domain = detail.data;
 
-    const domain = domainQuery.data;
+    const saveZonefile = async () => {
+        try{
+            await download(domainRoutes.zonefile, { path: { name } }, `${name}.zone`);
+        }catch(error: unknown){
+            notify.failure(error, domainCopy);
+        }
+    };
 
-    if (domainQuery.loading) {
-        return (
-            <PageBody width='wide'>
-                <div className='flex h-40 items-center justify-center'>
-                    <Spinner />
-                </div>
-            </PageBody>
-        );
-    }
-
-    if (domainQuery.error || !domain) {
-        const message =
-            domainQuery.error instanceof ApiError
-                ? domainQuery.error.message
-                : 'No se pudo cargar el dominio.';
-        return (
-            <PageBody width='wide'>
-                <div className='rounded-md border border-destructive/50 p-4 text-sm text-destructive'>
-                    {message}
-                </div>
-            </PageBody>
-        );
-    }
-
-    const dns = domain.dns;
-    const hasDns =
-        dns &&
-        (dns.mx ||
-            dns.spf ||
-            dns.dkim ||
-            dns.dmarc ||
-            dns.dmarcReport ||
-            (dns.tlsa && dns.tlsa.length > 0) ||
-            (dns.autoconfig && dns.autoconfig.length > 0));
-
-    const missingLabels = (dnsCheck.data?.checks ?? [])
-        .filter((c) => c.status === 'missing')
-        .map((c) => c.label);
-
-    const onRegenerateDkim = async () => {
-        try {
-            await regenerate.send(domain.name);
-            await domainQuery.send();
-            notify.success('Claves DKIM/DMARC regeneradas.');
-            setConfirmOpen(false);
-        } catch (err) {
-            notify.error(err instanceof ApiError ? err.message : 'No se pudo regenerar.');
+    const confirmRegenerate = async () => {
+        try{
+            await regenerate.run();
+            notify.success('Claves DKIM nuevas. Actualiza el registro en tu DNS.');
+            setRegenerating(false);
+        }catch(error: unknown){
+            notify.failure(error, domainCopy);
         }
     };
 
     return (
-        <PageBody width='wide'>
-            <div className='space-y-6'>
-                <div className='flex items-center gap-3'>
-                    <Link
-                        to='/domains'
-                        aria-label='Volver'
-                        className='inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted-surface'
-                    >
-                        <ArrowLeft className='size-4' />
+        <Page
+            bar={(
+                <Bar actions={domain === null ? null : (
+                    <>
+                        <Tool icon={Download} label='Zonefile' onPress={() => void saveZonefile()} />
+                        <Tool icon={Pencil} label='Editar' tone='outline' onPress={() => setEditing(true)} />
+                    </>
+                )}>
+                    <Link to='/domains' className='flex items-center gap-2 text-sm text-muted hover:text-foreground'>
+                        <Globe className='size-4' aria-hidden='true' />
+                        Dominios
                     </Link>
-                    <div>
-                        <h1 className='text-2xl font-semibold tracking-tight'>{domain.name}</h1>
-                        <p className='text-sm text-muted-foreground'>
-                            {domain.comment ?? 'Detalle del dominio'}
-                        </p>
+                    <span className='text-faint' aria-hidden='true'>/</span>
+                    <span className='truncate text-sm font-medium'>{name}</span>
+                </Bar>
+            )}
+        >
+            {detail.error !== undefined && domain === null ? <Failure error={detail.error} onRetry={detail.reload} copy={domainCopy} /> : null}
+            {domain === null ? null : (
+                <div className='mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 pt-8 sm:px-6'>
+                    <div className='flex flex-col gap-1'>
+                        <h1 className='text-xl font-semibold tracking-tight'>{domain.name}</h1>
+                        {domain.comment === null ? null : <p className='text-sm text-muted'>{domain.comment}</p>}
                     </div>
+
+                    <div className='flex flex-col gap-0.5'>
+                        <Property label='Usuarios'>{limitOf(domain.maxUsers)}</Property>
+                        <Property label='Alias'>{limitOf(domain.maxAliases)}</Property>
+                        <Property label='Cuota por buzón'>{formatBytes(domain.maxQuotaBytes, { zeroAs: 'Sin límite' })}</Property>
+                        <Property label='Registro'>{domain.signupEnabled ? 'Abierto' : 'Cerrado'}</Property>
+                        <Property label='Alternativos'>{domain.alternatives.length === 0 ? <span className='text-faint'>Ninguno</span> : domain.alternatives.join(', ')}</Property>
+                    </div>
+
+                    <ManagersSection domain={domain.name} />
+
+                    <Section
+                        title='Verificación DNS'
+                        note='Lo que el DNS publica ahora, comparado con lo que Mailu espera.'
+                        aside={<Tool icon={RotateCw} label='Verificar' isDisabled={check.loading} onPress={check.reload} />}
+                    >
+                        {check.loading && check.data === null ? <div className='grid h-20 place-items-center'><Spinner size='sm' /></div> : null}
+                        {check.error !== undefined ? <Failure error={check.error} onRetry={check.reload} /> : null}
+                        {check.data?.checks.map((item) => <DnsCheckLine key={item.type} item={item} />)}
+                    </Section>
+
+                    <Section
+                        title='Registros'
+                        note='Publica estos registros en tu proveedor DNS.'
+                        aside={<Tool icon={KeyRound} label='Regenerar DKIM' onPress={() => setRegenerating(true)} />}
+                    >
+                        {recordsOf(domain).length === 0 ? <Empty>Este dominio aún no tiene registros.</Empty> : null}
+                        {recordsOf(domain).map((record) => <DnsRecordLine key={record} record={record} domain={domain.name} />)}
+                    </Section>
                 </div>
+            )}
 
-                <ManagersCard domain={domain.name} />
+            {isEditing && domain !== null ? <DomainDialog domain={domain} onClose={() => setEditing(false)} /> : null}
 
-                <div className='rounded-xl border border-border bg-card p-5 text-card-foreground'>
-                    <div className='flex flex-row items-start justify-between gap-4'>
-                        <div className='space-y-1'>
-                            <h2 className='text-base font-semibold'>Registros DNS</h2>
-                            <p className='text-sm text-muted-foreground'>
-                                Configura estos registros en tu proveedor DNS.
-                            </p>
-                        </div>
-                        <div className='flex shrink-0 items-center gap-2'>
-                            <a
-                                href={zonefileUrl(domain.name)}
-                                download
-                                className='inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted-surface'
-                            >
-                                <Download className='size-4' />
-                                <span className='hidden sm:inline'>Zonefile</span>
-                            </a>
-                            <Button
-                                variant='outline'
-                                size='sm'
-                                isDisabled={regenerate.loading}
-                                isPending={regenerate.loading}
-                                onPress={() => setConfirmOpen(true)}
-                            >
-                                <KeyRound className='size-4' />
-                                <span className='hidden sm:inline'>Regenerar DKIM</span>
-                            </Button>
-                        </div>
-                    </div>
-                    <div className='mt-4 space-y-3'>
-                        {dns?.mx && <DnsRecordCard record={dns.mx} domain={domain.name} />}
-                        {dns?.spf && <DnsRecordCard record={dns.spf} domain={domain.name} />}
-                        {dns?.dkim ? (
-                            <DnsRecordCard record={dns.dkim} domain={domain.name} />
-                        ) : (
-                            <div className='rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground'>
-                                Las claves DKIM aún no se han generado. Pulsa{' '}
-                                <strong>Regenerar DKIM</strong> para obtener los registros DKIM y DMARC
-                                de este dominio.
-                            </div>
-                        )}
-                        {dns?.dmarc && <DnsRecordCard record={dns.dmarc} domain={domain.name} />}
-                        {dns?.dmarcReport && (
-                            <DnsRecordCard record={dns.dmarcReport} domain={domain.name} />
-                        )}
-                        {dns?.tlsa?.map((r, i) => (
-                            <DnsRecordCard key={`tlsa-${i}`} record={r} domain={domain.name} />
-                        ))}
-                        {dns?.autoconfig?.map((r, i) => (
-                            <DnsRecordCard key={`auto-${i}`} record={r} domain={domain.name} />
-                        ))}
-                        {!hasDns && (
-                            <p className='text-sm text-muted-foreground'>
-                                No hay registros DNS disponibles.
-                            </p>
-                        )}
-                    </div>
-                </div>
-
-                <div className='rounded-xl border border-border bg-card p-5 text-card-foreground'>
-                    <div className='flex flex-row items-start justify-between gap-4'>
-                        <div className='space-y-1'>
-                            <h2 className='text-base font-semibold'>Verificar DNS</h2>
-                            <p className='text-sm text-muted-foreground'>
-                                Compara los registros esperados con los publicados en tu DNS.
-                            </p>
-                        </div>
-                        <Button
-                            variant='outline'
-                            size='sm'
-                            className='shrink-0'
-                            onPress={() => void dnsCheck.send()}
-                            isDisabled={dnsCheck.loading}
-                            isPending={dnsCheck.loading}
-                        >
-                            <RefreshCw className='size-4' />
-                            <span className='hidden sm:inline'>Revalidar</span>
-                        </Button>
-                    </div>
-                    <div className='mt-4 space-y-3'>
-                        {missingLabels.length > 0 && (
-                            <div className='flex items-start gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive'>
-                                <AlertTriangle className='mt-0.5 size-4 shrink-0' />
-                                <p>
-                                    Configuración DNS incompleta: falta{' '}
-                                    <strong>{missingLabels.join(', ')}</strong>. Hasta publicar estos
-                                    registros en tu DNS, este dominio no funcionará correctamente para el
-                                    correo.
-                                </p>
-                            </div>
-                        )}
-                        {dnsCheck.error && (
-                            <p className='text-sm text-destructive'>
-                                {dnsCheck.error instanceof ApiError
-                                    ? dnsCheck.error.message
-                                    : 'No se pudo verificar el DNS.'}
-                            </p>
-                        )}
-                        {dnsCheck.loading && (
-                            <div className='flex items-center gap-2 text-sm text-muted-foreground'>
-                                <Spinner />
-                                Consultando DNS en vivo…
-                            </div>
-                        )}
-                        {dnsCheck.data?.checks.map((item) => (
-                            <DnsCheckRow key={item.type} item={item} domain={domain.name} />
-                        ))}
-                    </div>
-                </div>
-
-                <Modal
-                    isOpen={confirmOpen}
-                    onClose={() => !regenerate.loading && setConfirmOpen(false)}
-                    size='sm'
-                >
-                    <div className='space-y-4'>
-                        <div className='space-y-1'>
-                            <h2 className='text-lg font-semibold'>¿Regenerar claves DKIM/DMARC?</h2>
-                            <p className='text-sm text-muted-foreground'>
-                                Se generará un par de claves nuevo para {domain.name}. El registro DKIM
-                                cambiará y deberás actualizarlo en tu DNS, o los correos firmados con la
-                                clave anterior podrían fallar la verificación hasta que propague.
-                            </p>
-                        </div>
-                        <div className='flex justify-end gap-2'>
-                            <Button
-                                variant='ghost'
-                                onPress={() => setConfirmOpen(false)}
-                                isDisabled={regenerate.loading}
-                            >
-                                Cancelar
-                            </Button>
-                            <Button
-                                onPress={() => void onRegenerateDkim()}
-                                isPending={regenerate.loading}
-                            >
-                                Regenerar
-                            </Button>
-                        </div>
-                    </div>
-                </Modal>
-            </div>
-        </PageBody>
+            <ConfirmDialog
+                isOpen={isRegenerating}
+                title='Regenerar claves DKIM'
+                confirmLabel='Regenerar'
+                isDanger={false}
+                isBusy={regenerate.loading}
+                onConfirm={() => void confirmRegenerate()}
+                onClose={() => setRegenerating(false)}
+            >
+                El registro DKIM de {name} cambiará. Hasta que publiques el nuevo, el correo firmado puede no verificarse.
+            </ConfirmDialog>
+        </Page>
     );
 };
 

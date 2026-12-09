@@ -1,230 +1,182 @@
 @import "@heroui/styles";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
 
-/* Tailwind v4: activar la variante `dark:` por clase `.dark` (antes darkMode: ['class']). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-    --canvas: #f5f5f5;
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(240 10% 3.9%);
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: hsl(var(--muted-foreground));
-    --muted-surface: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent-surface: 240 4.8% 95.9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: hsl(240 5.9% 90%);
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
-    --radius: 0.5rem;
+@theme {
+    --text-2xs: 0.71875rem;
+    --text-2xs--line-height: 1rem;
+    --text-xs: 0.75rem;
+    --text-xs--line-height: 1rem;
+    --text-sm: 0.8125rem;
+    --text-sm--line-height: 1.25rem;
+    --text-base: 0.9375rem;
+    --text-base--line-height: 1.5rem;
+    --text-lg: 1.0625rem;
+    --text-lg--line-height: 1.5rem;
+    --text-xl: 1.25rem;
+    --text-xl--line-height: 1.75rem;
+    --text-2xl: 1.375rem;
+    --text-2xl--line-height: 2rem;
+
+    --animate-panel-in: panel-in 160ms ease-out;
+
+    @keyframes panel-in {
+        from {
+            opacity: 0;
+            transform: translateX(0.75rem);
+        }
+    }
 }
 
-.dark {
-    --canvas: #090909;
-    --background: hsl(240 10% 3.9%);
-    --foreground: hsl(0 0% 98%);
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted-surface: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent-surface: 240 3.7% 15.9%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: hsl(240 3.7% 15.9%);
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-}
-
-/*
- * Mapa de tokens de diseño (equivale al theme.extend de tailwind.config.ts).
- * `inline` hace que las utilidades incrusten el valor, de modo que las
- * sobre-escrituras de `.dark` sigan cascadeando (patrón shadcn en v4).
- */
 @theme inline {
-    --color-canvas: var(--canvas);
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-    --color-border: var(--border);
-    --color-input: hsl(var(--input));
-    --color-ring: hsl(var(--ring));
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-
-    --color-primary: hsl(var(--primary));
-    --color-primary-foreground: hsl(var(--primary-foreground));
-
-    --color-secondary: hsl(var(--secondary));
-    --color-secondary-foreground: hsl(var(--secondary-foreground));
-
-    --color-destructive: hsl(var(--destructive));
-    --color-destructive-foreground: hsl(var(--destructive-foreground));
-
-    --color-muted: var(--muted);
-    --color-muted-surface: hsl(var(--muted-surface));
-    --color-muted-foreground: hsl(var(--muted-foreground));
-
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent-surface: hsl(var(--accent-surface));
-
-    --color-popover: hsl(var(--popover));
-    --color-popover-foreground: hsl(var(--popover-foreground));
-
-    --color-card: hsl(var(--card));
-    --color-card-foreground: hsl(var(--card-foreground));
-
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    --color-side: var(--side);
+    --color-panel: var(--panel);
+    --color-band: var(--band);
+    --color-raised: var(--raised);
+    --color-line: var(--line);
+    --color-hover: var(--hover);
+    --color-pressed: var(--pressed);
+    --color-faint: var(--faint);
 }
 
-:root {
-    --dashboard-surface: rgba(244, 244, 245, 0.64);
-    --glass-backdrop: blur(28px) saturate(1.8);
-    --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
-    --layout-transition-duration: 420ms;
-    --app-header-height: 3.5rem;
+:root,
+.light,
+[data-theme="light"],
+.dark,
+[data-theme="dark"] {
+    --accent: var(--foreground);
+    --accent-foreground: var(--panel);
+    --accent-soft-foreground: var(--default-foreground);
+    --field-shadow: 0 0 0 0 transparent inset;
+    --field-border-width: 1px;
+    --field-border: var(--line);
+    --border: var(--line);
+    --row-height: 2.5rem;
 }
 
-.dark {
-    --dashboard-surface: rgba(16, 16, 17, 0.6);
+html[data-density='compact'] {
+    --row-height: 2rem;
 }
 
-.glass-surface {
-    -webkit-backdrop-filter: var(--glass-backdrop);
-    backdrop-filter: var(--glass-backdrop);
+html[data-density='comfortable'] {
+    --row-height: 3rem;
 }
 
-.chrome-frame {
-    padding: 0.5rem;
+:root,
+.light,
+[data-theme="light"] {
+    --side: #f4f4f5;
+    --panel: #ffffff;
+    --band: #f7f7f8;
+    --raised: #ffffff;
+    --line: #ebebed;
+    --hover: rgba(0, 0, 0, 0.03);
+    --pressed: rgba(0, 0, 0, 0.055);
+    --faint: #a0a1a8;
+    --foreground: #1c1d1f;
+    --muted: #6b6f76;
+    --background: var(--panel);
+    --surface: var(--panel);
+    --overlay: var(--raised);
+    --field-background: var(--panel);
 }
 
-.chrome-surface {
-    border-radius: 1rem;
+.dark,
+[data-theme="dark"] {
+    --side: #08090a;
+    --panel: #0f1011;
+    --band: #141516;
+    --raised: #1a1b1d;
+    --line: #1f2023;
+    --hover: rgba(255, 255, 255, 0.03);
+    --pressed: rgba(255, 255, 255, 0.06);
+    --faint: #5c6068;
+    --foreground: #f7f8f8;
+    --muted: #8a8f98;
+    --background: var(--panel);
+    --surface: var(--raised);
+    --overlay: var(--raised);
+    --field-background: var(--panel);
 }
 
-@media (width < 64rem) {
-    .chrome-frame {
-        padding: 0;
-    }
-
-    .chrome-surface {
-        border-radius: 0;
-    }
+html,
+body {
+    background-color: var(--side);
 }
 
-.app-sidebar {
-    width: 14rem;
-    transition: width var(--layout-transition-duration) var(--ease-emphasized);
+.auth-theme {
+    --text-xs: 0.75rem;
+    --text-xs--line-height: 1rem;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: 1.25rem;
+    --text-base: 1rem;
+    --text-base--line-height: 1.5rem;
+    --text-xl: 1.25rem;
+    --text-xl--line-height: 1.75rem;
+    --background: #f5f5f5;
+    --field-background: #fafafa;
+    --border: oklch(90% 0.004 286.32);
+    --field-border: var(--border);
+    --foreground: oklch(21.03% 0.0059 285.89);
+    --muted: oklch(0.51 0.013 286);
+    --accent: var(--foreground);
+    --accent-foreground: var(--background);
+    --focus: var(--foreground);
+    font-size: 1rem;
+    font-feature-settings: normal;
 }
 
-.app-sidebar[data-state='idle'] {
-    width: 0;
+.dark .auth-theme,
+[data-theme="dark"] .auth-theme {
+    --background: #090909;
+    --field-background: #111112;
+    --border: oklch(28% 0.006 286.033);
+    --foreground: oklch(99.11% 0 0);
+    --muted: oklch(70.5% 0.015 286.067);
+    --accent: var(--foreground);
+    --accent-foreground: var(--background);
+    --focus: var(--foreground);
 }
 
-.app-sidebar > * {
-    transition: opacity 240ms var(--ease-emphasized);
+.auth-theme .button {
+    --spacing: 0.3rem;
 }
 
-.app-sidebar[data-state='idle'] > * {
-    opacity: 0;
+* {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 }
 
-.sidebar-panel {
-    grid-area: 1 / 1;
-    transition:
-        opacity var(--layout-transition-duration) var(--ease-emphasized),
-        transform var(--layout-transition-duration) var(--ease-emphasized),
-        filter var(--layout-transition-duration) var(--ease-emphasized);
+*::-webkit-scrollbar {
+    display: none;
 }
 
-.sidebar-items > * {
-    transition: opacity var(--layout-transition-duration) var(--ease-emphasized)
-        var(--sidebar-item-delay, 0ms);
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--foreground);
+    -webkit-box-shadow: 0 0 0 1000px var(--field-background) inset;
+    caret-color: var(--foreground);
+    transition: background-color 9999s ease-out;
 }
 
-.sidebar-items > *:nth-child(2) { --sidebar-item-delay: 40ms; }
-.sidebar-items > *:nth-child(3) { --sidebar-item-delay: 80ms; }
-.sidebar-items > *:nth-child(4) { --sidebar-item-delay: 120ms; }
-.sidebar-items > *:nth-child(5) { --sidebar-item-delay: 160ms; }
-.sidebar-items > *:nth-child(6) { --sidebar-item-delay: 200ms; }
-.sidebar-items > *:nth-child(7) { --sidebar-item-delay: 240ms; }
-.sidebar-items > *:nth-child(8) { --sidebar-item-delay: 280ms; }
-.sidebar-items > *:nth-child(9) { --sidebar-item-delay: 320ms; }
-.sidebar-items > *:nth-child(10) { --sidebar-item-delay: 360ms; }
-
-.sidebar-panel[data-state='idle'] {
-    opacity: 0;
-    transform: translateX(8px);
-    filter: blur(4px);
-}
-
-.sidebar-panel--admin[data-state='idle'] {
-    transform: translateX(-8px);
-}
-
-.sidebar-panel[data-state='idle'] .sidebar-items > * {
-    opacity: 0;
-    transition-delay: 0ms;
-}
-
-.nav-indicator {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: color-mix(in oklab, var(--foreground) 6%, transparent);
-}
-
-@keyframes enter-rise {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-        filter: blur(6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-        filter: blur(0);
-    }
-}
-
-.animate-enter {
-    animation: enter-rise 0.6s var(--ease-emphasized) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .animate-enter {
-        animation: none;
-    }
-
-    .app-sidebar,
-    .app-sidebar > *,
-    .sidebar-panel,
-    .sidebar-items > * {
-        transition: none;
-    }
+body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv01", "ss03";
+    font-size: var(--text-sm);
+    color: var(--foreground);
 }
 
 @layer base {
     * {
-        @apply border-border;
+        @apply border-line;
     }
     body {
-        @apply bg-background text-foreground;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
     }
@@ -237,68 +189,5 @@
     }
     html[data-font-size='lg'] {
         font-size: 18px;
-    }
-
-    html[data-animations='off'] *,
-    html[data-animations='off'] *::before,
-    html[data-animations='off'] *::after {
-        animation-duration: 0.001ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
-    }
-}
-
-@layer components {
-    html[data-density='compact'] .mail-row {
-        @apply py-1.5;
-    }
-    html[data-density='regular'] .mail-row {
-        @apply py-2.5;
-    }
-    html[data-density='comfortable'] .mail-row {
-        @apply py-4;
-    }
-
-    .slider-input::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        height: 1rem;
-        width: 1rem;
-        border-radius: 9999px;
-        background: var(--background);
-        border: 2px solid hsl(var(--primary));
-        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.1);
-        cursor: pointer;
-        transition: transform 0.1s ease;
-    }
-    .slider-input::-webkit-slider-thumb:active {
-        transform: scale(1.1);
-    }
-    .slider-input::-moz-range-thumb {
-        height: 1rem;
-        width: 1rem;
-        border-radius: 9999px;
-        background: var(--background);
-        border: 2px solid hsl(var(--primary));
-        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.1);
-        cursor: pointer;
-    }
-}
-
-@layer utilities {
-    .scrollbar-thin {
-        scrollbar-width: thin;
-        scrollbar-color: var(--border) transparent;
-    }
-    .scrollbar-thin::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-    }
-    .scrollbar-thin::-webkit-scrollbar-thumb {
-        background-color: var(--border);
-        border-radius: 9999px;
-    }
-    .scrollbar-thin::-webkit-scrollbar-track {
-        background: transparent;
     }
 }

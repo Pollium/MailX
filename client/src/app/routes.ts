@@ -1,26 +1,21 @@
+import { DiscoveredRoute, PageLoader } from '@/shared/contracts/routing/route';
 import { parseRouteFile } from '@/shared/utils/routing/parseRouteFile';
-import type { DiscoveredRoute, PageLoader } from '@/shared/contracts/routing/route';
 
 const modules = import.meta.glob([
     '/src/modules/*/pages/{guest,protected,admin,globaladmin}/index.tsx',
-    '/src/modules/*/pages/{guest,protected,admin,globaladmin}/**/index.tsx',
+    '/src/modules/*/pages/{guest,protected,admin,globaladmin}/**/index.tsx'
 ]);
 
-export const discoverRoutes = (): DiscoveredRoute[] => {
-    const routes = Object.entries(modules).map(([file, load]) => {
-        const { tier, path } = parseRouteFile(file);
-        return { tier, path, load: load as PageLoader };
-    });
-
-    if(import.meta.env.DEV){
-        const seen = new Set<string>();
-        for(const route of routes){
-            if(seen.has(route.path)){
-                throw new Error(`Duplicate route path from folder discovery: ${route.path}`);
-            }
-            seen.add(route.path);
-        }
+const assertUnique = (routes: DiscoveredRoute[]) => {
+    const seen = new Set<string>();
+    for(const route of routes){
+        if(seen.has(route.path)) throw new Error(`Duplicate route path from folder discovery: ${route.path}`);
+        seen.add(route.path);
     }
+};
 
+export const discoverRoutes = (): DiscoveredRoute[] => {
+    const routes = Object.entries(modules).map(([file, load]) => ({ ...parseRouteFile(file), load: load as PageLoader }));
+    if(import.meta.env.DEV) assertUnique(routes);
     return routes;
 };

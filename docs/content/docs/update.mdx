@@ -1,0 +1,48 @@
+---
+title: Update and roll back
+description: Ship a new version and keep the previous one at hand.
+---
+
+## Update
+
+```sh
+cd mailx
+git pull
+SHA=$(git rev-parse --short HEAD)
+docker build --build-arg VERSION=$SHA -t mailu-spa/admin:fork-$SHA .
+
+cd /mailu
+docker tag mailu-spa/admin:fork mailu-spa/admin:previous
+docker tag mailu-spa/admin:fork-$SHA mailu-spa/admin:fork
+docker compose up -d --force-recreate admin
+```
+
+Sign-ins and incoming mail pause for the few seconds `admin` restarts; senders retry.
+
+## Roll back
+
+```sh
+docker tag mailu-spa/admin:previous mailu-spa/admin:fork
+docker compose up -d --force-recreate admin
+```
+
+## Running version
+
+```sh
+docker compose exec admin cat /version
+```
+
+## Back to the official image
+
+Restore the `admin` image in `docker-compose.yml`, drop `pull_policy: never` and recreate:
+
+```yaml
+  admin:
+    image: ${DOCKER_ORG:-ghcr.io/mailu}/${DOCKER_PREFIX:-}admin:${MAILU_VERSION:-2024.06}
+```
+
+```sh
+docker compose up -d --force-recreate admin
+```
+
+The database works both ways. Mail tags live in Redis and the official image ignores them.

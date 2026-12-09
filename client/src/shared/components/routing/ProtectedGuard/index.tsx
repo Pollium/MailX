@@ -5,8 +5,8 @@ import RouteLoader from '@/shared/components/routing/RouteLoader';
 const ProtectedGuard = () => {
     const { isLoading, isAuthenticated } = useSession();
 
-    if (isLoading) return <RouteLoader />;
-    if (!isAuthenticated) return <Navigate to='/sign-in' replace />;
+    if(isLoading) return <RouteLoader />;
+    if(!isAuthenticated) return <Navigate to='/sign-in' replace />;
     return <Outlet />;
 };
 

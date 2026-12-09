@@ -20,7 +20,7 @@ def tokens_list():
 @api.route('/tokens/<int:token_id>', methods=['GET'])
 @authenticated
 def tokens_get(token_id):
-    t = get_or_404(models.Token, token_id, 'Token')
+    t = get_or_404(models.Token, token_id)
     assert_can_act_on_email(t.user_email)
     return flask.jsonify(to_token(t))
 
@@ -32,7 +32,7 @@ def tokens_create():
     require(data, 'email')
     email = data['email']
     assert_can_act_on_email(email)
-    user = get_or_404(models.User, email, 'Usuario')
+    user = get_or_404(models.User, email)
     secret = secrets.token_urlsafe()
     t = models.Token(user=user, comment=data.get('comment'),
                      ip=data.get('authorizedIps') or [])
@@ -47,7 +47,7 @@ def tokens_create():
 @authenticated
 @csrf_protect
 def tokens_update(token_id):
-    t = get_or_404(models.Token, token_id, 'Token')
+    t = get_or_404(models.Token, token_id)
     assert_can_act_on_email(t.user_email)
     data = json_body()
     apply_writable(t, data, {'comment': 'comment'})
@@ -59,7 +59,7 @@ def tokens_update(token_id):
 @authenticated
 @csrf_protect
 def tokens_delete(token_id):
-    t = get_or_404(models.Token, token_id, 'Token')
+    t = get_or_404(models.Token, token_id)
     assert_can_act_on_email(t.user_email)
     models.db.session.delete(t)
     return commit_no_content()

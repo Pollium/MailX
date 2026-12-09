@@ -1,11 +1,10 @@
-import { Navigate, Outlet } from 'react-router-dom';
 import { useSession } from '@/shared/hooks/routing/useSession';
+import { Navigate, Outlet } from 'react-router-dom';
 
-// Requiere rol global_admin (alternatives, relays, admins).
 const GlobalAdminGuard = () => {
     const { isGlobalAdmin } = useSession();
-    if (!isGlobalAdmin) return <Navigate to='/dashboard' replace />;
-    return <Outlet />;
+
+    return isGlobalAdmin ? <Outlet /> : <Navigate to='/dashboard' replace />;
 };
 
 export default GlobalAdminGuard;

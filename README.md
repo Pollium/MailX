@@ -4,7 +4,7 @@ Fork del componente **admin** de [Mailu](https://mailu.io) 2024.06. Sustituye la
 web clásica por un SPA en React (panel de administración, ajustes y webmail) servido en
 `/admin`, con su API JSON en `/api`.
 
-- `client/`: SPA (React 19, HeroUI, Vite). Se compila dentro de la imagen.
+- `client/`: SPA (React 19, [Readable](https://github.com/Pollium/Readable), HeroUI, Tailwind 4, Vite 7). Se compila dentro de la imagen.
 - `server/`: backend Flask de Mailu más la API del SPA (`server/mailu/spa`).
 - `Dockerfile`: genera una imagen que **reemplaza** a `ghcr.io/mailu/admin`.
 
@@ -121,7 +121,7 @@ Otra opción es definir `INITIAL_ADMIN_ACCOUNT`, `INITIAL_ADMIN_DOMAIN` e
 ```sh
 docker compose ps admin                         # debe estar "healthy"
 docker compose logs --tail=50 admin             # sin líneas CRITICAL
-curl -sk https://mail.tu-dominio.com/api/health # {"status":"ok"}
+curl -sk https://mail.tu-dominio.com/api/health # {"data":{"status":"ok"}}
 ```
 
 En el navegador:
@@ -177,6 +177,7 @@ npm ci
 npm run typecheck
 npm run lint
 npm test
+npm run build
 
 # Servidor (necesita la imagen del paso 3, ejecuta pytest dentro de ella)
 cd ..

@@ -1,19 +1,27 @@
-import { object, string, optional, pipe, minLength } from 'valibot';
-import type { InferOutput } from 'valibot';
+import { defineErrors } from '@pollium/readable-contracts/errors';
+import { del, get, post } from '@pollium/readable-contracts/routing';
+import { tags } from 'typia';
 
-export const AlternativeSchema = object({
-    name: string(),
-    domain: string(),
-});
-export type Alternative = InferOutput<typeof AlternativeSchema>;
+export interface Alternative{
+    name: string;
+    domain: string;
+}
 
-export const CreateAlternativeSchema = object({
-    name: pipe(string(), minLength(1, 'FQDN del alternativo requerido')),
-    domain: pipe(string(), minLength(1, 'Dominio primario requerido')),
-});
-export type CreateAlternativeInput = InferOutput<typeof CreateAlternativeSchema>;
+export interface AlternativeInput{
+    name: string & tags.MinLength<1>;
+    domain: string & tags.MinLength<1>;
+}
 
-export const UpdateAlternativeSchema = object({
-    domain: optional(string()),
+export const alternativeRoutes = {
+    list: get<Alternative[]>('/alternatives'),
+    create: post<AlternativeInput>('/alternatives'),
+    remove: del('/alternatives/:name')
+};
+
+export const AlternativeErrors = defineErrors({
+    domain: 'Alternative',
+    causes: {
+        NotFound: 404,
+        Exists: 409
+    }
 });
-export type UpdateAlternativeInput = InferOutput<typeof UpdateAlternativeSchema>;

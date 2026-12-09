@@ -36,7 +36,7 @@ describe('useAuthStore', () => {
     });
 
     it('activates the preferred account and exposes its user', () => {
-        useAuthStore.getState().setAccounts([ana, bea], 5, 1);
+        useAuthStore.getState().setAccounts([ana, bea], 1);
         const s = useAuthStore.getState();
         expect(s.activeSlot).toBe(1);
         expect(s.user?.email).toBe('bea@example.com');
@@ -46,17 +46,17 @@ describe('useAuthStore', () => {
 
     it('keeps the account remembered by this tab after a reload', () => {
         sessionStorage.setItem('mailu.account', '3');
-        useAuthStore.getState().setAccounts([ana, bea, cris], 5);
+        useAuthStore.getState().setAccounts([ana, bea, cris]);
         expect(useAuthStore.getState().activeSlot).toBe(3);
     });
 
     it('ignores a preferred account whose session expired', () => {
-        useAuthStore.getState().setAccounts([ana, acct(1, 'bea@example.com', true)], 5, 1);
+        useAuthStore.getState().setAccounts([ana, acct(1, 'bea@example.com', true)], 1);
         expect(useAuthStore.getState().activeSlot).toBe(0);
     });
 
     it('is signed out when every account expired, but keeps them listed', () => {
-        useAuthStore.getState().setAccounts([acct(0, 'ana@example.com', true)], 5);
+        useAuthStore.getState().setAccounts([acct(0, 'ana@example.com', true)]);
         const s = useAuthStore.getState();
         expect(s.status).toBe('unauthenticated');
         expect(s.user).toBeNull();
@@ -64,14 +64,14 @@ describe('useAuthStore', () => {
     });
 
     it('refuses to activate an expired or unknown account', () => {
-        useAuthStore.getState().setAccounts([ana, acct(1, 'bea@example.com', true)], 5);
+        useAuthStore.getState().setAccounts([ana, acct(1, 'bea@example.com', true)]);
         expect(useAuthStore.getState().activate(1)).toBe(false);
         expect(useAuthStore.getState().activate(4)).toBe(false);
         expect(useAuthStore.getState().activeSlot).toBe(0);
     });
 
     it('expiring another account leaves the active one alone', () => {
-        useAuthStore.getState().setAccounts([ana, bea], 5, 0);
+        useAuthStore.getState().setAccounts([ana, bea], 0);
         expect(useAuthStore.getState().markExpired(1)).toBe(0);
         const s = useAuthStore.getState();
         expect(s.activeSlot).toBe(0);
@@ -79,13 +79,13 @@ describe('useAuthStore', () => {
     });
 
     it('expiring the active account moves to the next live one', () => {
-        useAuthStore.getState().setAccounts([ana, bea, cris], 5, 1);
+        useAuthStore.getState().setAccounts([ana, bea, cris], 1);
         expect(useAuthStore.getState().markExpired(1)).toBe(3);
         expect(useAuthStore.getState().user?.email).toBe('cris@example.com');
     });
 
     it('expiring the last live account signs out', () => {
-        useAuthStore.getState().setAccounts([ana], 5);
+        useAuthStore.getState().setAccounts([ana]);
         expect(useAuthStore.getState().markExpired(0)).toBeNull();
         expect(useAuthStore.getState().status).toBe('unauthenticated');
     });

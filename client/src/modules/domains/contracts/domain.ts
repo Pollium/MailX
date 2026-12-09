@@ -1,81 +1,73 @@
-import {
-    object,
-    string,
-    number,
-    boolean,
-    array,
-    nullable,
-    optional,
-    picklist,
-    pipe,
-    integer,
-    minValue,
-    minLength,
-} from 'valibot';
-import type { InferOutput } from 'valibot';
+import { defineErrors } from '@pollium/readable-contracts/errors';
+import { del, get, patch, post } from '@pollium/readable-contracts/routing';
+import { tags } from 'typia';
 
-export const DomainDnsSchema = object({
-    mx: optional(string()),
-    spf: optional(string()),
-    dkim: optional(string()),
-    dmarc: optional(string()),
-    dmarcReport: optional(string()),
-    tlsa: optional(array(string())),
-    autoconfig: optional(array(string())),
+export interface DomainDns{
+    mx: string | null;
+    spf: string | null;
+    dkim: string | null;
+    dmarc: string | null;
+    dmarcReport: string | null;
+    tlsa: string[] | null;
+    autoconfig: string[] | null;
+}
+
+export interface Domain{
+    name: string;
+    comment: string | null;
+    maxUsers: number;
+    maxAliases: number;
+    maxQuotaBytes: number;
+    signupEnabled: boolean;
+    alternatives: string[];
+    managers: string[];
+    dns: DomainDns;
+}
+
+export interface DomainInput{
+    name: string & tags.MinLength<1>;
+    comment: string;
+    maxUsers: number & tags.Type<'int32'> & tags.Minimum<-1>;
+    maxAliases: number & tags.Type<'int32'> & tags.Minimum<-1>;
+    maxQuotaBytes: number & tags.Type<'int64'> & tags.Minimum<0>;
+    signupEnabled: boolean;
+}
+
+export type DnsCheckStatus = 'ok' | 'mismatch' | 'missing' | 'error';
+
+export interface DnsCheckItem{
+    type: string;
+    label: string;
+    expected: string | null;
+    found: string | null;
+    status: DnsCheckStatus;
+}
+
+export interface DnsCheck{
+    checks: DnsCheckItem[];
+}
+
+export interface DnsSummaryItem{
+    name: string;
+    status: DnsCheckStatus;
+}
+
+export const domainRoutes = {
+    list: get<Domain[]>('/domains'),
+    dnsSummary: get<DnsSummaryItem[]>('/domains/dns-summary'),
+    get: get<Domain>('/domains/:name'),
+    create: post<DomainInput>('/domains'),
+    update: patch<DomainInput>('/domains/:name'),
+    remove: del('/domains/:name'),
+    regenerateDkim: post<never>('/domains/:name/dkim'),
+    dnsCheck: get<DnsCheck>('/domains/:name/dns-check'),
+    zonefile: get<Blob>('/domains/:name/zonefile')
+};
+
+export const DomainErrors = defineErrors({
+    domain: 'Domain',
+    causes: {
+        NotFound: 404,
+        Exists: 409
+    }
 });
-export type DomainDns = InferOutput<typeof DomainDnsSchema>;
-
-export const DomainSchema = object({
-    name: string(),
-    comment: nullable(string()),
-    maxUsers: number(),
-    maxAliases: number(),
-    maxQuotaBytes: number(),
-    signupEnabled: boolean(),
-    alternatives: array(string()),
-    managers: array(string()),
-    dns: optional(DomainDnsSchema),
-});
-export type Domain = InferOutput<typeof DomainSchema>;
-
-export const CreateDomainSchema = object({
-    name: pipe(string(), minLength(1, 'FQDN requerido')),
-    comment: optional(string()),
-    maxUsers: optional(pipe(number(), integer(), minValue(-1)), -1),
-    maxAliases: optional(pipe(number(), integer(), minValue(-1)), -1),
-    maxQuotaBytes: optional(pipe(number(), integer(), minValue(0)), 0),
-    signupEnabled: optional(boolean(), false),
-});
-export type CreateDomainInput = InferOutput<typeof CreateDomainSchema>;
-
-export const UpdateDomainSchema = object({
-    comment: optional(string()),
-    maxUsers: optional(pipe(number(), integer(), minValue(-1))),
-    maxAliases: optional(pipe(number(), integer(), minValue(-1))),
-    maxQuotaBytes: optional(pipe(number(), integer(), minValue(0))),
-    signupEnabled: optional(boolean()),
-});
-export type UpdateDomainInput = InferOutput<typeof UpdateDomainSchema>;
-
-export const DnsCheckStatusSchema = picklist(['ok', 'mismatch', 'missing', 'error']);
-export type DnsCheckStatus = InferOutput<typeof DnsCheckStatusSchema>;
-
-export const DnsCheckItemSchema = object({
-    type: string(),
-    label: string(),
-    expected: nullable(string()),
-    found: nullable(string()),
-    status: DnsCheckStatusSchema,
-});
-export type DnsCheckItem = InferOutput<typeof DnsCheckItemSchema>;
-
-export const DnsCheckResultSchema = object({
-    checks: array(DnsCheckItemSchema),
-});
-export type DnsCheckResult = InferOutput<typeof DnsCheckResultSchema>;
-
-export const DnsSummaryItemSchema = object({
-    name: string(),
-    status: DnsCheckStatusSchema,
-});
-export type DnsSummaryItem = InferOutput<typeof DnsSummaryItemSchema>;

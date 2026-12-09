@@ -1,235 +1,58 @@
-import * as React from 'react';
-import {
-    Archive,
-    MailOpen,
-    Paperclip,
-    ShieldAlert,
-    Star,
-    Trash2,
-} from 'lucide-react';
-import { cn } from '@/shared/utils/cn';
-import { MailAvatar } from '@/modules/mail/components/MailAvatar';
-import { MessageTags } from '@/modules/mail/components/TagChip';
-import { addressLabel, formatListDate } from '@/modules/mail/utils';
-import type { MailTag, MessageThread } from '@/modules/mail/contracts/mail';
+import Face from '@/shared/components/ui/Face';
+import { MailAddress, MailTag, MessageThread } from '@/modules/mail/contracts/mail';
+import { nameOf } from '@/modules/mail/utils/address';
+import { tagsOf } from '@/modules/mail/utils/tags';
+import { isFlagged, keywordsOf, latestOf } from '@/modules/mail/utils/threads';
+import { shortDate } from '@/shared/utils/format';
+import { Paperclip, Star } from 'lucide-react';
+import { ReactNode } from 'react';
 
-interface ThreadRowProps {
+interface ThreadRowProps{
     thread: MessageThread;
-    tagsByKeyword: Map<string, MailTag>;
-    outgoing: boolean;
+    tags: MailTag[];
+    isOutgoing: boolean;
     isSelected: boolean;
-    onSelect: () => void;
-    onToggleFlag: () => void;
-    onArchive: () => void;
-    onDelete: () => void;
-    onToggleSeen: () => void;
-    onSpam: () => void;
-    canArchive: boolean;
-    canSpam: boolean;
+    onOpen: () => void;
+    tools: ReactNode;
 }
 
-export function ThreadRow({
-    thread,
-    tagsByKeyword,
-    outgoing,
-    isSelected,
-    onSelect,
-    onToggleFlag,
-    onArchive,
-    onDelete,
-    onToggleSeen,
-    onSpam,
-    canArchive,
-    canSpam,
-}: ThreadRowProps) {
-    const msg = thread.root;
-    const count = thread.messageCount;
-    const unread = thread.unreadCount > 0;
+const MAX_NAMES = 3;
 
-    const outgoingContacts = msg.to;
-    const incomingContacts =
-        thread.participants.length > 0 ? thread.participants : msg.from;
-    const contacts = outgoing ? outgoingContacts : incomingContacts;
-    const primary = contacts[0];
-    const extraCount = contacts.length > 1 ? contacts.length - 1 : 0;
-    const primaryLabel = outgoing
-        ? primary
-            ? `Para: ${addressLabel(primary)}`
-            : 'Para: —'
-        : addressLabel(primary);
+const peopleOf = (addresses: MailAddress[]): MailAddress[] =>
+    addresses.filter((address, index) => addresses.findIndex((other) => other.address === address.address) === index);
+
+const ThreadRow = ({ thread, tags, isOutgoing, isSelected, onOpen, tools }: ThreadRowProps) => {
+    const people = peopleOf(isOutgoing ? thread.root.to : thread.participants);
+    const names = people.slice(0, MAX_NAMES).map(nameOf).join(', ') || '—';
+    const who = isOutgoing ? `Para: ${names}` : names;
+    const isUnread = thread.unreadCount > 0;
+    const preview = latestOf(thread).preview;
+    const marks = tagsOf(keywordsOf(thread), tags);
 
     return (
-        <li
-            className={cn(
-                'group/msg relative cursor-pointer transition-colors',
-                isSelected
-                    ? 'bg-muted-surface/70 ring-1 ring-inset ring-border'
-                    : 'hover:bg-muted-surface/40',
-            )}
-            onClick={onSelect}
-        >
-            <div className='mail-row flex items-start gap-3 px-4 pr-10'>
-                <MailAvatar address={primary} className='mt-0.5 size-8' />
-
-                <div className='min-w-0 flex-1'>
-                    <div className='flex items-baseline gap-2'>
-                        <span
-                            className={cn(
-                                'min-w-0 flex-1 truncate text-sm',
-                                unread
-                                    ? 'font-semibold text-foreground'
-                                    : 'font-medium text-foreground/80',
-                            )}
-                        >
-                            {primaryLabel}
-                            {extraCount > 0 && (
-                                <span className='ml-1 font-normal text-muted-foreground'>
-                                    +{extraCount}
-                                </span>
-                            )}
-                        </span>
-                        {msg.hasAttachments && (
-                            <Paperclip className='h-3.5 w-3.5 shrink-0 text-muted-foreground' />
-                        )}
-                        <span
-                            className={cn(
-                                'shrink-0 text-xs tabular-nums',
-                                unread
-                                    ? 'font-medium text-foreground'
-                                    : 'text-muted-foreground',
-                            )}
-                        >
-                            {formatListDate(msg.date)}
-                        </span>
-                        {unread && (
-                            <span
-                                aria-label='No leído'
-                                className='size-2 shrink-0 rounded-full bg-accent'
-                            />
-                        )}
-                    </div>
-                    <p
-                        className={cn(
-                            'mt-0.5 flex items-center gap-1.5 truncate text-sm',
-                            unread ? 'font-medium text-foreground' : 'text-foreground/70',
-                        )}
-                    >
-                        {count > 1 && (
-                            <span
-                                className='inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-muted-foreground/15 px-1 text-[10px] font-semibold tabular-nums text-muted-foreground'
-                                aria-label={`${count} mensajes en la conversación`}
-                            >
-                                {count}
-                            </span>
-                        )}
-                        <span className='truncate'>{msg.subject || '(sin asunto)'}</span>
-                    </p>
-                    {count > 1 ? (
-                        <p className='mt-0.5 truncate text-xs text-muted-foreground'>
-                            {count} mensajes en la conversación
-                        </p>
-                    ) : (
-                        msg.preview && (
-                            <p className='mt-0.5 truncate text-xs text-muted-foreground'>
-                                {msg.preview}
-                            </p>
-                        )
-                    )}
-                    <MessageTags
-                        keywords={msg.keywords}
-                        tags={tagsByKeyword}
-                        className='mt-1.5'
-                    />
-                </div>
-            </div>
-
-            <button
-                type='button'
-                aria-label={msg.flagged ? 'Quitar destacado' : 'Destacar'}
-                onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleFlag();
-                }}
-                className={cn(
-                    'absolute bottom-2 right-3 flex size-6 items-center justify-center rounded-md transition-colors',
-                    msg.flagged
-                        ? 'text-yellow-500'
-                        : 'text-muted-foreground/50 hover:text-foreground',
-                )}
-            >
-                <Star className={cn('size-4', msg.flagged && 'fill-yellow-400')} />
-            </button>
-
-            <div className='absolute bottom-2 right-10 hidden items-center gap-1 rounded-md border border-border bg-background/95 p-0.5 shadow-sm backdrop-blur group-hover/msg:flex'>
-                {canArchive && (
-                    <QuickAction
-                        label='Archivar'
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onArchive();
-                        }}
-                    >
-                        <Archive className='h-4 w-4' />
-                    </QuickAction>
-                )}
-                {canSpam && (
-                    <QuickAction
-                        label='Marcar como spam'
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onSpam();
-                        }}
-                    >
-                        <ShieldAlert className='h-4 w-4' />
-                    </QuickAction>
-                )}
-                <QuickAction
-                    label={msg.seen ? 'Marcar no leído' : 'Marcar leído'}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleSeen();
-                    }}
-                >
-                    <MailOpen className='h-4 w-4' />
-                </QuickAction>
-                <QuickAction
-                    label='Eliminar'
-                    destructive
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onDelete();
-                    }}
-                >
-                    <Trash2 className='h-4 w-4' />
-                </QuickAction>
-            </div>
-        </li>
+        <div className={`group relative flex items-center gap-3 border-b border-line/60 px-3 py-2 transition-colors has-[:focus-visible]:bg-hover @2xl:h-(--row-height) @2xl:px-4 @2xl:py-0 ${isSelected ? 'bg-pressed' : 'hover:bg-hover'}`}>
+            <button type='button' data-thread-row={thread.root.uid} aria-current={isSelected ? 'true' : undefined} onClick={onOpen} aria-label={`${who}: ${thread.subject}`} className='absolute inset-0 outline-none' />
+            <span aria-hidden='true' className={`size-1.5 shrink-0 rounded-full ${isUnread ? 'bg-indigo-500' : ''}`} />
+            <Face name={nameOf(people[0])} />
+            <span className='pointer-events-none flex min-w-0 flex-1 flex-col gap-0.5 @2xl:flex-row @2xl:items-center @2xl:gap-3'>
+                <span className={`flex min-w-0 items-center gap-1.5 text-sm @2xl:w-48 @2xl:shrink-0 ${isUnread ? 'font-medium text-foreground' : 'text-foreground/80'}`}>
+                    <span className='truncate'>{who}</span>
+                    {thread.messageCount > 1 ? <span className='text-xs font-normal tabular-nums text-faint'>{thread.messageCount}</span> : null}
+                </span>
+                <span className='min-w-0 truncate text-sm'>
+                    <span className={isUnread ? 'font-medium text-foreground' : 'text-foreground/80'}>{thread.subject || '(sin asunto)'}</span>
+                    {preview === null || preview === '' ? null : <span className='text-muted'> — {preview}</span>}
+                </span>
+            </span>
+            <span className='pointer-events-none flex shrink-0 items-center gap-2 text-muted group-hover:invisible group-has-[:focus-visible]:invisible'>
+                {marks.map((tag) => <span key={tag.keyword} title={tag.name} className='size-2 rounded-full' style={{ backgroundColor: tag.color }} />)}
+                {thread.messages.some((message) => message.hasAttachments) ? <Paperclip className='size-3.5' aria-label='Con adjuntos' /> : null}
+                {isFlagged(thread) ? <Star className='size-3.5 fill-amber-400 text-amber-400' aria-label='Destacada' /> : null}
+                <time dateTime={thread.latestDate ?? undefined} className='min-w-12 text-end text-xs tabular-nums'>{shortDate(thread.latestDate)}</time>
+            </span>
+            <span className='absolute inset-y-0 end-2 hidden items-center gap-0.5 group-hover:flex group-has-[:focus-visible]:flex @2xl:end-3'>{tools}</span>
+        </div>
     );
-}
+};
 
-function QuickAction({
-    label,
-    destructive,
-    onClick,
-    children,
-}: {
-    label: string;
-    destructive?: boolean;
-    onClick: (e: React.MouseEvent) => void;
-    children: React.ReactNode;
-}) {
-    return (
-        <button
-            type='button'
-            title={label}
-            aria-label={label}
-            onClick={onClick}
-            className={cn(
-                'flex h-7 w-7 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent-surface',
-                destructive ? 'hover:text-destructive' : 'hover:text-foreground',
-            )}
-        >
-            {children}
-        </button>
-    );
-}
+export default ThreadRow;

@@ -1,85 +1,68 @@
-import { useState } from 'react';
-import { Button, Spinner } from '@heroui/react';
-import { Send } from 'lucide-react';
+import Face from '@/shared/components/ui/Face';
+import Keys from '@/shared/components/ui/Keys';
+import Tool from '@/shared/components/ui/Tool';
+import { useAuthStore } from '@/modules/auth/store/auth';
+import { MessageFull, mailRoutes } from '@/modules/mail/contracts/mail';
+import { mailCopy } from '@/modules/mail/i18n/errors';
+import { nameOf, replyTargetsOf } from '@/modules/mail/utils/address';
+import { EMPTY_DRAFT, prefixSubject } from '@/modules/mail/utils/composer';
 import { notify } from '@/shared/services/toast';
-import { errorMessage } from '@/modules/mail/utils';
-import { useSendMessage } from '@/modules/mail/hooks/useMail';
-import { prefixSubject } from '@/modules/mail/utils/composerUtils';
-import type { MessageFull } from '@/modules/mail/contracts/mail';
+import { localPart } from '@/shared/utils/account';
+import { useMutation } from '@pollium/readable-react/query/useMutation';
+import { Maximize2 } from 'lucide-react';
+import { useState } from 'react';
 
-export function QuickReply({
-    message,
-    onExpand,
-}: {
+interface QuickReplyProps{
     message: MessageFull;
-    onExpand: () => void;
-}) {
-    const send = useSendMessage();
-    const [body, setBody] = useState('');
+    onExpand: (text: string) => void;
+}
 
-    const replyTargets = (
-        message.replyTo.length > 0 ? message.replyTo : message.from
-    ).map((a) => a.address);
+const QuickReply = ({ message, onExpand }: QuickReplyProps) => {
+    const self = useAuthStore((state) => state.user?.email ?? '');
+    const send = useMutation(mailRoutes.send, { invalidates: [mailRoutes.threads, mailRoutes.folders] });
+    const [text, setText] = useState('');
+    const isReady = text.trim() !== '' && !send.loading;
 
-    const onSend = async () => {
-        // Ctrl+Enter no pasa por el isDisabled del botón: evita el doble envío.
-        if (send.loading || !body.trim()) return;
-        if (replyTargets.length === 0) {
-            notify.error('No hay destinatario al que responder.');
-            return;
-        }
-        try {
-            await send.send({
-                to: replyTargets,
-                cc: [],
-                bcc: [],
-                subject: prefixSubject(message.subject, 'Re'),
-                text: body,
-                attachments: [],
-                inReplyTo: message.messageId,
-            });
+    const submit = async () => {
+        if(!isReady) return;
+        try{
+            await send.run({ body: { ...EMPTY_DRAFT, to: replyTargetsOf(message), subject: prefixSubject(message.subject, 'Re'), text, attachments: [], inReplyTo: message.messageId } });
             notify.success('Respuesta enviada.');
-            setBody('');
-        } catch (err) {
-            notify.error(errorMessage(err, 'No se pudo enviar.'));
+            setText('');
+        }catch(error: unknown){
+            notify.failure(error, mailCopy);
         }
     };
 
     return (
-        <div className='border-t bg-card/40 px-4 py-3'>
-            <div className='rounded-xl border bg-background p-2 shadow-sm focus-within:ring-1 focus-within:ring-ring'>
+        <div className='flex items-start gap-3'>
+            <span className='hidden pt-2.5 sm:block'>
+                <Face name={localPart(self)} size={28} />
+            </span>
+            <div className='min-w-0 flex-1 rounded-xl border border-line bg-panel shadow-xs transition-[border-color,box-shadow] focus-within:border-foreground/20 focus-within:shadow-md'>
                 <textarea
-                    value={body}
-                    onChange={(e) => setBody(e.target.value)}
-                    onKeyDown={(e) => {
-                        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-                            e.preventDefault();
-                            void onSend();
-                        }
+                    value={text}
+                    rows={2}
+                    onChange={(event) => setText(event.target.value)}
+                    onKeyDown={(event) => {
+                        if(event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
+                        event.preventDefault();
+                        void submit();
                     }}
-                    placeholder='Escribe una respuesta rápida…'
-                    className='min-h-[44px] w-full resize-none border-0 bg-transparent px-2 py-1.5 text-sm outline-none'
-                    rows={1}
+                    aria-label='Respuesta rápida'
+                    placeholder={`Responder a ${nameOf(message.from[0])}…`}
+                    className='block max-h-80 min-h-16 w-full resize-none bg-transparent px-4 pt-3 text-base leading-relaxed outline-none field-sizing-content placeholder:text-faint'
                 />
-                <div className='flex items-center justify-between gap-2 px-1 pt-1'>
-                    <button
-                        type='button'
-                        onClick={onExpand}
-                        className='text-xs font-medium text-muted-foreground transition-colors hover:text-foreground'
-                    >
-                        Abrir respuesta completa
-                    </button>
-                    <Button
-                        size='sm'
-                        className='gap-2'
-                        onPress={() => void onSend()}
-                        isDisabled={send.loading || !body.trim()}
-                    >
-                        {send.loading ? <Spinner /> : <Send className='h-4 w-4' />}
-                        Enviar
-                    </Button>
+                <div className='flex items-center gap-2 px-2 pb-2'>
+                    <Tool icon={Maximize2} hint='Abrir en el redactor' onPress={() => onExpand(text)} />
+                    <span className='ms-auto flex items-center gap-2'>
+                        <Keys keys={['⌘', '↵']} />
+                        <Tool tone='solid' label={send.loading ? 'Enviando…' : 'Enviar'} isDisabled={!isReady} onPress={() => void submit()} />
+                    </span>
                 </div>
             </div>
         </div>
     );
-}
+};
+
+export default QuickReply;

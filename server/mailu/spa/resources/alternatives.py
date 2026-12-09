@@ -21,8 +21,8 @@ def alternatives_list():
 def alternatives_create():
     data = json_body()
     require(data, 'name', 'domain')
-    check_unique(models.Alternative, data['name'], 'La alternativa')
-    domain = get_or_404(models.Domain, data['domain'], 'Dominio')
+    check_unique(models.Alternative, data['name'])
+    domain = get_or_404(models.Domain, data['domain'])
     models.db.session.add(models.Alternative(name=data['name'], domain=domain))
     return commit_created()
 
@@ -30,5 +30,5 @@ def alternatives_create():
 @global_admin
 @csrf_protect
 def alternatives_delete(name):
-    models.db.session.delete(get_or_404(models.Alternative, name, 'Alternativa'))
+    models.db.session.delete(get_or_404(models.Alternative, name))
     return commit_no_content()

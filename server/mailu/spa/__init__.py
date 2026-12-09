@@ -17,8 +17,7 @@ def serve_spa(path):
         return resp
     index = os.path.join(_SPA_DIR, 'index.html')
     if not os.path.isfile(index):
-        return flask.jsonify({'error': {'code': 'SPA_NOT_BUILT',
-            'message': 'El SPA no está compilado (falta static/spa/index.html).'}}), 404
+        return flask.jsonify({'error': 'Spa::NotBuilt'}), 404
     resp = flask.make_response(flask.send_file(index))
     resp.headers['Cache-Control'] = 'no-cache'
     return resp

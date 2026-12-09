@@ -26,7 +26,7 @@ def aliases_list():
 @authenticated
 def aliases_get(email):
     assert_can_act_on_email(email)
-    return flask.jsonify(to_alias(get_or_404(models.Alias, email, 'Alias')))
+    return flask.jsonify(to_alias(get_or_404(models.Alias, email)))
 
 @api.route('/aliases', methods=['POST'])
 @authenticated
@@ -36,9 +36,9 @@ def aliases_create():
     require(data, 'email', 'destination')
     email = data['email']
     assert_can_act_on_email(email)
-    check_unique(models.Alias, email, 'El alias')
+    check_unique(models.Alias, email)
     localpart, domain_name = parse_email(email)
-    domain = get_or_404(models.Domain, domain_name, 'Dominio')
+    domain = get_or_404(models.Domain, domain_name)
     models.db.session.add(models.Alias(
         localpart=localpart, domain=domain,
         destination=data['destination'],
@@ -52,7 +52,7 @@ def aliases_create():
 @csrf_protect
 def aliases_update(email):
     assert_can_act_on_email(email)
-    apply_writable(get_or_404(models.Alias, email, 'Alias'), json_body(), _WRITABLE)
+    apply_writable(get_or_404(models.Alias, email), json_body(), _WRITABLE)
     return commit_no_content()
 
 @api.route('/aliases/<email>', methods=['DELETE'])
@@ -60,5 +60,5 @@ def aliases_update(email):
 @csrf_protect
 def aliases_delete(email):
     assert_can_act_on_email(email)
-    models.db.session.delete(get_or_404(models.Alias, email, 'Alias'))
+    models.db.session.delete(get_or_404(models.Alias, email))
     return commit_no_content()

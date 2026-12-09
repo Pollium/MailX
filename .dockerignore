@@ -12,6 +12,10 @@ client/node_modules
 client/dist
 client/.vite
 
+# Documentación: tiene su propia imagen (compose.quantum.yml).
+docs
+compose.quantum.yml
+
 # Servidor: artefactos de Python.
 **/__pycache__
 **/*.pyc

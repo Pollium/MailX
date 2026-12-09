@@ -1,43 +1,24 @@
-import { useState } from 'react';
-import { Button, Tooltip } from '@heroui/react';
+import Tool from '@/shared/components/ui/Tool';
+import { notify } from '@/shared/services/toast';
 import { Check, Copy } from 'lucide-react';
+import { useState } from 'react';
 
-interface CopyButtonProps {
-    value: string;
-    label?: string;
-}
+const COPIED_MS = 1500;
 
-export const CopyButton = ({ value, label = 'Copiar' }: CopyButtonProps) => {
-    const [copied, setCopied] = useState(false);
+const CopyButton = ({ value, label = 'Copiar' }: { value: string; label?: string }) => {
+    const [isCopied, setCopied] = useState(false);
 
-    const onCopy = async () => {
-        try {
+    const copy = async () => {
+        try{
             await navigator.clipboard.writeText(value);
             setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-        } catch {
-            // El navegador puede rechazar el acceso al portapapeles; se ignora.
+            window.setTimeout(() => setCopied(false), COPIED_MS);
+        }catch{
+            notify.error('El navegador no dejó copiar.');
         }
     };
 
-    return (
-        <Tooltip>
-            <Button
-                type='button'
-                variant='ghost'
-                size='sm'
-                isIconOnly
-                aria-label={label}
-                onPress={() => void onCopy()}
-                className='h-7 w-7 shrink-0'
-            >
-                {copied ? (
-                    <Check className='h-3.5 w-3.5 text-emerald-600' />
-                ) : (
-                    <Copy className='h-3.5 w-3.5' />
-                )}
-            </Button>
-            <Tooltip.Content>{copied ? 'Copiado' : label}</Tooltip.Content>
-        </Tooltip>
-    );
+    return <Tool icon={isCopied ? Check : Copy} hint={isCopied ? 'Copiado' : label} onPress={() => void copy()} />;
 };
+
+export default CopyButton;

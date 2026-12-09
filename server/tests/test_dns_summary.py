@@ -33,7 +33,7 @@ def test_dns_summary_shape_and_rbac(client, make_user, make_domain, monkeypatch)
     r = client.get('/api/domains/dns-summary',
                    headers={'X-Requested-With': 'XMLHttpRequest'})
     assert r.status_code == 200
-    by_name = {row['name']: row['status'] for row in r.get_json()}
+    by_name = {row['name']: row['status'] for row in r.get_json()['data']}
     assert by_name['example.com'] == 'ok'
     assert by_name['roto.com'] == 'missing'
 

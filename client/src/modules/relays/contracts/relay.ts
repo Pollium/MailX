@@ -1,22 +1,30 @@
-import { object, string, nullable, optional, pipe, minLength } from 'valibot';
-import type { InferOutput } from 'valibot';
+import { defineErrors } from '@pollium/readable-contracts/errors';
+import { del, get, patch, post } from '@pollium/readable-contracts/routing';
+import { tags } from 'typia';
 
-export const RelaySchema = object({
-    name: string(),
-    smtp: nullable(string()),
-    comment: nullable(string()),
-});
-export type Relay = InferOutput<typeof RelaySchema>;
+export interface Relay{
+    name: string;
+    smtp: string | null;
+    comment: string | null;
+}
 
-export const CreateRelaySchema = object({
-    name: pipe(string(), minLength(1, 'Dominio del relay requerido')),
-    smtp: optional(string()),
-    comment: optional(string()),
-});
-export type CreateRelayInput = InferOutput<typeof CreateRelaySchema>;
+export interface RelayInput{
+    name: string & tags.MinLength<1>;
+    smtp: string;
+    comment: string;
+}
 
-export const UpdateRelaySchema = object({
-    smtp: optional(string()),
-    comment: optional(string()),
+export const relayRoutes = {
+    list: get<Relay[]>('/relays'),
+    create: post<RelayInput>('/relays'),
+    update: patch<RelayInput>('/relays/:name'),
+    remove: del('/relays/:name')
+};
+
+export const RelayErrors = defineErrors({
+    domain: 'Relay',
+    causes: {
+        NotFound: 404,
+        Exists: 409
+    }
 });
-export type UpdateRelayInput = InferOutput<typeof UpdateRelaySchema>;

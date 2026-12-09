@@ -1,18 +1,21 @@
-import { useEffect } from 'react';
-import type { ReactNode } from 'react';
 import { loadAccounts } from '@/modules/auth/services/session';
+import { ReactNode, useEffect } from 'react';
 
-// La cuenta de la ruta (/admin/mail/u/2/…) manda al abrir un enlace o recargar.
+interface AuthBootstrapProps{
+    children: ReactNode;
+}
+
 const slotFromUrl = (): number | null => {
-    const m = /\/mail\/u\/(\d+)(?:\/|$)/.exec(window.location.pathname);
-    return m ? Number(m[1]) : null;
+    const match = /\/mail\/u\/(\d+)(?:\/|$)/.exec(window.location.pathname);
+    return match === null ? null : Number(match[1]);
 };
 
-// Puebla el store de sesión al montar la app (una sola llamada a /auth/accounts).
-export const AuthBootstrap = ({ children }: { children: ReactNode }) => {
+const AuthBootstrap = ({ children }: AuthBootstrapProps) => {
     useEffect(() => {
         void loadAccounts(slotFromUrl());
     }, []);
 
-    return <>{children}</>;
+    return children;
 };
+
+export default AuthBootstrap;

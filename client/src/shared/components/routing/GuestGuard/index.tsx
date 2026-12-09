@@ -5,8 +5,8 @@ import RouteLoader from '@/shared/components/routing/RouteLoader';
 const GuestGuard = () => {
     const { isLoading, isAuthenticated } = useSession();
 
-    if (isLoading) return <RouteLoader />;
-    if (isAuthenticated) return <Navigate to='/' replace />;
+    if(isLoading) return <RouteLoader />;
+    if(isAuthenticated) return <Navigate to='/' replace />;
     return <Outlet />;
 };
 

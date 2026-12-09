@@ -7,7 +7,7 @@ from mailu.spa.api import AppError
 
 def mail_user():
     if not flask_login.current_user.is_authenticated:
-        raise AppError(401, 'UNAUTHORIZED', 'Sesión requerida')
+        raise AppError(401, 'Auth::Unauthorized')
     return flask_login.current_user.get_id()
 
 def mail_password():

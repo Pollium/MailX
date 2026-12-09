@@ -1,57 +1,47 @@
-import {
-    object,
-    string,
-    number,
-    boolean,
-    array,
-    nullable,
-    optional,
-    pipe,
-    email,
-    minLength,
-    integer,
-    minValue,
-    maxValue,
-    picklist,
-    partial,
-} from 'valibot';
-import type { InferOutput } from 'valibot';
+import { defineErrors } from '@pollium/readable-contracts/errors';
+import { del, get, patch, post } from '@pollium/readable-contracts/routing';
+import { tags } from 'typia';
 
-export const FetchProtocolSchema = picklist(['imap', 'pop3']);
-export type FetchProtocol = InferOutput<typeof FetchProtocolSchema>;
+export type FetchProtocol = 'imap' | 'pop3';
 
-export const FetchSchema = object({
-    id: number(),
-    userEmail: string(),
-    protocol: FetchProtocolSchema,
-    host: string(),
-    port: number(),
-    tls: boolean(),
-    username: string(),
-    keep: boolean(),
-    scan: boolean(),
-    folders: array(string()),
-    lastCheck: nullable(string()),
-    error: nullable(string()),
+export interface Fetch{
+    id: number;
+    userEmail: string;
+    protocol: FetchProtocol;
+    host: string;
+    port: number;
+    tls: boolean;
+    username: string;
+    keep: boolean;
+    scan: boolean;
+    folders: string[];
+    lastCheck: string | null;
+    error: string | null;
+}
+
+export interface FetchInput{
+    userEmail: string & tags.MinLength<1> & tags.Format<'email'>;
+    protocol: FetchProtocol;
+    host: string & tags.MinLength<1>;
+    port: number & tags.Type<'int32'> & tags.Minimum<1> & tags.Maximum<65535>;
+    tls: boolean;
+    username: string & tags.MinLength<1>;
+    password: string;
+    keep: boolean;
+    scan: boolean;
+    folders: string[];
+}
+
+export const fetchRoutes = {
+    list: get<Fetch[]>('/fetch'),
+    create: post<FetchInput>('/fetch'),
+    update: patch<FetchInput>('/fetch/:id'),
+    remove: del('/fetch/:id')
+};
+
+export const FetchErrors = defineErrors({
+    domain: 'Fetch',
+    causes: {
+        NotFound: 404
+    }
 });
-export type Fetch = InferOutput<typeof FetchSchema>;
-
-export const CreateFetchSchema = object({
-    userEmail: pipe(string(), email('Email del usuario requerido')),
-    protocol: FetchProtocolSchema,
-    host: pipe(string(), minLength(1, 'Host requerido')),
-    port: pipe(number(), integer(), minValue(1), maxValue(65535)),
-    tls: optional(boolean(), false),
-    username: pipe(string(), minLength(1, 'Usuario requerido')),
-    password: pipe(string(), minLength(1, 'Contraseña requerida')),
-    keep: optional(boolean(), false),
-    scan: optional(boolean(), false),
-    folders: optional(array(string()), []),
-});
-export type CreateFetchInput = InferOutput<typeof CreateFetchSchema>;
-
-export const UpdateFetchSchema = object({
-    ...partial(CreateFetchSchema).entries,
-    password: optional(string()),
-});
-export type UpdateFetchInput = InferOutput<typeof UpdateFetchSchema>;

@@ -60,9 +60,9 @@ def me_password():
     data = json_body()
     require(data, 'currentPassword', 'newPassword')
     if not models.User.login(u.email, data['currentPassword']):
-        raise AppError(403, 'FORBIDDEN', 'La contraseña actual es incorrecta')
+        raise AppError(403, 'Password::WrongCurrent')
     if len(data['newPassword']) < 8:
-        raise AppError(400, 'VALIDATION', 'La nueva contraseña es demasiado corta')
+        raise AppError(400, 'Password::TooShort')
     u.set_password(data['newPassword'], keep_sessions={flask.session.sid})
     u.change_pw_next_login = False
     return commit_no_content()
