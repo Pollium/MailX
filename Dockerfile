@@ -2,7 +2,7 @@
 
 ARG DISTRO=ghcr.io/mailu/alpine:3.20.7
 
-FROM node:21-alpine3.18 AS spa
+FROM node:22-alpine AS spa
 
 WORKDIR /work
 
