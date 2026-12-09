@@ -1,6 +1,7 @@
 import MobileNav from '@/shared/components/layout/MobileNav';
 import Sidebar from '@/shared/components/layout/Sidebar';
 import AccountDialog from '@/modules/auth/components/AccountDialog';
+import Composer from '@/modules/mail/components/Composer';
 import { useAccountHotkeys } from '@/modules/auth/hooks/useAccountSwitch';
 import { useAuthStore } from '@/modules/auth/store/auth';
 import { useSidebar } from '@/shared/store/sidebar';
@@ -40,6 +41,7 @@ const Shell = () => {
                 <MobileNav />
             </div>
             <AccountDialog />
+            <Composer />
         </div>
     );
 };

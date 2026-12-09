@@ -1,4 +1,3 @@
-import Composer from '@/modules/mail/components/Composer';
 import Reader from '@/modules/mail/components/Reader';
 import ThreadList from '@/modules/mail/components/ThreadList';
 import { useMailbox } from '@/modules/mail/hooks/useMailbox';
@@ -21,7 +20,6 @@ const Mailbox = () => {
                     <Reader key={view.open} uid={view.open} />
                 </section>
             )}
-            <Composer />
         </div>
     );
 };
