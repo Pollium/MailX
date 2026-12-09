@@ -35,7 +35,7 @@ def _apply_user_writable(u, data):
     # El diálogo de admin envía las fechas de la respuesta automática; sin esto se
     # ignoraban en silencio (mismo tratamiento que PATCH /me).
     apply_reply_dates(u, data)
-    if 'globalAdmin' in data:
+    if 'globalAdmin' in data and bool(data['globalAdmin']) != bool(u.global_admin):
         if not (flask_login.current_user.is_authenticated
                 and flask_login.current_user.global_admin):
             raise AppError(403, 'Access::Denied')
