@@ -1,9 +1,10 @@
+import { fullDate } from '@/shared/utils/format';
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/utils/cn';
 import { MailAvatar } from '@/modules/mail/components/MailAvatar';
-import { addressLabel, addressList, formatFullDate } from '@/modules/mail/utils';
+import { addressLabel, addressList } from '@/modules/mail/utils';
 import type { MailTag, MessageFull } from '@/modules/mail/contracts/mail';
 
 export function MessageTagChips({
@@ -84,13 +85,13 @@ export function MessageMeta({
                         {message.replyTo.length > 0 && (
                             <p>Responder a: {addressList(message.replyTo)}</p>
                         )}
-                        <p>Fecha: {formatFullDate(message.date)}</p>
+                        <p>Fecha: {fullDate(message.date)}</p>
                     </div>
                 )}
             </div>
             <div className='flex shrink-0 flex-col items-end gap-2'>
                 <span className='text-xs text-muted-foreground'>
-                    {formatFullDate(message.date)}
+                    {fullDate(message.date)}
                 </span>
                 {actions}
             </div>

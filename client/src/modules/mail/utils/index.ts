@@ -67,37 +67,6 @@ export function avatarGradient(seed: string): string {
     return `linear-gradient(135deg, hsl(${hue} 78% 62%), hsl(${(hue + 42) % 360} 72% 48%))`;
 }
 
-export function formatListDate(iso: string | null): string {
-    if (!iso) return '';
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return '';
-    const now = new Date();
-    if (d.toDateString() === now.toDateString()) {
-        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-    const sameYear = d.getFullYear() === now.getFullYear();
-    return d.toLocaleDateString(
-        [],
-        sameYear
-            ? { day: '2-digit', month: 'short' }
-            : { day: '2-digit', month: 'short', year: 'numeric' },
-    );
-}
-
-export function formatFullDate(iso: string | null): string {
-    if (!iso) return '';
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleString([], {
-        weekday: 'short',
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
-}
-
 // Mensaje de error unificado (reemplaza al apiErrorMessage del antiguo lib/api).
 export function errorMessage(error: unknown, fallback: string): string {
     return error instanceof ApiError ? error.message : fallback;

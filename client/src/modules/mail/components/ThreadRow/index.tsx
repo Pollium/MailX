@@ -10,7 +10,8 @@ import {
 import { cn } from '@/shared/utils/cn';
 import { MailAvatar } from '@/modules/mail/components/MailAvatar';
 import { MessageTags } from '@/modules/mail/components/TagChip';
-import { addressLabel, formatListDate } from '@/modules/mail/utils';
+import { addressLabel } from '@/modules/mail/utils';
+import { shortDate } from '@/shared/utils/format';
 import type { MailTag, MessageThread } from '@/modules/mail/contracts/mail';
 
 interface ThreadRowProps {
@@ -99,7 +100,7 @@ export function ThreadRow({
                                     : 'text-muted-foreground',
                             )}
                         >
-                            {formatListDate(msg.date)}
+                            {shortDate(msg.date)}
                         </span>
                         {unread && (
                             <span

@@ -13,7 +13,8 @@ import {
     MessageTagChips,
 } from '@/modules/mail/components/MessageMeta';
 import { QuickReply } from '@/modules/mail/components/QuickReply';
-import { addressLabel, formatListDate } from '@/modules/mail/utils';
+import { addressLabel } from '@/modules/mail/utils';
+import { shortDate } from '@/shared/utils/format';
 import type {
     MailFolder,
     MailTag,
@@ -230,7 +231,7 @@ function CollapsedMessage({
                             {addressLabel(sender)}
                         </span>
                         <span className='shrink-0 text-xs tabular-nums text-muted-foreground'>
-                            {formatListDate(message.date)}
+                            {shortDate(message.date)}
                         </span>
                     </div>
                     {!open && (
