@@ -7,9 +7,10 @@ interface SearchBoxProps{
     value: string;
     onChange: (value: string) => void;
     placeholder?: string;
+    isCompact?: boolean;
 }
 
-const SearchBox = ({ value, onChange, placeholder = 'Buscar' }: SearchBoxProps) => {
+const SearchBox = ({ value, onChange, placeholder = 'Buscar', isCompact = false }: SearchBoxProps) => {
     const input = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -24,7 +25,7 @@ const SearchBox = ({ value, onChange, placeholder = 'Buscar' }: SearchBoxProps) 
     }, []);
 
     return (
-        <label className='hidden h-7 w-52 items-center gap-2 rounded-md border border-line px-2 text-muted focus-within:border-foreground/25 md:flex'>
+        <label className={`hidden h-7 items-center ${isCompact ? 'w-40' : 'w-52'} gap-2 rounded-md border border-line px-2 text-muted focus-within:border-foreground/25 md:flex`}>
             <Search className='size-3.5 shrink-0' aria-hidden='true' />
             <input
                 ref={input}
