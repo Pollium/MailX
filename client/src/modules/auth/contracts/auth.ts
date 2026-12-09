@@ -1,45 +1,64 @@
-import { object, string, pipe, email, minLength } from 'valibot';
-import type { InferOutput } from 'valibot';
-
-export const SignInSchema = object({
-    email: pipe(string(), email('Enter a valid email address')),
-    password: pipe(string(), minLength(1, 'Password is required')),
-});
-
-export type SignInInput = InferOutput<typeof SignInSchema>;
+import { defineErrors } from '@pollium/readable-contracts/errors';
+import { del, get, post } from '@pollium/readable-contracts/routing';
+import { tags } from 'typia';
 
 export type Role = 'global_admin' | 'domain_manager' | 'user';
 
-export interface SessionUser {
+export interface SessionUser{
     email: string;
     role: Role;
     managedDomains: string[];
     mustChangePassword?: boolean;
 }
 
-export const hasPanelAccess = (u?: Pick<SessionUser, 'role'> | null): boolean =>
-    u?.role === 'global_admin' || u?.role === 'domain_manager';
-
-// Varias cuentas por navegador (spa/bundle.py). Cada cuenta ocupa una posición
-// estable: cerrar una deja un hueco en vez de mover las demás.
-export const ACCOUNT_HEADER = 'X-Mailu-Account';
-export const NEW_ACCOUNT = 'new';
-
-export interface OpenAccount {
+export interface OpenAccount{
     slot: number;
     email: string;
-    // La sesión de esa cuenta caducó o se invalidó (p. ej. cambio de contraseña).
     expired: boolean;
     user: SessionUser | null;
 }
 
-export interface AccountsResponse {
+export interface Accounts{
     accounts: OpenAccount[];
     max: number;
 }
 
-export interface UnreadResponse {
-    unread: { slot: number; unread: number | null }[];
+export interface AccountUnread{
+    slot: number;
+    unread: number | null;
 }
 
-export type LoginResponse = SessionUser & { slot?: number };
+export interface Unread{
+    unread: AccountUnread[];
+}
+
+export interface SignInInput{
+    email: string & tags.Format<'email'>;
+    password: string & tags.MinLength<1>;
+}
+
+export type SignedIn = SessionUser & { slot?: number };
+
+export const ACCOUNT_HEADER = 'X-Mailu-Account';
+export const NEW_ACCOUNT = 'new';
+
+export const hasPanelAccess = (user?: Pick<SessionUser, 'role'> | null): boolean =>
+    user?.role === 'global_admin' || user?.role === 'domain_manager';
+
+export const authRoutes = {
+    login: post<SignInInput, SignedIn>('/auth/login'),
+    logout: post<never>('/auth/logout'),
+    accounts: get<Accounts>('/auth/accounts'),
+    unread: get<Unread>('/auth/accounts/unread'),
+    close: del('/auth/accounts/:slot')
+};
+
+export const AuthErrors = defineErrors({
+    domain: 'Auth',
+    causes: { WrongCredentials: 401 }
+});
+
+export const AccountErrors = defineErrors({
+    domain: 'Account',
+    causes: { TooMany: 409, NotOpen: 404, InvalidHeader: 400 }
+});

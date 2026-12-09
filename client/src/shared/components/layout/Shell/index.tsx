@@ -1,8 +1,7 @@
 import MobileNav from '@/shared/components/layout/MobileNav';
 import Sidebar from '@/shared/components/layout/Sidebar';
-import { AccountLoginDialog } from '@/modules/auth/components/AccountLoginDialog';
+import AccountDialog from '@/modules/auth/components/AccountDialog';
 import { useAccountHotkeys } from '@/modules/auth/hooks/useAccountSwitch';
-import { useAccountUnreadPoller } from '@/modules/auth/hooks/useAccountUnreadPoller';
 import { useAuthStore } from '@/modules/auth/store/auth';
 import { useSidebar } from '@/shared/store/sidebar';
 import { Fragment, MouseEvent } from 'react';
@@ -14,7 +13,6 @@ const Shell = () => {
     const close = useSidebar((state) => state.close);
 
     useAccountHotkeys();
-    useAccountUnreadPoller();
 
     const closeOnLink = (event: MouseEvent) => {
         if(event.target instanceof Element && event.target.closest('a') !== null) close();
@@ -41,7 +39,7 @@ const Shell = () => {
                 </main>
                 <MobileNav />
             </div>
-            <AccountLoginDialog />
+            <AccountDialog />
         </div>
     );
 };

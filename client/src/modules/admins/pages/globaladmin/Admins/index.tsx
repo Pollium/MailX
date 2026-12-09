@@ -6,7 +6,7 @@ import Bar from '@/shared/components/ui/Bar';
 import Crumb from '@/shared/components/ui/Crumb';
 import ListState from '@/shared/components/ui/ListState';
 import SearchBox from '@/shared/components/ui/SearchBox';
-import { useAuthActions } from '@/modules/auth/hooks/useAuthActions';
+import { loadAccounts } from '@/modules/auth/services/session';
 import { userCopy } from '@/modules/users/i18n/errors';
 import { User, userRoutes } from '@/modules/users/contracts/user';
 import { useSession } from '@/shared/hooks/routing/useSession';
@@ -18,7 +18,6 @@ import { useState } from 'react';
 
 const Admins = () => {
     const { user: me } = useSession();
-    const { refetch } = useAuthActions();
     const list = useQuery(userRoutes.list);
     const setAdmin = useMutation(userRoutes.setAdmin);
     const [text, setText] = useState('');
@@ -29,7 +28,7 @@ const Admins = () => {
             await setAdmin.run({ path: { email: user.email }, body: { globalAdmin: isAdmin } });
             notify.success(isAdmin ? `${user.email} ya administra el servidor.` : `${user.email} ya no administra el servidor.`);
             setLeaving(null);
-            if(!isAdmin && user.email === me?.email) await refetch();
+            if(!isAdmin && user.email === me?.email) await loadAccounts();
         }catch(error: unknown){
             notify.failure(error, userCopy);
         }

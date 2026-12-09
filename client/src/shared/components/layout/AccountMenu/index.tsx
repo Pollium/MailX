@@ -2,10 +2,10 @@ import Face from '@/shared/components/ui/Face';
 import Keys from '@/shared/components/ui/Keys';
 import Tick from '@/shared/components/ui/Tick';
 import { useAccountSwitch } from '@/modules/auth/hooks/useAccountSwitch';
-import { useAuthActions } from '@/modules/auth/hooks/useAuthActions';
+import { useAccountUnread } from '@/modules/auth/hooks/useAccountUnread';
+import { logout, logoutAll } from '@/modules/auth/services/session';
 import { useAccountDialog } from '@/modules/auth/store/accountDialog';
 import { useAuthStore } from '@/modules/auth/store/auth';
-import { useAccountUnread } from '@/modules/auth/store/unread';
 import { localPart } from '@/shared/utils/account';
 import { MENU_HEADER, MENU_ITEM, MENU_POPOVER } from '@/shared/utils/menu';
 import { DropdownItem, DropdownMenu, DropdownPopover, DropdownRoot, DropdownSection, DropdownTrigger, Header } from '@heroui/react';
@@ -19,10 +19,9 @@ const AccountMenu = () => {
     const accounts = useAuthStore((state) => state.accounts);
     const activeSlot = useAuthStore((state) => state.activeSlot);
     const maxAccounts = useAuthStore((state) => state.maxAccounts);
-    const unread = useAccountUnread((state) => state.bySlot);
+    const unread = useAccountUnread();
     const openAdd = useAccountDialog((state) => state.openAdd);
     const switchTo = useAccountSwitch();
-    const { logout, logoutAll } = useAuthActions();
 
     if(user === null) return null;
 
@@ -56,7 +55,7 @@ const AccountMenu = () => {
                                 <Face name={localPart(account.email)} size={18} />
                                 <span className='truncate'>{account.email}</span>
                                 {account.expired ? <span className='ms-auto shrink-0 text-xs text-warning'>Volver a entrar</span> : null}
-                                {!account.expired && account.slot !== activeSlot && unread[account.slot] ? <span className='ms-auto text-xs tabular-nums text-muted'>{unread[account.slot]}</span> : null}
+                                {!account.expired && account.slot !== activeSlot && unread.get(account.slot) ? <span className='ms-auto text-xs tabular-nums text-muted'>{unread.get(account.slot)}</span> : null}
                                 {account.slot === activeSlot ? <Tick isOn /> : null}
                             </DropdownItem>
                         ))}

@@ -1,4 +1,4 @@
-import { AuthBootstrap } from '@/modules/auth/components/AuthBootstrap';
+import AuthBootstrap from '@/modules/auth/components/AuthBootstrap';
 import { Toast } from '@heroui/react';
 import { ReactNode } from 'react';
 
