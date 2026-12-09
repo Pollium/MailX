@@ -1,0 +1,66 @@
+---
+title: Actualizar y volver atrás
+description: Cambiar de versión dejando la anterior a mano.
+---
+
+## Actualizar
+
+Construye la versión nueva con su propia etiqueta, guarda la que está corriendo con otro
+nombre y cambia la etiqueta `fork`:
+
+```sh
+cd mailu-admin
+git pull
+SHA=$(git rev-parse --short HEAD)
+docker build --build-arg VERSION=$SHA -t mailu-spa/admin:fork-$SHA .
+
+cd /mailu
+docker tag mailu-spa/admin:fork mailu-spa/admin:anterior
+docker tag mailu-spa/admin:fork-$SHA mailu-spa/admin:fork
+docker compose up -d --force-recreate admin
+```
+
+Si construyes en otra máquina, copia la imagen como en el
+[paso 3 del despliegue](/docs/despliegue#construir-la-imagen) antes de cambiar la etiqueta.
+
+Espera a que `docker compose ps admin` diga `healthy`. Solo se recrea `admin` y tarda unos
+segundos. En ese rato fallan los inicios de sesión, y el correo que llega recibe un error
+temporal: el servidor que lo envía lo reintenta solo.
+
+No hace falta vaciar la caché del navegador: `index.html` se sirve con `no-cache` y los
+archivos de la app llevan un hash en el nombre.
+
+## Saber qué versión corre
+
+```sh
+docker compose exec admin cat /version
+```
+
+Muestra el commit con el que se construyó la imagen.
+
+## Volver a la versión anterior
+
+```sh
+cd /mailu
+docker tag mailu-spa/admin:anterior mailu-spa/admin:fork
+docker compose up -d --force-recreate admin
+```
+
+## Volver a la imagen oficial
+
+1. En `docker-compose.yml`, devuelve el servicio `admin` a su imagen original y quita
+   `pull_policy: never`:
+
+   ```yaml
+     admin:
+       image: ${DOCKER_ORG:-ghcr.io/mailu}/${DOCKER_PREFIX:-}admin:${MAILU_VERSION:-2024.06}
+   ```
+
+2. Recrea el servicio:
+
+   ```sh
+   docker compose up -d --force-recreate admin
+   ```
+
+La base de datos es compatible en los dos sentidos. Las etiquetas del correo viven en Redis y
+la imagen oficial simplemente las ignora.

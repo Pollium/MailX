@@ -2,6 +2,7 @@
   "title": "Documentación",
   "pages": [
     "index",
-    "despliegue"
+    "despliegue",
+    "actualizar"
   ]
 }
