@@ -1,3 +1,4 @@
+import FormFooter from '@/shared/components/forms/FormFooter';
 import Dialog from '@/shared/components/overlay/Dialog';
 import Tool from '@/shared/components/ui/Tool';
 import { FormEvent, ReactNode } from 'react';
@@ -22,12 +23,10 @@ const FormDialog = ({ isOpen, title, submitLabel, submitting, submitError, onSub
                     {children}
                 </fieldset>
             </div>
-            <div className='flex shrink-0 items-center gap-2 border-t border-line px-4 py-3'>
-                {submitError === null ? null : <p role='alert' className='min-w-0 truncate text-xs text-danger'>{submitError}</p>}
-                <span className='ms-auto flex items-center gap-1'>
+            <div className='border-t border-line px-4 py-3'>
+                <FormFooter submitLabel={submitLabel} submitting={submitting} submitError={submitError}>
                     <Tool label='Cancelar' isDisabled={submitting} onPress={onClose} />
-                    <Tool type='submit' label={submitting ? 'Guardando…' : submitLabel} tone='solid' isDisabled={submitting} />
-                </span>
+                </FormFooter>
             </div>
         </form>
     </Dialog>
