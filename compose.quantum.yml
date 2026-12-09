@@ -1,0 +1,7 @@
+# mailx.pollium.io: la documentación de docs/, servida por Quantum y reconstruida en cada push.
+services:
+  docs:
+    build:
+      context: docs
+    ports:
+      - "3000"
