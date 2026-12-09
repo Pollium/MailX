@@ -22,7 +22,7 @@ import { useSession } from '@/shared/hooks/routing/useSession';
 import { ROLE_LABEL } from '@/shared/utils/account';
 import { domainRoutes } from '@/modules/domains/contracts/domain';
 import { useQuery } from '@pollium/readable-react/query/useQuery';
-import { useUsers } from '@/modules/users/hooks/useUsers';
+import { userRoutes } from '@/modules/users/contracts/user';
 import { useAliases } from '@/modules/aliases/hooks/useAliases';
 import { useMySettings } from '@/modules/settings/hooks/useSettings';
 import { useHealthRspamd, useHealthServices } from '@/modules/health/hooks/useHealth';
@@ -37,7 +37,7 @@ function domainOf(email: string): string {
 const Dashboard = () => {
     const { user } = useSession();
     const domains = { list: useQuery(domainRoutes.list) };
-    const users = useUsers();
+    const users = { list: useQuery(userRoutes.list) };
     const aliases = useAliases();
     const me = useMySettings();
     const services = useHealthServices();

@@ -1,87 +1,96 @@
-import { Button } from '@heroui/react';
+import UserDialog from '@/modules/users/components/UserDialog';
+import UserPeek from '@/modules/users/components/UserPeek';
+import UserRow from '@/modules/users/components/UserRow';
+import Page from '@/shared/components/layout/Page';
+import ConfirmDialog from '@/shared/components/overlay/ConfirmDialog';
+import Band from '@/shared/components/ui/Band';
+import Bar from '@/shared/components/ui/Bar';
+import Crumb from '@/shared/components/ui/Crumb';
+import ListState from '@/shared/components/ui/ListState';
+import SearchBox from '@/shared/components/ui/SearchBox';
+import Tool from '@/shared/components/ui/Tool';
+import { userCopy } from '@/modules/users/i18n/errors';
+import { User, userRoutes } from '@/modules/users/contracts/user';
+import { notify } from '@/shared/services/toast';
+import { groupBy } from '@/shared/utils/group';
+import { domainOf } from '@/shared/utils/account';
+import { useMutation } from '@pollium/readable-react/query/useMutation';
+import { useQuery } from '@pollium/readable-react/query/useQuery';
 import { Plus, Users as UsersIcon } from 'lucide-react';
-import { PageHeader, PageHeaderAction } from '@/shared/components/crud/PageHeader';
-import { ResourceListState } from '@/shared/components/crud/ResourceListState';
-import RowActions from '@/shared/components/crud/RowActions';
-import PageBody from '@/shared/components/layout/PageBody';
-import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
-import { useCrudListState } from '@/shared/hooks/crud/useCrudListState';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { useUsers } from '@/modules/users/hooks/useUsers';
-import { getUserColumns } from '@/modules/users/components/columns';
-import { UserFormDialog } from '@/modules/users/components/UserFormDialog';
-import type { User } from '@/modules/users/contracts/user';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
+type Editing = { user: User | null } | null;
 
 const Users = () => {
-    const { list, create, update, remove } = useUsers();
+    const list = useQuery(userRoutes.list);
+    const remove = useMutation(userRoutes.remove);
+    const [params, setParams] = useSearchParams();
+    const [text, setText] = useState('');
+    const [editing, setEditing] = useState<Editing>(null);
+    const [doomed, setDoomed] = useState<User | null>(null);
+    const peekEmail = params.get('peek');
+    const peeked = list.data?.find((user) => user.email === peekEmail);
 
-    const state = useCrudListState<User>({
-        remove: (id) => remove.send(id),
-        removing: remove.loading,
-        getId: (u) => u.email,
-        deletedMessage: (u) => `Usuario ${u.email} borrado.`,
-        deleteErrorFallback: 'No se pudo borrar el usuario.',
-    });
-
-    const columns = getUserColumns();
+    const confirmRemove = async (user: User) => {
+        try{
+            await remove.run({ path: { email: user.email } });
+            notify.success(`Borraste ${user.email}.`);
+            setDoomed(null);
+            if(user.email === peekEmail) setParams({});
+        }catch(error: unknown){
+            notify.failure(error, userCopy);
+        }
+    };
 
     return (
-        <PageBody width='wide'>
-            <div className='space-y-6'>
-                <PageHeader
-                    title='Usuarios'
-                    description='Gestiona las cuentas de correo de Mailu.'
-                    action={<PageHeaderAction icon={Plus} label='Nuevo usuario' onClick={state.openCreate} />}
-                />
-
-                <ResourceListState
-                    label='Usuarios'
-                    loading={list.loading}
-                    error={list.error}
-                    data={list.data}
-                    columns={columns}
-                    getRowId={(u) => u.email}
-                    renderActions={(u) => <RowActions onEdit={() => state.openEdit(u)} onDelete={() => state.setToDelete(u)} isBusy={state.busyId === u.email} />}
-                    searchPlaceholder='Buscar usuarios…'
-                    errorFallback='No se pudieron cargar los usuarios.'
-                    emptyState={
-                        <EmptyState
-                            icon={UsersIcon}
-                            title='No hay usuarios todavía'
-                            description='Crea la primera cuenta de correo para este servidor.'
-                            action={
-                                <Button onPress={state.openCreate}>
-                                    <Plus className='size-4' />
-                                    Nuevo usuario
-                                </Button>
-                            }
-                        />
-                    }
-                />
-
-                <UserFormDialog
-                    open={state.formOpen}
-                    onOpenChange={state.setFormOpen}
-                    user={state.editing}
-                    onCreate={(input) => create.send(input)}
-                    onUpdate={(email, input) => update.send(email, input)}
-                />
-
-                <ConfirmDeleteDialog
-                    item={state.toDelete}
-                    onOpenChange={(open) => !open && state.setToDelete(null)}
-                    onConfirm={state.confirmDelete}
-                    pending={state.deletePending}
-                    title='¿Borrar usuario?'
-                    describe={(u) => (
+        <div className='flex min-h-0 flex-1'>
+            <Page
+                bar={(
+                    <Bar actions={(
                         <>
-                            Se eliminará la cuenta de <strong>{u.email}</strong> de forma permanente.
-                            Esta acción no se puede deshacer.
+                            <SearchBox value={text} onChange={setText} placeholder='Buscar usuarios' />
+                            <Tool icon={Plus} label='Nuevo usuario' tone='outline' onPress={() => setEditing({ user: null })} />
                         </>
-                    )}
-                />
-            </div>
-        </PageBody>
+                    )}>
+                        <Crumb icon={UsersIcon} label='Usuarios' count={list.data?.length} />
+                    </Bar>
+                )}
+            >
+                <ListState query={list} empty='Aún no hay usuarios.' text={text} fieldsOf={(user) => [user.email, user.displayedName, user.comment]} copy={userCopy}>
+                    {(users) => groupBy(users, (user) => domainOf(user.email)).map(([domain, members]) => (
+                        <div key={domain}>
+                            <Band count={members.length}>{domain}</Band>
+                            {members.map((user) => (
+                                <UserRow
+                                    key={user.email}
+                                    user={user}
+                                    isOpen={user.email === peekEmail}
+                                    onOpen={() => setParams({ peek: user.email })}
+                                    onEdit={() => setEditing({ user })}
+                                    onRemove={() => setDoomed(user)}
+                                />
+                            ))}
+                        </div>
+                    ))}
+                </ListState>
+            </Page>
+
+            {peeked === undefined ? null : <UserPeek user={peeked} onEdit={() => setEditing({ user: peeked })} onClose={() => setParams({})} />}
+
+            {editing === null ? null : <UserDialog user={editing.user} onClose={() => setEditing(null)} />}
+
+            <ConfirmDialog
+                isOpen={doomed !== null}
+                title='Borrar usuario'
+                confirmLabel='Borrar'
+                isBusy={remove.loading}
+                onConfirm={() => doomed !== null && void confirmRemove(doomed)}
+                onClose={() => setDoomed(null)}
+            >
+                Se borrará {doomed?.email} con todo su correo. No se puede deshacer.
+            </ConfirmDialog>
+        </div>
     );
 };
 
