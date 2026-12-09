@@ -28,7 +28,7 @@ export interface User{
 }
 
 export interface UserInput{
-    email: string & tags.Format<'email'>;
+    email: string & tags.MinLength<1> & tags.Format<'email'>;
     rawPassword: string;
     displayedName: string;
     comment: string;

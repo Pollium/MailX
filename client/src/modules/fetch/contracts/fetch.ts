@@ -20,7 +20,7 @@ export interface Fetch{
 }
 
 export interface FetchInput{
-    userEmail: string & tags.Format<'email'>;
+    userEmail: string & tags.MinLength<1> & tags.Format<'email'>;
     protocol: FetchProtocol;
     host: string & tags.MinLength<1>;
     port: number & tags.Type<'int32'> & tags.Minimum<1> & tags.Maximum<65535>;

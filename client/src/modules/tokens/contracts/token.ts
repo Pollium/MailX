@@ -16,7 +16,7 @@ export interface CreatedToken extends Token{
 }
 
 export interface TokenInput{
-    email: string & tags.Format<'email'>;
+    email: string & tags.MinLength<1> & tags.Format<'email'>;
     comment: string;
     authorizedIps: string[];
 }
