@@ -7,10 +7,29 @@ A drop-in replacement for Mailu's `admin` image. It serves the app at `/admin` a
 at `/api`, on the same database and migrations as Mailu 2024.06, so you can switch back any
 time.
 
-- **Admin**: domains, users, aliases, tokens, fetched accounts, relays, alternative domains,
-  managers.
-- **Mail**: split-view reader, tags, folders, quick reply, any number of accounts side by side.
-- **Settings**: profile, password, auto-reply, forwarding, spam, appearance.
+<Tabs items={['Mail', 'Admin', 'Settings']}>
+<Tab value='Mail'>
+
+Split-view reader, tags, folders, quick reply, any number of accounts side by side.
+
+<Shot name='mail' alt='Inbox with a thread open in the side panel' />
+
+</Tab>
+<Tab value='Admin'>
+
+Domains, users, aliases, tokens, fetched accounts, relays, alternative domains, managers.
+
+<Shot name='admin' alt='Users grouped by domain' />
+
+</Tab>
+<Tab value='Settings'>
+
+Profile, password, auto-reply, forwarding, spam, appearance.
+
+<Shot name='settings' alt='Auto-reply settings' />
+
+</Tab>
+</Tabs>
 
 ## Requirements
 
