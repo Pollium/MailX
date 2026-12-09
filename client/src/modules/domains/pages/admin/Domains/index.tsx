@@ -16,15 +16,13 @@ import { Globe, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-type Editing = { domain: Domain | null } | null;
-
 const Domains = () => {
     const navigate = useNavigate();
     const list = useQuery(domainRoutes.list);
     const summary = useQuery(domainRoutes.dnsSummary);
     const remove = useMutation(domainRoutes.remove, { invalidates: [domainRoutes.dnsSummary] });
     const [text, setText] = useState('');
-    const [editing, setEditing] = useState<Editing>(null);
+    const [editing, setEditing] = useState<Domain | null>(null);
     const [doomed, setDoomed] = useState<Domain | null>(null);
     const statusOf = new Map(summary.data?.map((item) => [item.name, item.status]));
 
@@ -44,7 +42,7 @@ const Domains = () => {
                 <Bar actions={(
                     <>
                         <SearchBox value={text} onChange={setText} placeholder='Buscar dominios' />
-                        <Tool icon={Plus} label='Nuevo dominio' tone='outline' onPress={() => setEditing({ domain: null })} />
+                        <Tool icon={Plus} label='Nuevo dominio' tone='outline' onPress={() => void navigate('/domains/new')} />
                     </>
                 )}>
                     <Crumb icon={Globe} label='Dominios' count={list.data?.length} />
@@ -58,13 +56,13 @@ const Domains = () => {
                         domain={domain}
                         status={statusOf.get(domain.name)}
                         onOpen={() => void navigate(`/domains/${encodeURIComponent(domain.name)}`)}
-                        onEdit={() => setEditing({ domain })}
+                        onEdit={() => setEditing(domain)}
                         onRemove={() => setDoomed(domain)}
                     />
                 ))}
             </ListState>
 
-            {editing === null ? null : <DomainDialog domain={editing.domain} onClose={() => setEditing(null)} />}
+            {editing === null ? null : <DomainDialog domain={editing} onClose={() => setEditing(null)} />}
 
             <ConfirmDialog
                 isOpen={doomed !== null}

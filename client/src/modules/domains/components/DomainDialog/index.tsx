@@ -4,36 +4,25 @@ import QuotaInput from '@/shared/components/forms/QuotaInput';
 import TextInput from '@/shared/components/forms/TextInput';
 import Toggle from '@/shared/components/forms/Toggle';
 import { domainCopy } from '@/modules/domains/i18n/errors';
-import { Domain, DomainInput, domainRoutes } from '@/modules/domains/contracts/domain';
+import { Domain, domainRoutes } from '@/modules/domains/contracts/domain';
+import { inputOf } from '@/modules/domains/utils/domainInput';
 import { notify } from '@/shared/services/toast';
 import { useForm } from '@pollium/readable-react/forms/useForm';
 
 interface DomainDialogProps{
-    domain: Domain | null;
+    domain: Domain;
     onClose: () => void;
 }
 
 const UNLIMITED = -1;
 
-const inputOf = (domain: Domain | null): DomainInput => ({
-    name: domain?.name ?? '',
-    comment: domain?.comment ?? '',
-    maxUsers: domain?.maxUsers ?? UNLIMITED,
-    maxAliases: domain?.maxAliases ?? UNLIMITED,
-    maxQuotaBytes: domain?.maxQuotaBytes ?? 0,
-    signupEnabled: domain?.signupEnabled ?? false
-});
-
 const DomainDialog = ({ domain, onClose }: DomainDialogProps) => {
-    const isNew = domain === null;
-    const endpoint = isNew ? domainRoutes.create : domainRoutes.update;
-    const form = useForm(endpoint, {
+    const form = useForm(domainRoutes.update, {
         initial: inputOf(domain),
-        path: { name: domain?.name },
+        path: { name: domain.name },
         copy: domainCopy,
-        fieldOf: { 'Domain::Exists': 'name' },
         onDone: () => {
-            notify.success(isNew ? 'Dominio creado.' : 'Dominio guardado.');
+            notify.success('Dominio guardado.');
             onClose();
         }
     });
@@ -41,14 +30,13 @@ const DomainDialog = ({ domain, onClose }: DomainDialogProps) => {
     return (
         <FormDialog
             isOpen
-            title={isNew ? 'Nuevo dominio' : domain.name}
-            submitLabel={isNew ? 'Crear dominio' : 'Guardar'}
+            title={domain.name}
+            submitLabel='Guardar'
             submitting={form.submitting}
             submitError={form.submitError}
             onSubmit={form.handleSubmit}
             onClose={onClose}
         >
-            {isNew ? <TextInput {...form.field('name')} label='Dominio' placeholder='ejemplo.com' autoFocus /> : null}
             <TextInput {...form.field('comment')} label='Comentario' placeholder='Opcional' />
             <div className='grid grid-cols-2 gap-3'>
                 <NumberInput {...form.field('maxUsers')} label='Usuarios' hint='-1 sin límite' minValue={UNLIMITED} />
