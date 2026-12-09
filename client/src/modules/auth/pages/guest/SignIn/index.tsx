@@ -1,16 +1,22 @@
-import PasswordInput from '@/shared/components/forms/PasswordInput';
-import TextInput from '@/shared/components/forms/TextInput';
-import AuthLayout from '@/modules/auth/components/AuthLayout';
+import AuthField from '@/modules/auth/components/AuthField';
+import AuthShell from '@/modules/auth/components/AuthShell';
+import Collapse from '@/shared/components/ui/Collapse';
+import Reveal from '@/shared/components/ui/Reveal';
 import { SignInInput } from '@/modules/auth/contracts/auth';
 import { signInCopy } from '@/modules/auth/i18n/errors';
 import { signIn } from '@/modules/auth/services/session';
 import { normalized, readLastEmail, rememberEmail, validateSignIn } from '@/modules/auth/utils/signInForm';
+import { Button } from '@heroui/react';
 import { useForm } from '@pollium/readable-react/forms/useForm';
-import { LoaderCircle } from 'lucide-react';
-import { useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
+
+type Step = 'email' | 'password';
 
 const SignIn = () => {
     const [lastEmail] = useState(readLastEmail);
+    const [step, setStep] = useState<Step>(lastEmail === '' ? 'email' : 'password');
+    const [isForgotten, setForgotten] = useState(false);
+    const root = useRef<HTMLFormElement>(null);
     const form = useForm({
         initial: { email: lastEmail, password: '' },
         validate: validateSignIn,
@@ -20,22 +26,49 @@ const SignIn = () => {
         onDone: (_, input) => rememberEmail(normalized(input).email)
     });
 
+    const submit = (event: FormEvent) => {
+        if(step === 'password') return form.handleSubmit(event);
+        event.preventDefault();
+        if(!form.validateField('email')) return;
+        setStep('password');
+        requestAnimationFrame(() => root.current?.querySelector<HTMLInputElement>('input[name="password"]')?.focus());
+    };
+
     return (
-        <AuthLayout
-            title='Inicia sesión'
-            subtitle='Entra con tu cuenta de correo.'
-            footnote='¿Olvidaste la contraseña? Pide a quien administra el servidor que la restablezca.'
-        >
-            <form noValidate onSubmit={form.handleSubmit} className='flex flex-col gap-4'>
-                <TextInput {...form.field('email')} label='Email' type='email' size='lg' placeholder='tu@dominio.com' autoComplete='username' autoFocus={lastEmail === ''} />
-                <PasswordInput {...form.field('password')} label='Contraseña' size='lg' autoComplete='current-password' autoFocus={lastEmail !== ''} />
-                {form.submitError === null ? null : <p role='alert' className='rounded-md bg-danger/10 px-3 py-2 text-xs text-danger'>{form.submitError}</p>}
-                <button type='submit' disabled={form.submitting} className='mt-1 flex h-10 items-center justify-center gap-2 rounded-lg bg-foreground text-sm font-medium text-panel transition-opacity hover:opacity-90 disabled:opacity-60'>
-                    {form.submitting ? <LoaderCircle className='size-4 animate-spin' aria-hidden='true' /> : null}
-                    {form.submitting ? 'Entrando…' : 'Entrar'}
-                </button>
+        <AuthShell>
+            <form ref={root} noValidate onSubmit={submit} className='flex flex-col'>
+                <fieldset disabled={form.submitting} className='contents'>
+                    <AuthField {...form.field('email')} label='Email' type='email' placeholder='Email' autoComplete='email' autoFocus={step === 'email'} isDisabled={form.submitting} />
+
+                    <Reveal show={step === 'password'}>
+                        <div className='flex flex-col'>
+                            <AuthField
+                                {...form.field('password')}
+                                label='Contraseña'
+                                labelAside={(
+                                    <button type='button' onClick={() => setForgotten(!isForgotten)} className='text-xs text-muted transition-colors hover:text-foreground'>
+                                        ¿La olvidaste?
+                                    </button>
+                                )}
+                                type='password'
+                                placeholder='Contraseña'
+                                autoComplete='current-password'
+                                autoFocus={step === 'password'}
+                                isDisabled={form.submitting}
+                            />
+                            <Collapse show={isForgotten}>
+                                <p className='pt-1.5 text-xs text-muted'>Pide a quien administra el servidor que la restablezca.</p>
+                            </Collapse>
+                        </div>
+                    </Reveal>
+
+                    <Button type='submit' fullWidth className='mt-4' isPending={form.submitting}>
+                        {step === 'email' ? 'Continuar' : 'Entrar'}
+                    </Button>
+                </fieldset>
+                {form.submitError === null ? null : <p role='alert' className='mt-3 text-sm text-danger'>{form.submitError}</p>}
             </form>
-        </AuthLayout>
+        </AuthShell>
     );
 };
 
