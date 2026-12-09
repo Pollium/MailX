@@ -1,5 +1,5 @@
-# mailx.pollium.io, construido por Quantum en cada push desde compose.quantum.yml.
-# Una sola etapa: next start vuelve a compilar source.config.ts al cargar next.config.mjs.
+# mailx.pollium.io, built by Quantum on each push from compose.quantum.yml.
+# One stage: next start compiles source.config.ts again when it loads next.config.mjs.
 
 FROM node:24-bookworm-slim
 WORKDIR /app

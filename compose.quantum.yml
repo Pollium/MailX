@@ -1,4 +1,4 @@
-# mailx.pollium.io: la documentación de docs/, servida por Quantum y reconstruida en cada push.
+# mailx.pollium.io: the docs in docs/, served by Quantum and rebuilt on each push.
 services:
   docs:
     build:
