@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { ScrollShadow } from '@heroui/react';
 
 interface PageProps{
     bar: ReactNode;
@@ -8,7 +9,7 @@ interface PageProps{
 const Page = ({ bar, children }: PageProps) => (
     <div className='flex min-h-0 flex-1 flex-col'>
         {bar}
-        <div className='min-h-0 flex-1 overflow-y-auto pb-10'>{children}</div>
+        <ScrollShadow hideScrollBar size={24} className='min-h-0 flex-1 pb-10'>{children}</ScrollShadow>
     </div>
 );
 

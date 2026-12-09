@@ -14,6 +14,7 @@ import { useForm } from '@pollium/readable-react/forms/useForm';
 import { useMutation } from '@pollium/readable-react/query/useMutation';
 import { ChevronUp, Minus, Paperclip, X } from 'lucide-react';
 import { ChangeEvent, KeyboardEvent, useRef, useState } from 'react';
+import { ScrollShadow } from '@heroui/react';
 
 interface ComposerPanelProps{
     context: ComposeContext | null;
@@ -76,37 +77,39 @@ const ComposerPanel = ({ context, onClose }: ComposerPanelProps) => {
             </header>
             {isMinimized ? null : (
                 <form noValidate onSubmit={form.handleSubmit} onKeyDown={sendOnShortcut} className='flex min-h-0 flex-1 flex-col'>
-                    <fieldset disabled={form.submitting} className='min-h-0 flex-1 overflow-y-auto'>
-                        <div className='flex h-9 items-center gap-2 border-b border-line px-3'>
-                            <span className='w-10 shrink-0 text-xs text-muted'>De</span>
-                            <Face name={localPart(self)} size={18} />
-                            <span className='truncate text-sm'>{self}</span>
-                        </div>
-                        <RecipientField
-                            {...form.field('to')}
-                            label='Para'
-                            autoFocus={draft.to.length === 0}
-                            trailing={hasCopies ? null : <Tool label='Cc Cco' onPress={() => setCopies(true)} />}
-                        />
-                        {hasCopies ? <RecipientField {...form.field('cc')} label='Cc' /> : null}
-                        {hasCopies ? <RecipientField {...form.field('bcc')} label='Cco' /> : null}
-                        <input
-                            value={form.watch('subject')}
-                            onChange={(event) => form.setValues({ subject: event.target.value })}
-                            aria-label='Asunto'
-                            placeholder='Asunto'
-                            className='h-9 w-full border-b border-line bg-transparent px-3 text-sm outline-none placeholder:text-faint'
-                        />
-                        <textarea
-                            value={form.watch('text')}
-                            onChange={(event) => form.setValues({ text: event.target.value })}
-                            autoFocus={draft.to.length > 0}
-                            aria-label='Mensaje'
-                            placeholder='Escribe tu mensaje…'
-                            className='block min-h-56 w-full resize-none bg-transparent px-3 py-3 text-sm leading-relaxed outline-none placeholder:text-faint'
-                        />
-                        <OutgoingFiles files={attachments} onRemove={(index) => form.setValues({ attachments: attachments.filter((_, position) => position !== index) })} />
-                    </fieldset>
+                    <ScrollShadow hideScrollBar size={24} className='min-h-0 flex-1'>
+                        <fieldset disabled={form.submitting}>
+                            <div className='flex h-9 items-center gap-2 border-b border-line px-3'>
+                                <span className='w-10 shrink-0 text-xs text-muted'>De</span>
+                                <Face name={localPart(self)} size={18} />
+                                <span className='truncate text-sm'>{self}</span>
+                            </div>
+                            <RecipientField
+                                {...form.field('to')}
+                                label='Para'
+                                autoFocus={draft.to.length === 0}
+                                trailing={hasCopies ? null : <Tool label='Cc Cco' onPress={() => setCopies(true)} />}
+                            />
+                            {hasCopies ? <RecipientField {...form.field('cc')} label='Cc' /> : null}
+                            {hasCopies ? <RecipientField {...form.field('bcc')} label='Cco' /> : null}
+                            <input
+                                value={form.watch('subject')}
+                                onChange={(event) => form.setValues({ subject: event.target.value })}
+                                aria-label='Asunto'
+                                placeholder='Asunto'
+                                className='h-9 w-full border-b border-line bg-transparent px-3 text-sm outline-none placeholder:text-faint'
+                            />
+                            <textarea
+                                value={form.watch('text')}
+                                onChange={(event) => form.setValues({ text: event.target.value })}
+                                autoFocus={draft.to.length > 0}
+                                aria-label='Mensaje'
+                                placeholder='Escribe tu mensaje…'
+                                className='block min-h-56 w-full resize-none bg-transparent px-3 py-3 text-sm leading-relaxed outline-none placeholder:text-faint'
+                            />
+                            <OutgoingFiles files={attachments} onRemove={(index) => form.setValues({ attachments: attachments.filter((_, position) => position !== index) })} />
+                        </fieldset>
+                    </ScrollShadow>
                     <footer className='flex shrink-0 items-center gap-2 border-t border-line px-2 py-2'>
                         <Tool icon={Paperclip} hint='Adjuntar' isDisabled={form.submitting} onPress={() => picker.current?.click()} />
                         <input ref={picker} type='file' multiple hidden onChange={(event) => void attach(event)} />

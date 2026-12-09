@@ -1,6 +1,7 @@
 import Tool from '@/shared/components/ui/Tool';
 import { X } from 'lucide-react';
 import { ReactNode } from 'react';
+import { ScrollShadow } from '@heroui/react';
 
 interface PeekProps{
     title: ReactNode;
@@ -19,7 +20,7 @@ const Peek = ({ title, label, actions = null, onClose, children }: PeekProps) =>
                 <Tool icon={X} hint='Cerrar' onPress={onClose} />
             </span>
         </div>
-        <div className='flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto px-4 pb-10 pt-4'>{children}</div>
+        <ScrollShadow hideScrollBar size={24} className='flex min-h-0 flex-1 flex-col gap-7 px-4 pb-10 pt-4'>{children}</ScrollShadow>
     </aside>
 );
 
