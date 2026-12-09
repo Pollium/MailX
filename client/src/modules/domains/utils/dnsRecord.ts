@@ -1,4 +1,4 @@
-export interface DnsRecordFields {
+export interface DnsRecordFields{
     host: string;
     fqdn: string;
     type: string;
@@ -7,51 +7,34 @@ export interface DnsRecordFields {
     value: string;
 }
 
-function stripTrailingDot(name: string): string {
-    return name.endsWith('.') ? name.slice(0, -1) : name;
-}
+const RECORD = /^(\S+)\s+(?:(\d+)\s+)?IN\s+([A-Z]+)\s+(.+)$/;
+const MX = /^(\d+)\s+(.+)$/;
+const QUOTED = /"([^"]*)"/g;
 
-function toHost(fqdn: string, domain: string): string {
-    if (fqdn === domain) return '@';
-    const suffix = `.${domain}`;
-    if (fqdn.endsWith(suffix)) return fqdn.slice(0, -suffix.length);
-    return fqdn;
-}
+const withoutDot = (name: string): string => name.endsWith('.') ? name.slice(0, -1) : name;
 
-export function parseZoneRecord(
-    line: string,
-    domain: string,
-): DnsRecordFields | null {
-    const trimmed = line.trim();
-    if (!trimmed) return null;
+const hostOf = (fqdn: string, domain: string): string => {
+    if(fqdn === domain) return '@';
+    return fqdn.endsWith(`.${domain}`) ? fqdn.slice(0, -domain.length - 1) : fqdn;
+};
 
-    const match = trimmed.match(
-        /^(\S+)\s+(?:(\d+)\s+)?IN\s+([A-Z]+)\s+(.+)$/,
-    );
-    if (!match) return null;
-
-    const [, rawName, rawTtl, rawType, rest] = match;
-    const fqdn = stripTrailingDot(rawName ?? '');
-    const type = rawType ?? '';
-    const ttl = rawTtl ? Number(rawTtl) : null;
-
-    let priority: number | null = null;
-    let value = (rest ?? '').trim();
-
-    if (type === 'MX') {
-        const mx = value.match(/^(\d+)\s+(.+)$/);
-        if (mx) {
-            priority = Number(mx[1]);
-            value = stripTrailingDot((mx[2] ?? '').trim());
-        }
-    } else if (type === 'TXT') {
-        const parts = value.match(/"([^"]*)"/g);
-        if (parts) {
-            value = parts.map((p) => p.slice(1, -1)).join('');
-        }
-    } else {
-        value = stripTrailingDot(value);
+const valueOf = (type: string, raw: string): Pick<DnsRecordFields, 'priority' | 'value'> => {
+    if(type === 'MX'){
+        const mx = MX.exec(raw);
+        return mx === null ? { priority: null, value: raw } : { priority: Number(mx[1]), value: withoutDot((mx[2] ?? '').trim()) };
     }
+    if(type === 'TXT'){
+        const parts = raw.match(QUOTED);
+        return { priority: null, value: parts === null ? raw : parts.map((part) => part.slice(1, -1)).join('') };
+    }
+    return { priority: null, value: withoutDot(raw) };
+};
 
-    return { host: toHost(fqdn, domain), fqdn, type, ttl, priority, value };
-}
+export const parseZoneRecord = (line: string, domain: string): DnsRecordFields | null => {
+    const match = RECORD.exec(line.trim());
+    if(match === null) return null;
+
+    const [, name = '', ttl, type = '', rest = ''] = match;
+    const fqdn = withoutDot(name);
+    return { host: hostOf(fqdn, domain), fqdn, type, ttl: ttl === undefined ? null : Number(ttl), ...valueOf(type, rest.trim()) };
+};
