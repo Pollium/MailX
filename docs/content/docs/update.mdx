@@ -6,7 +6,7 @@ description: Ship a new version and keep the previous one at hand.
 ## Update
 
 ```sh
-cd mailu-admin
+cd mailx
 git pull
 SHA=$(git rev-parse --short HEAD)
 docker build --build-arg VERSION=$SHA -t mailu-spa/admin:fork-$SHA .

@@ -26,8 +26,8 @@ cp -a data data.bak-$(date +%F)
 <Tab value='On the server'>
 
 ```sh
-git clone https://github.com/rodyherrera/Mailu mailu-admin
-cd mailu-admin
+git clone https://github.com/polliumlabs/MailX mailx
+cd mailx
 docker build --build-arg VERSION=$(git rev-parse --short HEAD) -t mailu-spa/admin:fork .
 ```
 
@@ -35,8 +35,8 @@ docker build --build-arg VERSION=$(git rev-parse --short HEAD) -t mailu-spa/admi
 <Tab value='Elsewhere'>
 
 ```sh
-git clone https://github.com/rodyherrera/Mailu mailu-admin
-cd mailu-admin
+git clone https://github.com/polliumlabs/MailX mailx
+cd mailx
 docker buildx build --platform linux/amd64 --build-arg VERSION=$(git rev-parse --short HEAD) -t mailu-spa/admin:fork --load .
 docker save mailu-spa/admin:fork | gzip | ssh user@server 'gunzip | docker load'
 ```
