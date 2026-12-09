@@ -1,90 +1,67 @@
-import { Button } from '@heroui/react';
+import AlternativeDialog from '@/modules/alternatives/components/AlternativeDialog';
+import AlternativeRow from '@/modules/alternatives/components/AlternativeRow';
+import Page from '@/shared/components/layout/Page';
+import ConfirmDialog from '@/shared/components/overlay/ConfirmDialog';
+import Bar from '@/shared/components/ui/Bar';
+import Crumb from '@/shared/components/ui/Crumb';
+import ListState from '@/shared/components/ui/ListState';
+import SearchBox from '@/shared/components/ui/SearchBox';
+import Tool from '@/shared/components/ui/Tool';
+import { alternativeCopy } from '@/modules/alternatives/i18n/errors';
+import { Alternative, alternativeRoutes } from '@/modules/alternatives/contracts/alternative';
+import { notify } from '@/shared/services/toast';
+import { useMutation } from '@pollium/readable-react/query/useMutation';
+import { useQuery } from '@pollium/readable-react/query/useQuery';
 import { Network, Plus } from 'lucide-react';
-import { PageHeader, PageHeaderAction } from '@/shared/components/crud/PageHeader';
-import { ResourceListState } from '@/shared/components/crud/ResourceListState';
-import RowActions from '@/shared/components/crud/RowActions';
-import PageBody from '@/shared/components/layout/PageBody';
-import { ConfirmDeleteDialog } from '@/shared/components/crud/ConfirmDeleteDialog';
-import { useCrudListState } from '@/shared/hooks/crud/useCrudListState';
-import { useSession } from '@/shared/hooks/routing/useSession';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { useAlternatives } from '@/modules/alternatives/hooks/useAlternatives';
-import { getAlternativeColumns } from '@/modules/alternatives/components/columns';
-import { AlternativeFormDialog } from '@/modules/alternatives/components/AlternativeFormDialog';
-import type { Alternative } from '@/modules/alternatives/contracts/alternative';
+import { useState } from 'react';
 
 const Alternatives = () => {
-    const { list, create, remove } = useAlternatives();
-    const { isGlobalAdmin } = useSession();
-    // Alternativos: create + delete (sin edit; el backend no expone update).
+    const list = useQuery(alternativeRoutes.list);
+    const remove = useMutation(alternativeRoutes.remove);
+    const [text, setText] = useState('');
+    const [isCreating, setCreating] = useState(false);
+    const [doomed, setDoomed] = useState<Alternative | null>(null);
 
-    const state = useCrudListState<Alternative>({
-        remove: (id) => remove.send(id),
-        removing: remove.loading,
-        getId: (a) => a.name,
-        deletedMessage: (a) => `Alternativo ${a.name} borrado.`,
-        deleteErrorFallback: 'No se pudo borrar el alternativo.',
-    });
-
-    const columns = getAlternativeColumns();
+    const confirmRemove = async (alternative: Alternative) => {
+        try{
+            await remove.run({ path: { name: alternative.name } });
+            notify.success(`Borraste ${alternative.name}.`);
+            setDoomed(null);
+        }catch(error: unknown){
+            notify.failure(error, alternativeCopy);
+        }
+    };
 
     return (
-        <PageBody width='wide'>
-            <div className='space-y-6'>
-                <PageHeader
-                    title='Alternativos'
-                    description='Dominios alternativos que apuntan a un dominio primario.'
-                    action={isGlobalAdmin ? <PageHeaderAction icon={Plus} label='Nueva alternativa' onClick={state.openCreate} /> : undefined}
-                />
+        <Page
+            bar={(
+                <Bar actions={(
+                    <>
+                        <SearchBox value={text} onChange={setText} placeholder='Buscar' />
+                        <Tool icon={Plus} label='Nuevo alternativo' tone='outline' onPress={() => setCreating(true)} />
+                    </>
+                )}>
+                    <Crumb icon={Network} label='Dominios alternativos' count={list.data?.length} />
+                </Bar>
+            )}
+        >
+            <ListState query={list} empty='Aún no hay dominios alternativos.' text={text} fieldsOf={(alternative) => [alternative.name, alternative.domain]} copy={alternativeCopy}>
+                {(alternatives) => alternatives.map((alternative) => <AlternativeRow key={alternative.name} alternative={alternative} onRemove={() => setDoomed(alternative)} />)}
+            </ListState>
 
-                <ResourceListState
-                    label='Alternativos'
-                    loading={list.loading}
-                    error={list.error}
-                    data={list.data}
-                    columns={columns}
-                    getRowId={(a) => a.name}
-                    renderActions={isGlobalAdmin ? (a) => <RowActions onDelete={() => state.setToDelete(a)} isBusy={state.busyId === a.name} /> : undefined}
-                    searchPlaceholder='Buscar alternativos…'
-                    errorFallback='No se pudieron cargar los alternativos.'
-                    emptyState={
-                        <EmptyState
-                            icon={Network}
-                            title='No hay alternativos todavía'
-                            description='Añade un dominio alternativo que apunte a un dominio primario.'
-                            action={
-                                isGlobalAdmin ? (
-                                    <Button onPress={state.openCreate}>
-                                        <Plus className='size-4' />
-                                        Nueva alternativa
-                                    </Button>
-                                ) : undefined
-                            }
-                        />
-                    }
-                />
+            {isCreating ? <AlternativeDialog onClose={() => setCreating(false)} /> : null}
 
-                <AlternativeFormDialog
-                    open={state.formOpen}
-                    onOpenChange={state.setFormOpen}
-                    onCreate={(input) => create.send(input)}
-                />
-
-                <ConfirmDeleteDialog
-                    item={state.toDelete}
-                    onOpenChange={(open) => !open && state.setToDelete(null)}
-                    onConfirm={state.confirmDelete}
-                    pending={state.deletePending}
-                    title='¿Borrar alternativo?'
-                    describe={(alternative) => (
-                        <>
-                            Se eliminará el alternativo <strong>{alternative.name}</strong> de forma permanente.
-                            Esta acción no se puede deshacer.
-                        </>
-                    )}
-                />
-            </div>
-        </PageBody>
+            <ConfirmDialog
+                isOpen={doomed !== null}
+                title='Borrar dominio alternativo'
+                confirmLabel='Borrar'
+                isBusy={remove.loading}
+                onConfirm={() => doomed !== null && void confirmRemove(doomed)}
+                onClose={() => setDoomed(null)}
+            >
+                El correo para {doomed?.name} dejará de llegar a {doomed?.domain}.
+            </ConfirmDialog>
+        </Page>
     );
 };
 
