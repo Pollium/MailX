@@ -6,9 +6,15 @@ interface HtmlBodyProps{
     onMailto: (href: string) => void;
 }
 
-const MIN_HEIGHT = 120;
-const SLACK = 16;
+const MIN_HEIGHT = 48;
 const LINKS = 'a[href], area[href]';
+const FIT = 'html,body{height:auto!important;min-height:0!important}html{overflow-y:hidden!important}';
+
+const heightOf = (document: Document): number => {
+    const root = document.documentElement;
+    const scrollbar = Math.max(0, (document.defaultView?.innerHeight ?? 0) - root.clientHeight);
+    return Math.max(MIN_HEIGHT, Math.ceil(root.getBoundingClientRect().height) + scrollbar);
+};
 
 const HtmlBody = ({ html, onMailto }: HtmlBodyProps) => {
     const frame = useRef<HTMLIFrameElement>(null);
@@ -23,9 +29,13 @@ const HtmlBody = ({ html, onMailto }: HtmlBodyProps) => {
         const attach = () => {
             detach();
             const document = iframe.contentDocument;
-            if(document?.body == null) return;
+            if(document?.documentElement == null) return;
 
-            const measure = () => setHeight(Math.max(MIN_HEIGHT, document.body.scrollHeight + SLACK));
+            const fit = document.createElement('style');
+            fit.textContent = FIT;
+            document.head.append(fit);
+
+            const measure = () => setHeight(heightOf(document));
             const onClick = (event: MouseEvent) => {
                 if(event.button !== 0 && event.button !== 1) return;
                 const anchor = (event.target as Element | null)?.closest?.<HTMLAnchorElement | HTMLAreaElement>(LINKS);
@@ -39,11 +49,8 @@ const HtmlBody = ({ html, onMailto }: HtmlBodyProps) => {
                 anchor.target = '_blank';
                 anchor.rel = 'noopener noreferrer';
             });
-            document.querySelectorAll('img').forEach((image) => {
-                if(!image.complete) image.addEventListener('load', measure, { once: true });
-            });
             const observer = new ResizeObserver(measure);
-            observer.observe(document.body);
+            observer.observe(document.documentElement);
             document.addEventListener('click', onClick);
             document.addEventListener('auxclick', onClick);
             measure();
