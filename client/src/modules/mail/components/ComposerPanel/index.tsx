@@ -11,6 +11,7 @@ import { validateSend } from '@/modules/mail/utils/send';
 import { notify } from '@/shared/services/toast';
 import { localPart } from '@/shared/utils/account';
 import { useForm } from '@pollium/readable-react/forms/useForm';
+import { useMutation } from '@pollium/readable-react/query/useMutation';
 import { ChevronUp, Minus, Paperclip, X } from 'lucide-react';
 import { ChangeEvent, KeyboardEvent, useRef, useState } from 'react';
 
@@ -36,11 +37,12 @@ const ComposerPanel = ({ context, onClose }: ComposerPanelProps) => {
     const picker = useRef<HTMLInputElement>(null);
     const title = TITLES[context?.mode ?? 'new'];
 
-    const form = useForm(mailRoutes.send, {
+    const send = useMutation(mailRoutes.send, { invalidates: [mailRoutes.threads, mailRoutes.folders] });
+    const form = useForm({
         initial,
         validate: validateSend,
         copy: mailCopy,
-        invalidates: [mailRoutes.threads, mailRoutes.folders],
+        submit: (body: SendInput) => send.run({ body }),
         onDone: () => {
             notify.success('Mensaje enviado.');
             onClose();
