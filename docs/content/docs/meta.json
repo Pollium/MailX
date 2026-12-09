@@ -1,6 +1,7 @@
 {
   "title": "Documentación",
   "pages": [
-    "index"
+    "index",
+    "despliegue"
   ]
 }
